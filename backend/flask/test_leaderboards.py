@@ -85,6 +85,14 @@ def test_totals_filter_on_the_stored_date_so_the_index_is_used():
     assert pipeline[0] == {"$match": {"stats": {"$exists": True}, "matchInfo.gameCreated": {"$gte": start, "$lt": end}}}
     assert "$addFields" not in str(pipeline)
 
+
+def test_years_outside_the_wrap_years_are_rejected_before_any_cache():
+    client = api.app.test_client()
+    with mock.patch.object(api, "cached_leaderboards", side_effect=AssertionError("should not query")):
+        for year in (1, 2024, api.WRAP_YEAR + 1, 999999):
+            assert client.get(f"/leaderboards?period=year&year={year}").status_code == 400
+    assert (1, "year") not in api._leaderboard_cache and ("year", 1) not in api._leaderboard_cache
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

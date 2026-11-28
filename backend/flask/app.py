@@ -66,6 +66,7 @@ player_collection = db["tracked-players"]
 
 # The year new player registrations get written to. This is a server-side deployment setting
 WRAP_YEAR = int(os.getenv("WRAP_YEAR", "2026"))
+FIRST_WRAP_YEAR = 2025   # the first Wrapped; older share links still ask for it
 
 
 def get_matches_collection(year: int):
@@ -107,6 +108,9 @@ def require_year_param() -> int:
     year_param = request.args.get('year', type=int)
     if year_param is None:
         abort(400, description="Missing or invalid `year` query parameter (expected an integer, e.g. ?year=2025)")
+    # Some caches are keyed by year, so an unchecked year would let anyone grow them without limit.
+    if not FIRST_WRAP_YEAR <= year_param <= WRAP_YEAR:
+        abort(400, description=f"`year` must be between {FIRST_WRAP_YEAR} and {WRAP_YEAR}")
     return year_param
 
 

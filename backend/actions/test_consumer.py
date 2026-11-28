@@ -102,6 +102,21 @@ def test_main_runs_one_thread_per_region_and_housekeeping_once():
     assert recover.call_count == 1 and emails.call_count == 1
 
 
+def test_housekeeping_retries_real_failures_once_and_rescues_counting_players():
+    matches, players = mock.Mock(), mock.Mock()
+    matches.find.return_value = [{"_id": 7, "puuid": "p"}]
+    matches.update_one.return_value = mock.Mock(modified_count=1)
+    players.find.return_value = []                               # no pending players to finalize
+    with mock.patch.object(match_consumer, "matches_collection", matches),          mock.patch.object(match_consumer, "player_collection", players):
+        match_consumer.Consumer("key", "americas").recover_stuck_work()
+    retry_filter = matches.find.call_args.args[0]
+    assert retry_filter["status"] == "failed" and "" in retry_filter["error"]["$nin"]   # not Riot's blank empty matches
+    assert retry_filter["retried"] == {"$ne": True}                                     # only once
+    assert matches.update_one.call_args.args[1] == {"$set": {"status": "pending", "retried": True}}
+    assert players.update_one.call_args.args[1] == {"$inc": {"processedMatches": -1}}
+    assert players.update_many.call_args.args[0]["status"] == {"$in": ["starting", "counting"]}
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

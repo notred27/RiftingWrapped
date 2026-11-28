@@ -1,7 +1,7 @@
 """Run: python backend/actions/test_scrape_window.py (or pytest)."""
 from datetime import datetime, timedelta, timezone
 
-from scrape_window import compute_cutoff
+from scrape_window import compute_cutoff, is_active, needs_full_scan
 
 H, D = 3600, 86400
 NOW = datetime(2026, 11, 23, 13, 49, tzinfo=timezone.utc)
@@ -41,6 +41,18 @@ def test_never_reaches_into_last_year():
     year_start = datetime(2027, 1, 1, tzinfo=timezone.utc).timestamp()
     assert cutoff(None, lookback=21 * D, now=jan2, year=2027) == year_start
     assert cutoff(datetime(2027, 1, 1, 0, 30), now=jan2, year=2027) == year_start   # 1h overlap
+
+
+def test_full_scan_about_once_a_day():
+    assert needs_full_scan(NOW, None)                                    # never ran one
+    assert not needs_full_scan(NOW, NOW - timedelta(hours=23))
+    assert needs_full_scan(NOW, (NOW - timedelta(hours=25)).replace(tzinfo=None))   # pymongo's naive UTC
+
+
+def test_active_means_a_game_seen_this_week():
+    assert is_active(NOW - timedelta(days=6), NOW)
+    assert not is_active(NOW - timedelta(days=8), NOW)
+    assert not is_active(None, NOW)                                      # no game seen since names were tracked
 
 
 if __name__ == "__main__":

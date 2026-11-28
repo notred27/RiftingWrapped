@@ -78,7 +78,7 @@ PING_KEYS = [
 
 # Fields a match only needs while it waits in the queue (the consumer uses
 # them to fetch and order work). Removed once the match is done.
-QUEUE_ONLY_FIELDS = ("region", "created_at", "priority", "processing_started_at", "error", "timeline")
+QUEUE_ONLY_FIELDS = ("region", "created_at", "priority", "processing_started_at", "error", "timeline", "retried")
 
 # Queue order, shared by the consumer (which match to process next) and the
 # API (a player's position in line). Lower priority first; within a priority,
