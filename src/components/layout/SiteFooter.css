@@ -45,8 +45,6 @@
 .site-footer__tagline {
     font-size: var(--fs-2xs);
     color: var(--text-muted-color);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
     line-height: 1.5;
 }
 
@@ -124,10 +122,8 @@
 
 .site-footer__col-title {
     font-size: var(--fs-2xs);
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-semibold);
     color: var(--text-color);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
     margin: 0 0 var(--space-1);
 }
 

@@ -61,9 +61,7 @@
     color: var(--text-muted-color);
     text-decoration: none;
     font-size: var(--fs-xs);
-    font-weight: var(--weight-bold);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-weight: var(--weight-semibold);
 }
 
 .site-header__nav a:hover {

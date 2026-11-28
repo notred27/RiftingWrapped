@@ -11,7 +11,7 @@
     border: 1px solid transparent;
     border-radius: var(--radius-md);
     font-size: var(--fs-xs);
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-semibold);
     line-height: 1.2;
     text-align: center;
     text-decoration: none;
