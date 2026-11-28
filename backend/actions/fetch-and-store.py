@@ -10,7 +10,7 @@ from pymongo import MongoClient, ASCENDING
 from pymongo.errors import DuplicateKeyError
 
 from match_doc import needs_timeline, build_match_fields, build_match_update, add_to_player_grid, player_locations_name, riot_id_update
-from scrape_window import compute_cutoff
+from scrape_window import compute_cutoff, is_active, needs_full_scan
 from riot import RiotSession, get_routing_region, PLATFORMS
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -62,13 +62,21 @@ scraper_runs = db["scraper-runs"]   # one document per successful run
 
 REQUESTS_PER_SECOND = float(os.getenv("REQUESTS_PER_SECOND", "10.0"))
 
-_last_run = scraper_runs.find_one({"year": WRAP_YEAR}, sort=[("started_at", -1)])
+# Listing a player's matches costs a Riot call even when they haven't played,
+# so most runs scan only players active this week; a full scan of everyone
+# runs about once a day. Its window starts at the last full scan, so games an
+# inactive player played since then are still picked up.
+_last_full = scraper_runs.find_one({"year": WRAP_YEAR, "full": True}, sort=[("started_at", -1)])
+FULL_SCAN = needs_full_scan(RUN_STARTED_AT, _last_full["started_at"] if _last_full else None)
+_latest_run = scraper_runs.find_one({"year": WRAP_YEAR}, sort=[("started_at", -1)])
+_last_run = _last_full if FULL_SCAN and _last_full else _latest_run   # no full scan recorded yet: carry on from the last run
 cutoffDate = compute_cutoff(RUN_STARTED_AT, _last_run["started_at"] if _last_run else None,
                             WRAP_YEAR, LOOKBACK_SECONDS, MAX_CATCHUP_SECONDS)
 
-tracked_players = list(player_collection.find({}, {"puuid": 1, "region": 1, "_id": 0}))
-tracked_puuids = {p["puuid"] for p in tracked_players}
+tracked_players = list(player_collection.find({}, {"puuid": 1, "region": 1, "name_seen_at": 1, "_id": 0}))
+tracked_puuids = {p["puuid"] for p in tracked_players}   # every player: a scanned player's game may include them
 puuid_region = {p["puuid"]: p.get("region", "NA1") for p in tracked_players}
+scan_puuids = [p["puuid"] for p in tracked_players if FULL_SCAN or is_active(p.get("name_seen_at"), RUN_STARTED_AT)]
 
 
 newest_names = {}   # puuid -> riot_id_update() from the player's newest match this run
@@ -204,7 +212,8 @@ if __name__ == "__main__":
         logger.error(e)
 
     logger.info("Starting Riot match sync -> db '%s', collection 'matches-%02d'...", DB_NAME, yy)
-    logger.info("Tracked players found: %d", len(tracked_puuids))
+    logger.info("Tracked players found: %d; scanning %d (%s)", len(tracked_puuids), len(scan_puuids),
+                "full scan" if FULL_SCAN else "active this week")
     logger.info("Fetching matches since %s (last successful run started %s)",
                 datetime.fromtimestamp(cutoffDate, timezone.utc).isoformat(),
                 _last_run["started_at"].isoformat() if _last_run else "never")
@@ -217,7 +226,7 @@ if __name__ == "__main__":
     # Riot rate-limits each routing region separately, so each region's
     # players are scanned by their own thread with their own request budget.
     by_routing = {}
-    for user_puuid in tracked_puuids:
+    for user_puuid in scan_puuids:
         region = (puuid_region.get(user_puuid) or "NA1").upper()
         if region not in PLATFORMS:
             logger.warning("Skipping %s: unknown region %r", user_puuid, region)
@@ -259,6 +268,7 @@ if __name__ == "__main__":
             "finished_at": datetime.now(timezone.utc),
             "cutoff": datetime.fromtimestamp(cutoffDate, timezone.utc),
             "processed": num_processed,
+            "full": FULL_SCAN,
         })
 
     github_output = os.environ.get("GITHUB_OUTPUT")

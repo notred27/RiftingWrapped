@@ -114,9 +114,11 @@ class Consumer:
         2. Players still marked "pending" with nothing left in the queue - e.g.
            a re-scan that found no new matches - get finalized. Previously
            only processing one of that player's matches could finalize them.
-        3. Players stuck in "starting" (the dispatched producer run never
-           started, or died before it knew their puuid) become "failed", so
-           the waiting page stops spinning and searching again retries them.
+        3. Matches that failed with a real error get one retry.
+        4. Players stuck in "starting" or "counting" (the dispatched producer
+           run never started, or died before it finished queuing their
+           matches) become "failed", so the waiting page stops spinning and
+           searching again retries them.
         """
         cutoff = datetime.fromtimestamp(time.time() - STALE_PROCESSING_SECONDS, tz=timezone.utc)
         reset = matches_collection.update_many(
@@ -131,6 +133,20 @@ class Consumer:
         )
         if reset.modified_count:
             logger.warning("Reset %d stale 'processing' matches back to 'pending'", reset.modified_count)
+
+        # Matches that failed with an error (a Riot outage, a long rate-limit
+        # burst) get one more try; nothing else would ever fetch them again.
+        # A blank error was Riot's empty-match bug, which retrying can't fix.
+        retried = 0
+        for doc in matches_collection.find({"status": "failed", "error": {"$nin": ["", None]}, "retried": {"$ne": True}},
+                                           {"_id": 1, "puuid": 1}):
+            if matches_collection.update_one({"_id": doc["_id"], "status": "failed"},
+                                             {"$set": {"status": "pending", "retried": True}}).modified_count:
+                # It was counted as handled when it failed; it'll be counted again when it's done.
+                player_collection.update_one({"puuid": doc["puuid"]}, {"$inc": {"processedMatches": -1}})
+                retried += 1
+        if retried:
+            logger.warning("Retrying %d failed matches once", retried)
 
         # Matches queued before priorities existed: treat them as first-time
         # work, and give any without a queue time one now, so they join the
@@ -148,17 +164,18 @@ class Consumer:
         starting_cutoff = datetime.fromtimestamp(time.time() - STALE_STARTING_SECONDS, tz=timezone.utc)
         stuck = player_collection.update_many(
             {
-                "status": "starting",
+                # "counting": the producer's run died while listing their matches.
+                "status": {"$in": ["starting", "counting"]},
                 "$or": [
                     {"updated_at": {"$lt": starting_cutoff}},
                     # Sign-ups from before the API stamped updated_at: use the insert time.
                     {"updated_at": {"$exists": False}, "_id": {"$lt": ObjectId.from_datetime(starting_cutoff)}},
                 ],
             },
-            {"$set": {"status": "failed", "error": "Processing never started", "updated_at": datetime.now(timezone.utc)}},
+            {"$set": {"status": "failed", "error": "Processing never finished starting", "updated_at": datetime.now(timezone.utc)}},
         )
         if stuck.modified_count:
-            logger.warning("Marked %d players stuck in 'starting' as failed", stuck.modified_count)
+            logger.warning("Marked %d players stuck in 'starting'/'counting' as failed", stuck.modified_count)
 
     def _finalize_player_if_done(self, puuid: str):
         """
