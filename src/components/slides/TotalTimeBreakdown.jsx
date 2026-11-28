@@ -65,7 +65,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
 
     return (
         <StatCard
-            eyebrow={isOwner ? "Impressed with your stats?" : `Liked ${cardInfo["username"]}'s recap?`}
+            eyebrow={isOwner ? "Worth bragging about?" : `Liked ${cardInfo["username"]}'s recap?`}
             title={isOwner ? "Share your Wrapped" : "Your turn"}
             subtitle={isOwner
                 ? "Send your recap to friends, or post it for the world to see."

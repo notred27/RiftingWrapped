@@ -21,7 +21,7 @@ export default function DamageSection() {
     return (
         <StatCard
             eyebrow="You dealt a total of"
-            title={dealt.toLocaleString()}
+            title={dealt >= 1e6 ? `${(dealt / 1e6).toFixed(1)} million` : dealt.toLocaleString()}
             subtitle={<>damage to champions · <strong>{Math.floor(damageStats.avgDealt || 0).toLocaleString()}</strong> per game</>}
             media={
                 <Suspense fallback={<div style={{ width: "100%", height: "200px" }} />}>
@@ -35,7 +35,7 @@ export default function DamageSection() {
         >
             <StatGrid
                 items={[
-                    { label: "Damage tanked", value: taken.toLocaleString() },
+                    { label: "Damage taken", value: taken.toLocaleString() },
                     { label: "Time spent CC'ing enemies", value: `${Math.floor(damageStats.timeCC / 60).toLocaleString()} min` },
                 ]}
             />

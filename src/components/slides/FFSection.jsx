@@ -27,24 +27,30 @@ export default function FFSection() {
     const avgFullGame = fullGames > 0 ? ffData.totalNonSurrenderTime / fullGames : 0;
     const hoursSaved = (avgFullGame * ffData.numSurrenders - ffData.totalSurrenderTime) / 3600;
 
+    const times = (n) => (n === 1 ? "1 time" : `${n.toLocaleString()} times`);
+    const ratio = (a, b) => `${(a / b).toFixed(1)}×`;
+
+    let eyebrow = "This year,";
     let title = `${ffData.numSurrenders} surrenders`;
-    let subtitle = "decided your games early this year";
+    let subtitle = "decided your games early";
     if (youFFd > 0 && enemiesFFd > 0) {
         if (enemiesFFd >= youFFd) {
-            title = `${(enemiesFFd / youFFd).toFixed(1)}x`;
-            subtitle = "Enemies gave up on you this many times more often than you gave up on them";
+            eyebrow = "Enemies surrendered to you";
+            title = times(enemiesFFd);
+            subtitle = `${ratio(enemiesFFd, youFFd)} as often as your team gave up (${youFFd})`;
         } else {
-            title = `${(youFFd / enemiesFFd).toFixed(1)}x`;
-            subtitle = "You were this many times more likely to give up than your enemies";
+            eyebrow = "Your team surrendered";
+            title = times(youFFd);
+            subtitle = `${ratio(youFFd, enemiesFFd)} as often as enemies gave up on you (${enemiesFFd})`;
         }
     }
 
-    const tiles = [{ label: "Surrendered at 15", value: `${ffData.gamesEndingBefore16} games` }];
-    if (hoursSaved > 0) tiles.push({ label: "Time saved by surrenders", value: formatHours(hoursSaved) });
+    const tiles = [{ label: "Ended at the 15-min vote", value: `${ffData.gamesEndingBefore16} games` }];
+    if (hoursSaved > 0) tiles.push({ label: "Saved vs. playing them out", value: formatHours(hoursSaved) });
 
     return (
         <StatCard
-            eyebrow="You ended some games early, but refused to end others"
+            eyebrow={eyebrow}
             title={title}
             subtitle={subtitle}
             media={<FFGraph youFFd={youFFd} enemiesFFd={enemiesFFd} />}
