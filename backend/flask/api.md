@@ -74,7 +74,9 @@ All of these take `/{puuid}?year=` (**Y**) and count only matches that have stor
 
 | Method | Route | What it returns |
 |---|---|---|
-| `GET` | `/weekly/{puuid}?week=0` | One week of a player's games, with totals and awards. `week` is weeks back from this week (Monday 00:00 UTC). Out of range is a `400` |
+| `GET` | `/weekly/{puuid}?week=0&tz=0` | One week of a player's games, with totals and awards. `week` is weeks back from this week (0 to 60). `tz` is the visitor's UTC offset in minutes, as JavaScript's `getTimezoneOffset()` returns it (positive west of UTC, -840 to 840), so weeks run Monday to Sunday in their own time. Out of range is a `400` |
+
+The weekly leaderboard below uses UTC weeks instead, since it ranks everyone together. A late-Sunday game can count in different weeks on the two pages.
 
 ## Leaderboards and friends boards
 
