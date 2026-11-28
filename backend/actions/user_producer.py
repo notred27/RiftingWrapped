@@ -10,7 +10,7 @@ from urllib.parse import quote
  
 import requests
 from dotenv import load_dotenv
-from match_doc import PRIORITY_NEW_PLAYER, PRIORITY_RESCAN
+from match_doc import PRIORITY_NEW_PLAYER, PRIORITY_RESCAN, TIMELINE_GAMES
 from riot import RiotSession, get_routing_region, PLATFORMS
 from pymongo import MongoClient, ASCENDING, UpdateOne
 from pymongo.errors import BulkWriteError
@@ -198,6 +198,7 @@ class Producer:
                     "status": "pending",
                     "created_at": now_dt,
                     "priority": priority,
+                    "timeline": total_seen < TIMELINE_GAMES,   # Riot lists newest first
                 }
                 op = UpdateOne(
                     {"matchId": match_id, "puuid": puuid},
@@ -230,7 +231,7 @@ class Producer:
             {"puuid": puuid, "status": {"$in": ["pending", "processing"]}}
         )
         handled = matches_collection.count_documents(
-            {"puuid": puuid, "status": {"$in": ["done", "failed"]}}
+            {"puuid": puuid, "status": {"$in": ["done", "failed", "skipped"]}}
         )
         player_update = {
             "totalMatches": total_seen,

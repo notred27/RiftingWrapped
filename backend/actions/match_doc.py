@@ -56,6 +56,9 @@ def riot_id_update(match_data: dict, participant: dict, ddragon_version=None):
 
 # Queues whose timelines we keep kill/death positions for (Summoner's Rift).
 SUMMONERS_RIFT_QUEUES = {400, 420, 430, 440, 480, 490}
+# A timeline is a second Riot call per game and only feeds the kill/death map,
+# so a new player's backlog fetches it for just their newest games.
+TIMELINE_GAMES = 100
 
 # Kill/death heatmap grid (see "Per-player kill/death grid" below).
 GRID_SIZE = 40          # cells per side
@@ -75,7 +78,7 @@ PING_KEYS = [
 
 # Fields a match only needs while it waits in the queue (the consumer uses
 # them to fetch and order work). Removed once the match is done.
-QUEUE_ONLY_FIELDS = ("region", "created_at", "priority", "processing_started_at", "error")
+QUEUE_ONLY_FIELDS = ("region", "created_at", "priority", "processing_started_at", "error", "timeline")
 
 # Queue order, shared by the consumer (which match to process next) and the
 # API (a player's position in line). Lower priority first; within a priority,
