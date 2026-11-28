@@ -1,7 +1,7 @@
 # UI standardization plan
 
 Goal: every font size and spacing value comes from the tokens in
-`public/index.html` (`--fs-*`, `--space-*`, `--radius-*`). No new tokens unless a
+`index.html` (`--fs-*`, `--space-*`, `--radius-*`). No new tokens unless a
 value is used often and has no close match.
 
 ## Phase 1 — Font sizes (this branch, done)

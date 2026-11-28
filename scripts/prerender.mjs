@@ -1,4 +1,4 @@
-// Snapshots the main pages after `react-scripts build` so search engines get
+// Snapshots the main pages after `vite build` so search engines get
 // real HTML without running JavaScript. Each page is saved to
 // build/prerender/<name>.html; build/index.html stays the empty app shell,
 // because Amplify serves it for every other route (player pages etc.) and a

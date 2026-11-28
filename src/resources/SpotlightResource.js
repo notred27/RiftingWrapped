@@ -13,7 +13,7 @@ export function createSpotlightResource(count = 8) {
     }
 
     const promise = fetchCached(
-        `${process.env.REACT_APP_API_ENDPOINT}/users/spotlight?year=${WRAP_YEAR}&count=${count}`,
+        `${import.meta.env.REACT_APP_API_ENDPOINT}/users/spotlight?year=${WRAP_YEAR}&count=${count}`,
         `spotlight-${count}`
     );
 

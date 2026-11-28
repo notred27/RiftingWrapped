@@ -7,7 +7,7 @@ import { trackEvent } from './analytics';
  * `onRegistering` is called before the (slow) registration request.
  */
 export async function findOrRegisterPlayer(displayName, tag, region, onRegistering) {
-    const apiUrl = process.env.REACT_APP_API_ENDPOINT;
+    const apiUrl = import.meta.env.REACT_APP_API_ENDPOINT;
     const lookupUrl = `${apiUrl}/users/by-riot-id/${encodeURIComponent(displayName)}/${encodeURIComponent(tag)}/${region}`;
     let response = await fetch(lookupUrl);
     const found = response.ok ? await response.clone().json() : null;

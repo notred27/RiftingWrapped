@@ -1,6 +1,6 @@
 /**
  * Design tokens for code that can't use CSS variables directly (canvas charts,
- * d3). Values are read from the :root tokens in public/index.html so there is a
+ * d3). Values are read from the :root tokens in index.html so there is a
  * single source of truth; the fallbacks only matter in tests / SSR.
  */
 function cssVar(name, fallback) {

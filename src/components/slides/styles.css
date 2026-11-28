@@ -1,5 +1,5 @@
 /* Shared design tokens (--bg-color, --text-color, --accent-color, etc.)
-   live in public/index.html so they're available before any route's JS/CSS
+   live in index.html so they're available before any route's JS/CSS
    chunk loads — this file only consumes them. */
 
 /* Scoped to .slide-card (applied by StatCard) rather than a bare `section`.
