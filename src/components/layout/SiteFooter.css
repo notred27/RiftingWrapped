@@ -1,15 +1,17 @@
+/* Left: brand and copyright on top, the Riot disclaimer at the bottom.
+   Right: the link columns, spanning both rows. */
 .site-footer {
     background-color: var(--second-bg-color);
     border-top: 1px solid var(--border-subtle);
     padding: clamp(var(--space-5), 4vh, var(--space-7)) clamp(var(--space-4), 5vw, 64px);
     display: grid;
     grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
     grid-template-areas:
         "brand cols"
-
-        "bottom bottom";
+        "desc  cols";
     column-gap: var(--space-6);
-    row-gap: var(--space-6);
+    row-gap: var(--space-5);
     align-items: start;
 }
 
@@ -19,7 +21,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    text-wrap-mode: nowrap;
 }
 
 .site-footer__brand-row {
@@ -42,61 +43,18 @@
     color: var(--text-color);
 }
 
-.site-footer__tagline {
+.site-footer__tagline,
+.site-footer__copyright {
     font-size: var(--fs-2xs);
     color: var(--text-muted-color);
     line-height: 1.5;
 }
 
-/* ---------- Bracket CTA ---------- */
-.site-footer__cta {
-    color: var(--text-color);
-    grid-area: cta;
-    position: relative;
-    justify-self: end;
-    padding: var(--space-4) var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    text-decoration: none;
-    min-width: 220px;
-}
-
-.site-footer__cta-label {
-    font-size: var(--fs-2xs);
-    font-weight: var(--weight-bold);
-    color: var(--text-color);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-}
-
-.site-footer__cta-value {
-    font-size: var(--fs-xs);
-    color: var(--text-muted-color);
-}
-
-.site-footer__cta:hover .site-footer__cta-value {
-    color: var(--accent-text);
-}
-
-.site-footer__corner {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    /* The border shorthands below use currentColor, so set it here - inside
-       the Ko-fi link it otherwise inherits the browser's default link blue. */
-    color: var(--text-muted-color);
-}
-
-.site-footer__corner--tl { top: 0; left: 0; border-top: 1px solid; border-left: 1px solid; }
-.site-footer__corner--tr { top: 0; right: 0; border-top: 1px solid; border-right: 1px solid; }
-.site-footer__corner--bl { bottom: 0; left: 0; border-bottom: 1px solid; border-left: 1px solid; }
-.site-footer__corner--br { bottom: 0; right: 0; border-bottom: 1px solid; border-right: 1px solid; }
-
-/* ---------- Description ---------- */
+/* ---------- Disclaimer ---------- */
 .site-footer__desc {
     grid-area: desc;
-    max-width: 100ch;
+    align-self: end;
+    max-width: 60ch;
     margin: 0;
     color: var(--text-muted-color);
     font-size: var(--fs-2xs);
@@ -128,7 +86,8 @@
 }
 
 /* 32px rows: tighter list, still above the 24px WCAG 2.2 AA tap-target minimum */
-.site-footer__col a {
+.site-footer__col a,
+.site-footer__soon {
     display: flex;
     align-items: center;
     min-height: var(--space-6);
@@ -142,63 +101,27 @@
     color: var(--text-color);
 }
 
-/* ---------- Bottom bar ---------- */
-.site-footer__bottom {
-    grid-area: bottom;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-4);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--border-subtle);
-    font-size: var(--fs-2xs);
-    color: var(--text-muted-color);
+/* Pages that aren't live yet: listed, but plainly not clickable. */
+.site-footer__soon {
+    opacity: 0.5;
+    cursor: default;
 }
 
-.site-footer__copyright {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.site-footer__copyright img {
-    width: 14px;
-    height: 14px;
-}
-
-.site-footer__bottom a {
-    color: var(--text-muted-color);
-    text-decoration: none;
-}
-
-.site-footer__bottom a:hover {
-    color: var(--text-color);
-}
-
-/* Four link columns beside the brand need ~830px. Below that the brand sits
-   on top and the links fold into a 2x2 grid. */
+/* Four link columns beside the brand need ~830px. Below that everything
+   stacks and the links fold into a 2x2 grid. */
 @media (max-width: 860px) {
     .site-footer {
         grid-template-columns: 1fr;
+        grid-template-rows: auto;
         grid-template-areas:
             "brand"
             "cols"
-            "bottom";
+            "desc";
     }
 
     .site-footer__cols {
         grid-template-columns: repeat(2, max-content);
         column-gap: clamp(var(--space-6), 10vw, 96px);
         justify-self: start;
-    }
-}
-
-@media (max-width: 700px) {
-    .site-footer__cta {
-        justify-self: stretch;
-    }
-
-    .site-footer__bottom {
-        flex-wrap: wrap;
     }
 }
