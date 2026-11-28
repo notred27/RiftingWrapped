@@ -1,3 +1,5 @@
+import { analyticsAllowed } from './consent.js';
+
 // Thin wrapper around gtag so call sites don't each need to guard for it being
 // blocked (ad blockers) or not yet loaded.
 export function trackEvent(name, params = {}) {
@@ -10,6 +12,7 @@ const SESSION_GAP_MS = 12 * 60 * 60 * 1000;    // same visit window as lastVisit
 
 /** Once per page load: report a return visit and how long the browser was away. */
 export function trackReturnVisit(now = Date.now()) {
+	if (!analyticsAllowed()) return;     // no visit history kept without analytics consent
 	let prev = null;
 	try {
 		prev = Number(localStorage.getItem(LAST_SEEN_KEY)) || null;

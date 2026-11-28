@@ -3,6 +3,7 @@ import { lazy, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router-dom';
 
+import ConsentBanner from './components/common/ConsentBanner.jsx';
 import SiteFooter from './components/layout/SiteFooter.jsx';
 import SiteHeader from './components/layout/SiteHeader.jsx';
 import { usePageTracking } from './resources/usePageTracking.js';
@@ -77,6 +78,7 @@ export default function App() {
                 </main>
 
                 <SiteFooter />
+                <ConsentBanner />
             {/* </div> */}
         </>
     );

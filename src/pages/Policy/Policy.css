@@ -1,75 +1,70 @@
-/* Policy.css — shared by FAQ / Privacy / TOS so they all match */
-.policyContainer{
-  width: calc(100% - 2 * var(--space-4));
-  max-width: 1100px;
-  margin: var(--space-5) auto;
+/* Policy.css: shared by FAQ / How it works / Privacy / Terms so they all match.
+   One reading column, sections split by space and a hairline instead of cards. */
+.policyContainer {
+  max-width: calc(720px + 2 * var(--space-4));
+  margin: 0 auto;
+  padding: clamp(var(--space-6), 6vh, 64px) var(--space-4) clamp(var(--space-7), 10vh, 96px);
   color: var(--text-color);
   text-align: left;
 }
 
-.policyHeader { text-align: center; margin-bottom: var(--space-3); }
-.policyHeader h1 { font-family: var(--font-display); font-size: var(--fs-xl); margin:0; font-weight: var(--weight-black); }
-.policySubtitle { margin-top:var(--space-2); color:var(--text-muted-color); font-size:var(--fs-sm); }
-.policyUpdated { margin-top:var(--space-1); color:var(--text-muted-color); font-size:var(--fs-xs); }
+.policyHeader { padding-bottom: var(--space-6); }
+.policyHeader h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.policySubtitle { margin: var(--space-3) 0 0; color: var(--text-muted-color); font-size: var(--fs-sm); line-height: 1.5; }
+.policyUpdated { margin: var(--space-2) 0 0; color: var(--text-muted-color); font-size: var(--fs-xs); }
 
-.policyBody{
-  max-width: 800px;
-  margin: var(--space-5) auto 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
+.policyBody { display: flex; flex-direction: column; }
+
+.policySection {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--border-subtle);
 }
 
-.policySection{
-  border-radius: var(--radius-md);
-  overflow:hidden;
-  border:1px solid var(--border-subtle);
-  background: var(--second-bg-color);
-  padding: var(--space-4) var(--space-4) var(--space-5);
-  transition: transform var(--duration-base) ease, box-shadow var(--duration-base) ease;
-  text-align: left;
-}
-/* .policySection:hover{ transform: translateY(-2px); box-shadow: 0 10px 30px rgba(2,6,23,0.6); } */
-
-.policySection h2{
+.policySection h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
   font-size: var(--fs-md);
-  font-weight: var(--weight-heavy);
-  margin: 0 0 var(--space-3);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
   color: var(--text-color);
 }
 
-.policySection p{
-  color: var(--text-muted-color);
+.policySection p,
+.policySection ul {
   margin: 0 0 var(--space-3);
-  line-height: 1.6;
-  font-size: var(--fs-sm);
-}
-.policySection p:last-child{ margin-bottom: 0; }
-
-.policySection ul{
-  margin: 0 0 var(--space-3);
-  padding-left: var(--space-5);
   color: var(--text-muted-color);
-  line-height: 1.6;
   font-size: var(--fs-sm);
+  line-height: 1.7;
 }
-.policySection ul:last-child{ margin-bottom: 0; }
-.policySection li{ margin-bottom: var(--space-2); }
+.policySection p:last-child,
+.policySection ul:last-child { margin-bottom: 0; }
+.policySection ul { padding-left: var(--space-5); }
+.policySection li { margin-bottom: var(--space-2); }
+.policySection strong { font-weight: var(--weight-semibold); color: var(--text-color); }
 
-.policySection a{ color: var(--accent-text); text-decoration: underline; }
+.policySection a,
+.policyContactLink {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--duration-fast) ease;
+}
+.policySection a:hover,
+.policyContactLink:hover { color: var(--text-color); }
 
-
-
-.policyFooter{ margin-top: var(--space-5); text-align: center; color:var(--text-muted-color); font-size:var(--fs-xs); }
-.policyContactLink{ color:var(--accent-text); text-decoration:underline; }
-
-@media (min-width: 700px){
-  .policyContainer{ padding:var(--space-5); margin:var(--space-6) auto; }
+.policyFooter {
+  margin: 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted-color);
+  font-size: var(--fs-xs);
 }
 
-@media (min-width: 1100px){
-  .policyContainer{ max-width:1200px; padding:var(--space-6); }
-  .policySection{ padding: var(--space-4) var(--space-5) var(--space-5); }
-}
-
-.policySection h2:focus{ outline: none; }
+.policySection h2:focus { outline: none; }

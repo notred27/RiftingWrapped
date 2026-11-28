@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import "./Policy.css";
 
-const LAST_UPDATED = "October 4, 2026";
+const LAST_UPDATED = "November 28, 2026";
 const CONTACT_EMAIL = "support@riftingwrapped.com";
 
 export default function PrivacyPolicy() {
@@ -14,7 +14,7 @@ export default function PrivacyPolicy() {
 
             <main className="policyContainer">
                 <header className="policyHeader">
-                    <h1>Privacy Policy</h1>
+                    <h1>Privacy policy</h1>
                     <p className="policySubtitle">How Rifting Wrapped handles data.</p>
                     <p className="policyUpdated">Last updated: {LAST_UPDATED}</p>
                 </header>
@@ -47,6 +47,12 @@ export default function PrivacyPolicy() {
                         <p><strong>Email address (optional).</strong> If you choose to provide your email to be
                             notified when your Wrapped is ready, we use it only to send that one notification. We
                             don't add you to a mailing list or send marketing email from this address.</p>
+                        <p><strong>Friends boards.</strong> If you create or join a friends board, we store the
+                            board's ID and the list of tracked Riot accounts that are members of it. We don't store
+                            who created the board or who added each member.</p>
+                        <p><strong>Technical data.</strong> We use your IP address to rate-limit requests and
+                            protect the Site from abuse. It may appear in our server logs, for example when a
+                            request is rate-limited, and our hosting provider may keep standard request logs.</p>
                     </article>
 
                     <article className="policySection">
@@ -56,16 +62,26 @@ export default function PrivacyPolicy() {
                             <li>To keep your stats updated as new matches are played</li>
                             <li>To understand overall Site usage and improve performance</li>
                             <li>To send a one-time "your Wrapped is ready" email, if you opted in</li>
+                            <li>To show public leaderboards, the player cards on the home page, and friends boards</li>
+                            <li>To prevent abuse, such as excessive requests</li>
                         </ul>
                     </article>
 
                     <article className="policySection">
-                        <h2>4. Data about other players</h2>
+                        <h2>4. Data about other players and public listings</h2>
                         <p>
                             Because League of Legends matches involve multiple players, a Wrapped page may include
                             publicly available gameplay data connected to other players from the same matches.
                             This data is already public through Riot's own API and in-client match history. We do not collect or expose anything beyond what
                             Riot itself makes publicly available.
+                        </p>
+                        <p>
+                            Once a Riot ID is tracked, its name, tag, profile icon and summary stats (such as games
+                            or hours played) may be shown publicly on the Site: on the leaderboards, in the player
+                            cards on the home page, and on any friends board it has been added to. The public
+                            leaderboards only list players above a minimum number of games for the period. Anyone
+                            with a friends board's invite link can view that board and add tracked players to it.
+                            To have a Riot ID removed from these listings, contact us using the details below.
                         </p>
                     </article>
 
@@ -85,11 +101,25 @@ export default function PrivacyPolicy() {
                     </article>
 
                     <article className="policySection">
-                        <h2>6. Cookies</h2>
+                        <h2>6. Cookies and local storage</h2>
                         <p>
                             The Site uses cookies associated with Google Analytics to help us understand usage
-                            patterns. You can control or disable cookies through your browser settings; doing so
-                            may not affect your ability to use the Site's core features.
+                            patterns. If you're in the European Economic Area, the UK or Switzerland, these cookies
+                            stay off unless you accept them in the cookie banner. Elsewhere they're on by default.
+                            You can accept or reject them at any time with "Cookie settings" in the footer, and
+                            you can also block cookies in your browser without affecting the Site's core features.
+                        </p>
+                        <p>
+                            If analytics cookies are off, Google Analytics may still receive basic signals without
+                            cookies, such as that a page was viewed, which don't identify you or your device. We
+                            don't use advertising cookies.
+                        </p>
+                        <p>
+                            The Site also saves some data in your browser's local storage so it loads faster and
+                            remembers your activity: cached stats, the players you've looked up, the friends boards
+                            you've created or joined, a snapshot of your totals from your last visit, and when you last
+                            visited. This data stays on your device and isn't sent to us. You can clear it at any
+                            time through your browser settings.
                         </p>
                     </article>
 
@@ -103,6 +133,9 @@ export default function PrivacyPolicy() {
                         <p>
                             If you asked to be emailed when your Wrapped is ready, we delete your email address as
                             soon as that email is sent, or after 14 days if it never is.
+                        </p>
+                        <p>
+                            Friends boards that nobody opens for 180 days are deleted automatically.
                         </p>
                     </article>
 
@@ -122,7 +155,8 @@ export default function PrivacyPolicy() {
                             You can use most of Rifting Wrapped without providing any personal information.
                             Riot IDs are public information, not personal account data.
                             If you provided an email for notifications, you can ask us to delete it at any time.
-                            You can also disable analytics cookies through your browser.
+                            You can turn analytics cookies on or off with "Cookie settings" in the footer, and
+                            clear local storage through your browser.
                         </p>
                     </article>
 

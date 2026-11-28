@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import "./Policy.css";
 
-const LAST_UPDATED = "July 11, 2026";
+const LAST_UPDATED = "November 28, 2026";
 const CONTACT_EMAIL = "support@riftingwrapped.com";
 
 export default function TermsOfService() {
@@ -14,7 +14,7 @@ export default function TermsOfService() {
 
             <main className="policyContainer">
                 <header className="policyHeader">
-                    <h1>Terms of Service</h1>
+                    <h1>Terms of service</h1>
                     <p className="policySubtitle">The rules for using Rifting Wrapped.</p>
                     <p className="policyUpdated">Last updated: {LAST_UPDATED}</p>
                 </header>
@@ -36,6 +36,11 @@ export default function TermsOfService() {
                             highlight games. You don't need to create an account or link your Riot account to use it.
                             When you search for a Riot ID, we look up that account's public match history and add
                             it to our tracker so your stats can continue to update over time.
+                        </p>
+                        <p>
+                            The Site also offers a weekly recap of the same public data, public leaderboards that
+                            rank tracked players, and friends boards: unlisted rankings that anyone with the board's
+                            invite link can view and join.
                         </p>
                     </article>
 
@@ -64,6 +69,11 @@ export default function TermsOfService() {
                             already exposes through its own in-client match history. We don't collect anything
                             beyond that.
                         </p>
+                        <p>
+                            Tracked Riot IDs and their summary stats may appear publicly on the leaderboards, on the
+                            home page, and on friends boards. See the Privacy Policy for details and how to request
+                            removal.
+                        </p>
                     </article>
 
                     <article className="policySection">
@@ -71,6 +81,7 @@ export default function TermsOfService() {
                         <p>When using Rifting Wrapped, you agree not to:</p>
                         <ul>
                             <li>Use the Site to harass, stalk, or dox another player</li>
+                            <li>Use friends boards or invite links to spam, harass, or misrepresent other players</li>
                             <li>Attempt to disrupt, overload, or scrape the Site outside of normal browsing</li>
                             <li>Attempt to bypass rate limits, security measures, or access controls</li>
                             <li>Use the Site for any unlawful purpose, or in a way that violates Riot Games' policies</li>

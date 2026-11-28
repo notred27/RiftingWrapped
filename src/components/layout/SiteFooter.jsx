@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import { openConsentSettings } from '../../resources/consent.js';
 import './SiteFooter.css';
 
 export default function SiteFooter() {
@@ -34,6 +35,7 @@ export default function SiteFooter() {
                     <span className="site-footer__col-title">Legal</span>
                     <Link to="/privacy">Privacy policy</Link>
                     <Link to="/terms">Terms of service</Link>
+                    <button type="button" className="site-footer__link-btn" onClick={openConsentSettings}>Cookie settings</button>
                 </div>
                 <div className="site-footer__col">
                     <span className="site-footer__col-title">Support us</span>
