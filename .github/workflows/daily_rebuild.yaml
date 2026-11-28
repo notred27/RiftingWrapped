@@ -1,0 +1,24 @@
+name: Daily Site Rebuild
+
+# Rebuilds the Amplify site so the player count baked in at build time
+# (scripts/user-count.mjs) and the prerendered pages stay current.
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    environment: Prod
+    permissions: {}
+
+    steps:
+      # The build only waits 10s for the count; wake the API first so a cold start doesn't skip it.
+      - name: Wake the API
+        run: curl -fsS --retry 5 --retry-delay 10 --retry-all-errors --max-time 60 https://riftingwrapped.onrender.com/users/count
+
+      - name: Trigger Amplify build
+        env:
+          AMPLIFY_WEBHOOK_URL: ${{ secrets.AMPLIFY_WEBHOOK_URL }}
+        run: curl -fsS -X POST -H "Content-Type: application/json" -d '{}' "$AMPLIFY_WEBHOOK_URL"

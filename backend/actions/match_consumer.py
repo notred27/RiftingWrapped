@@ -190,6 +190,16 @@ class Consumer:
                 raise ValueError(f"Unknown region {region!r}")   # never put it in a host name with the key
             R = get_routing_region(region)
             match_data = self.rs.safe_request("GET", f"https://{R}.api.riotgames.com/lol/match/v5/matches/{match_id}")
+            if not any(p.get("puuid") == puuid for p in ((match_data or {}).get("info") or {}).get("participants", [])):
+                # Riot sometimes serves a match with no game data (queue 0, 0s, no
+                # participants): nothing to store, and retrying won't change it.
+                logger.warning("Match %s has no data for player %s; skipping it", match_id, puuid)
+                matches_collection.update_one(
+                    {"_id": match_doc["_id"]},
+                    {"$set": {"status": "skipped"}, "$unset": {"processing_started_at": ""}},
+                )
+                player_collection.update_one({"puuid": puuid}, {"$inc": {"processedMatches": 1}})
+                return
             timeline_data = {}
             if needs_timeline(match_data):
                 timeline_data = self.rs.safe_request("GET", f"https://{R}.api.riotgames.com/lol/match/v5/matches/{match_id}/timeline")

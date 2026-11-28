@@ -48,6 +48,21 @@ def test_unknown_region_fails_the_match_without_calling_riot():
     assert matches.update_one.call_args.args[1]["$set"]["status"] == "failed"
 
 
+def test_empty_match_from_riot_is_skipped_not_failed():
+    c = match_consumer.Consumer("key", "americas")
+    matches, players = mock.Mock(), mock.Mock()
+    matches.count_documents.side_effect = [0, 0]                 # queue empty, nothing failed: player finishes
+    empty = {"info": {"queueId": 0, "gameDuration": 0, "participants": []}}
+    with mock.patch.object(match_consumer, "matches_collection", matches), \
+         mock.patch.object(match_consumer, "player_collection", players), \
+         mock.patch.object(match_consumer, "send_ready_emails"), \
+         mock.patch.object(c.rs, "safe_request", return_value=empty) as riot:
+        c.process_match({"_id": 1, "matchId": "EUW1_1", "puuid": "p", "region": "EUW1"})
+    assert riot.call_count == 1                                  # no timeline call
+    assert matches.update_one.call_args.args[1]["$set"]["status"] == "skipped"
+    assert players.update_one.call_args.args[1]["$set"]["status"] == "done"
+
+
 def test_timeline_is_only_fetched_for_rift_games():
     def match(queue):
         return {"info": {"queueId": queue, "gameCreation": 1, "gameDuration": 1, "teams": [],
