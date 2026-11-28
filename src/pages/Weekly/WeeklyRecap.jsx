@@ -128,8 +128,8 @@ function WeeklyContent({ puuid, weeksAgo, setWeek, isOwner }) {
 			<header className="wk-header">
 				<img className="wk-avatar" src={userInfo.icon} alt="" />
 				<div className="wk-header__text">
-					<p className="wk-eyebrow">Your week on the Rift</p>
 					<h1 className="wk-name">{userInfo.displayName}<span className="wk-tag">#{userInfo.tag}</span></h1>
+					<p className="wk-subtitle">Weekly recap</p>
 				</div>
 			</header>
 
@@ -172,14 +172,14 @@ function WeekBody({ recap, since, version, puuid, isOwner }) {
 					<section className="wk-hero">
 						<h2 className="wk-hero__title">{plural(w.games, 'game')}</h2>
 						<p className="wk-hero__sub">
-							{w.wins}W – {w.games - w.wins}L · {winRate(w)}% win rate · {hours(w.seconds)}
+							{w.wins}W – {w.games - w.wins}L
 						</p>
 					</section>
 
 					<section className="wk-tiles">
 						<Tile label="Games" value={w.games} delta={w.games - last.games} />
 						<Tile label="Win rate" value={`${winRate(w)}%`} delta={last.games ? winRate(w) - winRate(last) : null} unit="pts" />
-						<Tile label="Hours" value={hours(w.seconds)} delta={last.games ? Math.round((w.seconds - last.seconds) / 360) / 10 : null} unit="h" />
+						<Tile label="Hours" value={hours(w.seconds)} delta={last.games ? Math.round((w.seconds - last.seconds) / 360) / 10 : null} unit="hrs" />
 						<Tile label="KDA" value={w.kda.toFixed(2)} delta={last.games ? Math.round((w.kda - last.kda) * 100) / 100 : null} />
 					</section>
 
@@ -220,14 +220,14 @@ function Tile({ label, value, delta, unit = '' }) {
 	let chip = null;
 	if (delta !== null && delta !== undefined) {
 		const dir = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
-		const text = delta === 0 ? 'same as last week' : `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta).toLocaleString()}${unit === 'h' ? 'h' : unit ? ` ${unit}` : ''}`;
+		const text = delta === 0 ? 'Same as last week' : `${delta > 0 ? '+' : '−'}${Math.abs(delta).toLocaleString()}${unit ? ` ${unit}` : ''} vs last week`;
 		chip = <span className={`wk-delta wk-delta--${dir}`}>{text}</span>;
 	}
 	return (
 		<div className="wk-tile">
 			<span className="wk-tile__label">{label}</span>
 			<span className="wk-tile__value">{value}</span>
-			{chip ?? <span className="wk-delta wk-delta--flat">no games last week</span>}
+			{chip ?? <span className="wk-delta wk-delta--flat">No games last week</span>}
 		</div>
 	);
 }

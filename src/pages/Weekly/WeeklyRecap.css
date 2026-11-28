@@ -42,19 +42,22 @@
     width: 56px;
     height: 56px;
     border-radius: var(--radius-round);
-    border: 2px solid var(--accent-color);
+    border: 1px solid var(--border-strong);
     flex-shrink: 0;
 }
 
 .wk-header__text { min-width: 0; }
 
-.wk-eyebrow,
+.wk-subtitle {
+    margin-top: var(--space-1) !important;
+    font-size: var(--fs-xs);
+    color: var(--text-muted-color);
+}
+
 .wk-card__title,
 .wk-tile__label {
-    font-size: var(--fs-2xs);
-    font-weight: var(--weight-bold);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: var(--fs-xs);
+    font-weight: var(--weight-semibold);
     color: var(--text-muted-color);
 }
 
@@ -92,8 +95,8 @@
     text-align: center;
 }
 
-.wk-nav__range { font-weight: var(--weight-heavy); font-size: var(--fs-sm); }
-.wk-nav__sub { font-size: var(--fs-2xs); color: var(--accent-text); font-weight: var(--weight-bold); }
+.wk-nav__range { font-weight: var(--weight-semibold); font-size: var(--fs-sm); }
+.wk-nav__sub { font-size: var(--fs-2xs); color: var(--text-muted-color); }
 
 /* Since last visit */
 .wk-since {
@@ -104,12 +107,12 @@
     gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-md);
-    background: var(--accent-background-color);
-    border: 1px solid var(--accent-color);
+    background: var(--second-bg-color);
+    border: 1px solid var(--border-subtle);
 }
 
 .wk-since__label { font-size: var(--fs-xs); color: var(--text-muted-color); }
-.wk-since__stats { font-weight: var(--weight-heavy); color: var(--accent-text); }
+.wk-since__stats { font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 
 /* Hero */
 .wk-hero { padding: var(--space-3) 0 0; }
@@ -148,9 +151,9 @@
     min-width: 0;
 }
 
-.wk-tile__value { font-size: var(--fs-xl); font-weight: var(--weight-heavy); }
+.wk-tile__value { font-size: var(--fs-xl); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 
-.wk-delta { font-size: var(--fs-2xs); font-weight: var(--weight-bold); }
+.wk-delta { font-size: var(--fs-2xs); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 .wk-delta--up { color: var(--chart-3); }
 .wk-delta--down { color: var(--chart-2); }
 .wk-delta--flat { color: var(--text-muted-color); font-weight: var(--weight-regular); }
@@ -169,7 +172,7 @@
 .wk-grid {
     display: grid;
     grid-template-columns: 3fr 2fr;
-    align-items: stretch;
+    align-items: start;
     gap: var(--space-4);
 }
 
@@ -190,7 +193,7 @@
     min-width: 0;
 }
 
-.wk-day__count { font-size: var(--fs-2xs); font-weight: var(--weight-bold); min-height: 1em; }
+.wk-day__count { font-size: var(--fs-2xs); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; min-height: 1em; }
 
 .wk-day__bar {
     width: 100%;
@@ -204,7 +207,7 @@
 .wk-day--future .wk-day__bar { background: transparent; border: 1px dashed var(--border-strong); }
 
 .wk-day__label { font-size: var(--fs-2xs); color: var(--text-muted-color); }
-.wk-day__label--today { color: var(--accent-text); font-weight: var(--weight-heavy); }
+.wk-day__label--today { color: var(--text-color); font-weight: var(--weight-semibold); }
 
 /* Champion of the week */
 .wk-champ { padding: 0; overflow: hidden; gap: 0; }
@@ -219,7 +222,7 @@
 
 .wk-champ__body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
 
-.wk-champ__name { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: var(--weight-heavy); }
+.wk-champ__name { font-family: var(--font-display); font-size: var(--fs-2xl); }
 .wk-champ__meta { color: var(--text-muted-color); font-size: var(--fs-xs); }
 
 .wk-champ__rest {
@@ -238,16 +241,16 @@
 /* Game of the week */
 .wk-game__row { display: flex; align-items: center; gap: var(--space-3); }
 .wk-game__icon { width: 56px; height: 56px; border-radius: var(--radius-md); flex-shrink: 0; }
-.wk-game__kda { font-size: var(--fs-xl); font-weight: var(--weight-heavy); }
+.wk-game__kda { font-size: var(--fs-xl); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 .wk-game__row .wk-muted { font-size: var(--fs-2xs); }
-.wk-game__ratio { font-size: var(--fs-sm); font-weight: var(--weight-bold); color: var(--accent-text); }
+.wk-game__ratio { font-size: var(--fs-sm); color: var(--text-muted-color); font-variant-numeric: tabular-nums; }
 
 .wk-result {
     margin-left: auto;
     padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-sm);
     font-size: var(--fs-2xs);
-    font-weight: var(--weight-heavy);
+    font-weight: var(--weight-semibold);
 }
 
 .wk-result--win { background: color-mix(in srgb, var(--chart-3) 18%, transparent); color: var(--chart-3); }
@@ -270,10 +273,9 @@
     padding: var(--space-3);
     border-radius: var(--radius-md);
     background: var(--surface-2);
-    border-left: 3px solid var(--accent-color);
 }
 
-.wk-award__title { font-weight: var(--weight-heavy); }
+.wk-award__title { font-weight: var(--weight-semibold); }
 .wk-award__detail { font-size: var(--fs-2xs); color: var(--text-muted-color); }
 
 /* Year so far */
@@ -284,10 +286,10 @@
 }
 
 .wk-year > div { display: flex; flex-direction: column; font-size: var(--fs-2xs); }
-.wk-year__value { font-size: var(--fs-lg); font-weight: var(--weight-heavy); }
+.wk-year__value { font-size: var(--fs-lg); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 
 .wk-pace { font-size: var(--fs-xs); color: var(--text-muted-color); }
-.wk-pace strong { color: var(--text-color); }
+.wk-pace strong { color: var(--text-color); font-weight: var(--weight-semibold); }
 
 .wk-cta { margin-top: var(--space-2); }
 .wk-footnote { text-align: center; font-size: var(--fs-2xs); color: var(--text-muted-color); }

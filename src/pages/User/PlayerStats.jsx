@@ -88,7 +88,7 @@ function PlayerStats() {
 							<TimeSpentSlide puuid = {puuid} />
 							{/* Summary first, then the ask to share: people see the payoff
 							    before being asked to post it. */}
-							<SummaryCard year={year} />
+							<SummaryCard year={year} visitor={!isOwner} />
 
 							<TotalTimeBreakdown puuid={puuid} year={year} isOwner={isOwner} />
 						</SlideDeck>
