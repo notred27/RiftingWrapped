@@ -18,6 +18,8 @@ def test_whole_match_responses_use_long_names():
                                             "epicMonsters": {"barons": 1}}
         # and the query sorted on the stored name
         assert matches.aggregate.call_args_list[0].args[0][1] == {"$sort": {"stats.kda": -1, "matchInfo.gameDuration": -1}}
+        # remakes are left out of best/worst KDA
+        assert matches.aggregate.call_args_list[1].args[0][0]["$match"]["matchInfo.gameDuration"] == {"$gte": 300}
 
         games = client.get("/highestStatGames/p?year=2026&stat=kills").get_json()
         assert games[0]["stats"]["kills"] == 7

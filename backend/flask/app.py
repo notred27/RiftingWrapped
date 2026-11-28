@@ -1011,7 +1011,8 @@ def get_kda_extremes(puuid):
     year_param = require_year_param()
     matches_collection = get_matches_collection(year_param)
 
-    base_pipeline = [{"$match": completed_matches(puuid)}]
+    # Skip remakes (they end around 3-4 minutes): a 0/0/0 remake isn't anyone's worst game.
+    base_pipeline = [{"$match": {**completed_matches(puuid), "matchInfo.gameDuration": {"$gte": 300}}}]
 
     best_kda_pipeline = base_pipeline + [
         {"$sort": {P("kda"): -1, "matchInfo.gameDuration": -1}},

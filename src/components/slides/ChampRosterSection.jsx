@@ -38,7 +38,7 @@ export default function ChampRosterSection() {
 
 	const [, , playedChamps] = calcTopChamps(champData)
 	const rosterPercent = allChampions.length
-		? Math.round((playedChamps.length / allChampions.length) * 1000) / 10
+		? Math.round((playedChamps.length / allChampions.length) * 100)
 		: 0;
 
 	if (playedChamps.length === 0) {
@@ -47,9 +47,9 @@ export default function ChampRosterSection() {
 
 	return (
 		<StatCard
-			eyebrow={playedChamps.length === 1 ? "You stuck with just" : "You also played as"}
+			eyebrow={playedChamps.length === 1 ? "You stuck with just" : "You played"}
 			title={playedChamps.length === 1 ? '1 champion' : `${playedChamps.length} champions`}
-			subtitle={`of ${allChampions.length} total · that's ${rosterPercent}% of the roster`}
+			subtitle={`${rosterPercent}% of the ${allChampions.length}-champion roster`}
 		>
 
 			<div>

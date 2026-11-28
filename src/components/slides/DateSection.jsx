@@ -27,12 +27,12 @@ export default function DateSection() {
     }
 
     if (!totalGames || !totalUniqueDays) {
-        return <EmptySlide eyebrow="You visited the Rift during" title="0 games" message="No matches recorded this year yet. Queue up and check back." />;
+        return <EmptySlide eyebrow="You queued up for" title="0 games" message="No matches recorded this year yet. Queue up and check back." />;
     }
 
     return (
         <StatCard
-            eyebrow="You visited the Rift during"
+            eyebrow="You queued up for"
             title={`${totalGames.toLocaleString()} games`}
             subtitle={<>spread across <strong>{totalUniqueDays} different days</strong></>}
             media={
