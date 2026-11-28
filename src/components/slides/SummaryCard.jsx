@@ -1,6 +1,7 @@
 import "./SummaryCard.css";
 
 import { useRef } from "react";
+import { Link } from "react-router-dom";
 
 import { useStatsResources } from "../../resources/UserResourceContext.jsx";
 import { calcTopChamps } from "./ChampSection.jsx"
@@ -11,8 +12,9 @@ import ObjectiveBubbleChart from "../graphs/ObjectiveBubbleChart.jsx"
 import SaveCardImage from "../common/SaveCardImage.jsx"
 import EmptySlide from "../layout/EmptySlide.jsx"
 import { plural } from "../../resources/theme.js"
+import { trackEvent } from "../../resources/analytics.js"
 
-export default function SummaryCard({ year }) {
+export default function SummaryCard({ year, visitor = false }) {
     const { champ, user, role, combatTotals, timeBreakdownStats, objectives, pings } = useStatsResources();
     const userInfo = user.read();
     const cardRef = useRef(null);
@@ -148,6 +150,10 @@ export default function SummaryCard({ year }) {
             </div>
 
             <SaveCardImage targetRef={cardRef} username={userInfo.displayName} year={year} />
+            {/* stopPropagation: a tap here must not also trigger the deck's edge-tap navigation */}
+            <Link className="intro-link" to={`/player/${userInfo.puuid}/week`} onClick={(e) => { e.stopPropagation(); trackEvent('weekly_cta_click', { from: 'summary_slide', owner: !visitor }); }}>
+                {visitor ? `See ${userInfo.displayName}'s week on the Rift ›` : "See your week on the Rift ›"}
+            </Link>
         </div>
     );
 }
