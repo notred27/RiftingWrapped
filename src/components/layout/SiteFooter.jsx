@@ -11,13 +11,13 @@ export default function SiteFooter() {
                     <span className="site-footer__wordmark">Rifting Wrapped</span>
                 </Link>
                 <span className="site-footer__tagline">
-                    LOL Stats in Review
+                    LoL stats in review
                 </span>
             </div>
 
             <div className="site-footer__cols">
                 <div className="site-footer__col">
-                    <span className="site-footer__col-title">For Players</span>
+                    <span className="site-footer__col-title">For players</span>
                     <Link to="/">Yearly Review</Link>
                     <Link to="/how-it-works">How it Works</Link>
                     <Link to="/faq">FAQ</Link>
@@ -38,14 +38,14 @@ export default function SiteFooter() {
                 </div>
 
                 <div className="site-footer__col">
-                    <span className="site-footer__col-title">Support Us</span>
+                    <span className="site-footer__col-title">Support us</span>
                     <Link to="https://ko-fi.com/notred27">Buy us a Ko-fi</Link>
                 </div>
             </div>
 
             <div className="site-footer__bottom">
                 <span className="site-footer__copyright">
-                    &copy; 2025 Rifting Wrapped. All Rights Reserved.
+                    &copy; {new Date().getFullYear()} Rifting Wrapped. All Rights Reserved.
                 </span>
 
 

@@ -58,7 +58,7 @@ body,
     inset: 0;
     /* The fade lives only in the hero's bottom padding, so it starts below the
        player carousel instead of dimming it. */
-    background: linear-gradient(to bottom, transparent calc(100% - var(--hero-pad-y)), #0d1317 100%);
+    background: linear-gradient(to bottom, transparent calc(100% - var(--hero-pad-y)), var(--bg-color) 100%);
     pointer-events: none;
     z-index: 0;
 }
@@ -78,6 +78,7 @@ body,
 
 .heroText {
     display: flex;
+    --hero-form-w: 560px;   /* the search row's width; the description never runs wider */
     flex-direction: column;
     align-items: flex-start;
     max-width: 600px;
@@ -91,7 +92,7 @@ body,
 
 .hero-form-wrap {
     width: 100%;
-    max-width: 560px;
+    max-width: var(--hero-form-w);
 }
 
 .hero-eyebrow {
@@ -128,6 +129,7 @@ body,
 
 .heroText p {
     font-size: var(--fs-md);
+    max-width: var(--hero-form-w);
     color: var(--text-muted-color);
     /* No bottom margin: the search sits right under the subtitle, spaced only by .heroText's gap. */
     margin-bottom: 0;
@@ -228,7 +230,7 @@ body,
     background: transparent;
     color: var(--text-color);
     font-size: var(--fs-sm);
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
 }
 
@@ -340,18 +342,15 @@ body,
     margin: 0 0 var(--space-4);
     font-family: var(--font-display);
     font-size: var(--fs-lg);
-    font-weight: var(--weight-heavy);
+    font-weight: var(--weight-semibold);
     line-height: 1.2;
     color: var(--text-color);
     text-align: left;
 }
 
-.hero-join-count { color: var(--accent-text); }
-
 /* ---------- Loading dots & animations ---------- */
 .loading-text {
-    font-weight: var(--weight-bold);
-    animation: fadeInOut 2s infinite;
+    font-weight: var(--weight-semibold);
 }
 
 .dots span {
@@ -592,7 +591,7 @@ iframe {
     color: var(--text-muted-color);
     font: inherit;
     font-size: var(--fs-xs);
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
     transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
 }
@@ -602,43 +601,58 @@ iframe {
 .submit-labels > .is-hidden { visibility: hidden; }   /* also hides it from screen readers */
 
 .hero-mode button[aria-pressed="true"] {
-    background: var(--accent-color);
-    color: #fff;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+    color: var(--text-color);
 }
 .hero-mode button:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
 }
 
+/* Two columns: intro on top left, friends line and button bottom left, the list
+   spanning the right. Phones stack it as intro, list, footer (see the 768px query). */
 .hero-lb {
-    flex: 1 1 320px;
-    max-width: 420px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+    width: 100%;
+    max-width: 880px;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    grid-template-areas: "head board" "foot board";
+    grid-template-rows: auto 1fr;
+    gap: var(--space-4) var(--space-7);
     padding: var(--space-5);
     background: color-mix(in srgb, var(--second-bg-color) 92%, transparent);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     text-align: left;
 }
-.hero-lb__head {
+.hero-lb__head,
+.hero-lb__foot {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
+    flex-direction: column;
+    gap: var(--space-2);
 }
+.hero-lb__head { grid-area: head; }
+.hero-lb__board { grid-area: board; }
+.hero-lb__foot { grid-area: foot; align-self: end; gap: var(--space-3); }
 .hero-lb__head h2 {
     margin: 0;
     font-family: var(--font-display);
     font-size: var(--fs-md);
-    font-weight: var(--weight-heavy);
+    font-weight: var(--weight-semibold);
 }
 
 .hero-lb__status {
     margin: 0;
     color: var(--text-muted-color);
     font-size: var(--fs-sm);
+}
+.hero-lb__desc {
+    margin: 0;
+    color: var(--text-muted-color);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    text-wrap: pretty;
 }
 .hero-lb__list { list-style: none; margin: 0; padding: 0; }
 .hero-lb__row {
@@ -655,11 +669,10 @@ iframe {
 .hero-lb__rank {
     width: 1.5em;
     text-align: right;
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-semibold);
     color: var(--text-muted-color);
     font-variant-numeric: tabular-nums;
 }
-.hero-lb__list li:nth-child(-n+3) .hero-lb__rank { color: var(--accent-text); }
 .hero-lb__icon {
     width: 28px;
     height: 28px;
@@ -677,8 +690,16 @@ iframe {
     font-weight: var(--weight-semibold);
 }
 .hero-lb__tag { margin-left: 2px; color: var(--text-muted-color); font-weight: var(--weight-regular); }
-.hero-lb__value { font-weight: var(--weight-heavy); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.hero-lb__value { font-weight: var(--weight-semibold); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .hero-lb__all { width: 100%; }
+
+/* Its own section under the player cards, centred. The hero's bottom padding is the gap above it. */
+.home-lb-section {
+    display: flex;
+    justify-content: center;
+    padding: 0 clamp(var(--space-4), 5vw, 80px) clamp(var(--space-7), 8vh, 120px);
+}
+.home-lb-section:empty { display: none; }   /* the panel hides itself when the request fails */
 
 @media (max-width: 768px) {
     .hero-main { justify-content: center; }
@@ -686,18 +707,11 @@ iframe {
     /* Still a comfortable thumb target on touch screens. */
     .hero-mode button { min-height: 40px; padding: 0 var(--space-4); white-space: nowrap; }
     .marquee-section { margin-top: var(--space-7); }
-
-    /* Phones: search, then player cards, then this week's top players last.
-       .hero-main steps aside so the panel becomes a direct item of .heroContainer
-       (a flex column) and can be ordered after the cards. */
-    .hero-main { display: contents; }
     .hero-lb {
-        order: 1;
-        position: relative;
-        z-index: var(--z-raised);
-        width: 100%;
-        max-width: 360px;
-        margin-top: var(--space-7);
+        max-width: 480px;
+        grid-template-columns: 1fr;
+        grid-template-areas: "head" "board" "foot";
+        grid-template-rows: auto;
     }
 }
 
@@ -716,7 +730,8 @@ iframe {
     .hero-search-box { height: 48px; }
     .hero-lb { padding: var(--space-4); gap: var(--space-2); }
     .hero-lb__row { padding: 6px var(--space-2); }
-    .marquee-section { margin-top: var(--space-6); }
+    .marquee-section { margin-top: var(--space-7); }
+    .home-lb-section { padding-top: var(--space-5); }   /* adds to the hero's shrunk bottom padding for ~48px above the board */
     .marqueeContainer {
         --marquee-card-w: 224px;
         --marquee-card-h: 150px;

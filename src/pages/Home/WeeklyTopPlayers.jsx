@@ -29,10 +29,13 @@ export default function WeeklyTopPlayers() {
 
     return (
         <aside className="hero-lb" aria-labelledby="hero-lb-title">
+            {/* Two columns on desktop (intro and footer left, list right); one column on phones, list in the middle. */}
             <div className="hero-lb__head">
                 <h2 id="hero-lb-title">Most games this week</h2>
+                <p className="hero-lb__desc">Who's played the most games since Monday, updated every 10 minutes.</p>
             </div>
 
+            <div className="hero-lb__board">
             {players === null && <p className="hero-lb__status">Loading…</p>}
             {players?.length === 0 && <p className="hero-lb__status">No games yet this week.</p>}
             {players?.length > 0 && (
@@ -51,10 +54,16 @@ export default function WeeklyTopPlayers() {
                     ))}
                 </ol>
             )}
+            </div>
 
-            <Link className="btn btn--secondary btn--pill hero-lb__all" to="/leaderboards?period=week" onClick={() => trackEvent('top_players_see_all')}>
-                See all leaderboards
-            </Link>
+            <div className="hero-lb__foot">
+                <p className="hero-lb__desc">
+                    Want to rank against your friends? Create a friends board and share the invite link. Anyone can join.
+                </p>
+                <Link className="btn btn--secondary hero-lb__all" to="/leaderboards?period=week" onClick={() => trackEvent('top_players_see_all')}>
+                    See all leaderboards
+                </Link>
+            </div>
         </aside>
     );
 }

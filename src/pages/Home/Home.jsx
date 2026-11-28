@@ -103,8 +103,8 @@ export default function Home() {
                 <div className="heroText">
                     <div className="hero-copy">
                         <h1>Your Stats on the Rift, <span className="hero-title-accent">Unwrapped</span></h1>
-                        <p style={{maxWidth:"760px", textWrap:"pretty"}}>
-                            How many hours have you really spent on League? Enter your Riot ID to see your champs, best and worst games, and time on the Rift, for the whole year or just this week. Updates daily!
+                        <p style={{textWrap:"pretty"}}>
+                            How many hours have you really spent on League? Enter your Riot ID to see your champs, best and worst games, and time on the Rift, for the whole year or just this week. Updated daily.
                         </p>
                     </div>
 
@@ -134,8 +134,8 @@ export default function Home() {
                                 <button type="submit" id="submitBtn" className="btn btn--primary btn--pill">
                                     {/* Both labels are laid out so the button keeps the wider one's size; only the current one shows. */}
                                     <span className="submit-labels">
-                                        <span className={mode === 'year' ? '' : 'is-hidden'}>Unwrap My Stats!</span>
-                                        <span className={mode === 'week' ? '' : 'is-hidden'}>Unwrap My Week!</span>
+                                        <span className={mode === 'year' ? '' : 'is-hidden'}>Unwrap my stats</span>
+                                        <span className={mode === 'week' ? '' : 'is-hidden'}>Unwrap my week</span>
                                     </span>
                                 </button>
                             </div>
@@ -147,25 +147,19 @@ export default function Home() {
                         {isLoading &&
 
                             <p className="loading-text">
-                                Loading {selectedPlayer}'s stats<span className="dots">
-                                    <span>.</span>
-                                    <span>.</span>
-                                    <span>.</span>
-                                </span>
+                                Loading {selectedPlayer}'s stats…
                             </p>
 
                         }
                     </div>
 
                 </div>
-
-                <WeeklyTopPlayers />
                 </div>
 
                 <div className="marquee-section">
                     <div className="marquee-frame">
                         <h2 className="hero-join-line">
-                            Join <span className="hero-join-count">{numUsers}+ players</span> already tracking their stats
+                            Join over {numUsers >= 1000 ? `${(Math.floor(numUsers / 100) / 10).toFixed(1)}k` : numUsers} players already tracking their stats
                         </h2>
                         <div className="marquee-clip">
                             <PlayerMarquee />
@@ -174,6 +168,10 @@ export default function Home() {
                 </div>
 
             </div>
+
+            <section className="home-lb-section">
+                <WeeklyTopPlayers />
+            </section>
         </>
     );
 }
