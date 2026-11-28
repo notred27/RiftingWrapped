@@ -5,11 +5,11 @@ import "./Policy.css"
 const DEFAULT_FAQ = [
     {
         q: "What is Rifting Wrapped?",
-        a: "Rifting Wrapped is your personalized yearly recap of your time on Rifting, highlighting your stats, achievements, and memorable moments. It started as a personal passion project, but is now expanding to let all users view their stats!"
+        a: "Rifting Wrapped is your personalized yearly recap of your time on the Rift, highlighting your stats, achievements, and memorable moments. It started as a personal passion project, but is now open to every player."
     },
     {
         q: "Do I need an account?",
-        a: "You don't need to link an account or sign up for a permanent account to view your stats on Rifting Wrapped. Instead, when you first search for your account, we gather your public match history and add the account name to a tracker so we can continue to update your stats. No additional accounts are needed!"
+        a: "You don't need to link an account or sign up for a permanent account to view your stats on Rifting Wrapped. Instead, when you first search for your account, we gather your public match history and add the account name to a tracker so we can continue to update your stats. Nothing else to sign up for."
     },
     {
         q: "Why isn't my Wrapped loading?",
@@ -29,7 +29,7 @@ const DEFAULT_FAQ = [
     },
     {
         q: "Is Rifting Wrapped free?",
-        a: "Of course! By taking advantage of public resources, Rifting Wrapped is currently free for all users. However, any donations toward improving and maintaining this website are appreciated!"
+        a: "Yes. By taking advantage of public resources, Rifting Wrapped is currently free for all users. Donations toward improving and maintaining the site are always appreciated."
     },
     {
         q: "What kind of stats do you show?",
@@ -37,15 +37,15 @@ const DEFAULT_FAQ = [
     },
     {
         q: "Who is Rifting Wrapped for?",
-        a: "It's for anyone who plays League of Legends and wants a fun breakdown of their activity over the past year. It started out as a small project that was shared between friends, but is now expanding to all LOL players!"
+        a: "It's for anyone who plays League of Legends and wants a fun breakdown of their activity over the past year. It started out as a small project that was shared between friends, but is now open to all League players."
     },
     {
         q: "Can I share my Wrapped?",
-        a: "Yes! Once your Wrapped is generated, you can copy your unique link to share it directly on social media. After the link is shared, a personalized banner will appear with details about your highlights."
+        a: "Yes. Once your Wrapped is generated, you can copy your unique link to share it directly on social media. After the link is shared, a personalized banner will appear with details about your highlights."
     },
     {
         q: "Can I compare my Wrapped with friends?",
-        a: "Yes! You can share your recap link and see how you stack up side by side with your friends."
+        a: "Yes. You can share your recap link and see how you stack up side by side with your friends."
     }
 ];
 
@@ -61,8 +61,8 @@ export default function FAQ({ items = DEFAULT_FAQ }) {
 
             <main className="policyContainer">
                 <header className="policyHeader">
-                    <h1>Frequently Asked Questions</h1>
-                    <p className="policySubtitle">Quick answers to frequently asked questions about Rifting Wrapped.</p>
+                    <h1>Frequently asked questions</h1>
+                    <p className="policySubtitle">How Rifting Wrapped works, where the stats come from, and what we store.</p>
                 </header>
 
                 <section className="policyBody">

@@ -5,6 +5,7 @@ const START = 1700000000000;
 
 beforeEach(() => {
 	localStorage.clear();
+	localStorage.setItem('rw-consent', 'granted');     // don't depend on the machine's time zone
 	window.gtag = vi.fn();
 });
 

@@ -72,7 +72,7 @@ export default function HowItWorks() {
 
             <main className="policyContainer">
                 <header className="policyHeader">
-                    <h1>How It Works</h1>
+                    <h1>How it works</h1>
                     <p className="policySubtitle">From a Riot ID to your League of Legends year in review.</p>
                 </header>
 

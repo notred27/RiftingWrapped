@@ -87,6 +87,7 @@
 
 /* 32px rows: tighter list, still above the 24px WCAG 2.2 AA tap-target minimum */
 .site-footer__col a,
+.site-footer__link-btn,
 .site-footer__soon {
     display: flex;
     align-items: center;
@@ -97,8 +98,19 @@
     font-weight: var(--weight-semibold);
 }
 
-.site-footer__col a:hover {
+.site-footer__col a:hover,
+.site-footer__link-btn:hover {
     color: var(--text-color);
+}
+
+/* "Cookie settings" opens the consent banner, so it's a button styled like the links. */
+.site-footer__link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
 /* Pages that aren't live yet: listed, but plainly not clickable. */
