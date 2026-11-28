@@ -5,7 +5,7 @@ const START = 1700000000000;
 
 beforeEach(() => {
 	localStorage.clear();
-	window.gtag = jest.fn();
+	window.gtag = vi.fn();
 });
 
 test('first visit and same-session reloads are not return visits', () => {

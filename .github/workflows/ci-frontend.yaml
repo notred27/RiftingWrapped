@@ -3,9 +3,9 @@ name: CI Frontend
 on:
   push:
     branches: [master]
-    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', '.github/workflows/ci-frontend.yaml']
+    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', 'index.html', 'vite.config.mjs', '.github/workflows/ci-frontend.yaml']
   pull_request:
-    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', '.github/workflows/ci-frontend.yaml']
+    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', 'index.html', 'vite.config.mjs', '.github/workflows/ci-frontend.yaml']
 
 concurrency:
   group: ci-frontend-${{ github.ref }}
@@ -19,7 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CI: true                      # CRA: tests run once, lint warnings fail the build
       PUPPETEER_SKIP_DOWNLOAD: true # Chrome is only for the prerender step Amplify runs
     steps:
       - uses: actions/checkout@v6
@@ -34,6 +33,6 @@ jobs:
       - name: Run tests
         run: npm test
 
-      # react-scripts directly, skipping prebuild/postbuild (live API fetch, prerender).
+      # vite directly, skipping prebuild/postbuild (live API fetch, prerender).
       - name: Build
-        run: npx react-scripts build
+        run: npx vite build

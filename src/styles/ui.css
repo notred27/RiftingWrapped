@@ -1,5 +1,5 @@
 /* Shared UI primitives. Loaded once from src/index.js so every route gets the
-   same buttons; tokens come from the :root block in public/index.html. */
+   same buttons; tokens come from the :root block in index.html. */
 
 .btn {
     display: inline-flex;
