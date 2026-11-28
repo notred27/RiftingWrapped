@@ -56,11 +56,11 @@ export default function SummaryCard({ year }) {
                     />
                     <div style={{ textAlign: "left" }}>
                         <p className="username">
-                            {userInfo.displayName.toUpperCase()}<span className="tag">#{userInfo.tag.toUpperCase()}</span>
+                            {userInfo.displayName}<span className="tag">#{userInfo.tag}</span>
                         </p>
                         <div style={{ marginTop: "var(--space-1)" }}>
-                            <span className="appName" style={{ background: "rgba(255,255,255,0.03)", fontWeight: 800 }}>
-                                RIFTING WRAPPED {year}
+                            <span className="appName" style={{ background: "rgba(255,255,255,0.03)", fontWeight: 600 }}>
+                                Rifting Wrapped {year}
                             </span>
                         </div>
                     </div>
@@ -72,7 +72,7 @@ export default function SummaryCard({ year }) {
                             src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${topChampName}_0.jpg`}
                             alt={`most played champ :${topChampName}`}
                         />
-                        <div className="overlay-badge">{topChampName.toUpperCase()} • {plural(topChampCount, 'game')}</div>
+                        <div className="overlay-badge">{topChampName} · {plural(topChampCount, 'game')}</div>
 
                     </div>
 
@@ -143,7 +143,7 @@ export default function SummaryCard({ year }) {
 
                 <div className="card-footer">
                     <img src="/favicon-32x32.png" alt="logo" style={{ height: "16px", width: "16px", paddingBottom: "var(--space-1)" }} />
-                    <div>RIFTINGWRAPPED.COM</div>
+                    <div>riftingwrapped.com</div>
                 </div>
             </div>
 

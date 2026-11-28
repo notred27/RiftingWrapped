@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 
 import { useStatsResources } from "../../resources/UserResourceContext.jsx";
 import "./TableEntry.css";
+import { formatOne } from '../../resources/format.js';
 
 function monthInt2String(m) {
 	return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m] || "";
@@ -92,7 +93,7 @@ function TableEntryInner({ match }) {
 		const dateStr = `${monthInt2String(date.getMonth())} ${date.getDate()}`;
 		const durationMinutes = Math.floor(match.matchInfo.gameDuration / 60);
 		const champUrl = championImgUrl(stats.champion, ddragonVersion);
-		const kdaDisplay = stats.kda;
+		const kdaDisplay = formatOne(stats.kda);
 
 		return { dateStr, durationMinutes, champUrl, kdaDisplay };
 	}, [match, stats, ddragonVersion]);

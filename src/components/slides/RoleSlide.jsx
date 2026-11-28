@@ -21,7 +21,8 @@ export default function RoleSlide({ puuid }) {
     return (
         <StatCard
             eyebrow={"Out of all the lanes"}
-            title={playedRoles[0].label}
+            /* Title takes the lane's donut color so the slide's one fact reads in one color. */
+            title={<span style={{ color: ROLE_COLORS[playedRoles[0].label] }}>{playedRoles[0].label}</span>}
             subtitle={"was your home"}
         >
 

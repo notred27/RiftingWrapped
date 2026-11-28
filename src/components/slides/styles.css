@@ -55,7 +55,8 @@
     margin: 0;
     font-family: var(--font-display);
     font-size: var(--fs-display-lg);
-    font-weight: var(--weight-heavy);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-display);
     color: var(--accent-text);
@@ -102,8 +103,6 @@
     color: var(--text-muted-color);
     font-size: var(--fs-2xs);
     font-weight: var(--weight-semibold);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 .slide-note {
@@ -120,10 +119,16 @@
 /* The intro slide has no header - its content lives in the body, centred. */
 .intro-card .slide-body {
     align-items: center;
+    gap: 0; /* spacing below is set per element, so margins don't stack on a gap */
 }
 
-.intro-card .intro-headline {
-    margin: 0 0 var(--space-2);
+/* Beats `.slide-body p { margin: 0 }` so the eyebrow keeps its gap to the name. */
+.intro-card .intro-eyebrow {
+    margin-bottom: var(--space-2);
+}
+
+.intro-card {
+    animation: intro-fade-up 0.4s var(--ease-out) both;
 }
 
 .slide-card--empty {
@@ -210,9 +215,31 @@
     margin: 0;
     font-family: var(--font-display);
     font-size: var(--fs-md);
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
     line-height: 1.1;
     overflow-wrap: anywhere;
+}
+
+/* Desktop: the 14px phone sizes looked tiny next to a 64px headline. Placed
+   after the base rules above so it wins at equal specificity. */
+@media (min-width: 960px) {
+    .slide-subtitle {
+        font-size: var(--fs-sm);
+    }
+
+    .slide-label,
+    .subsection__label {
+        font-size: var(--fs-xs);
+    }
+
+    .subsection {
+        padding: var(--space-5) var(--space-4);
+    }
+
+    .subsection__value {
+        font-size: var(--fs-lg);
+    }
 }
 
 /* Shared "chart beside its copy" layout. Wraps to a single column when the
@@ -271,13 +298,15 @@
 .emphasize-lg {
     font-family: var(--font-display);
     font-size: var(--fs-display-sm);
-    font-weight: var(--weight-heavy);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
 }
 
 .emphasize-xlg {
     font-family: var(--font-display);
     font-size: var(--fs-display-lg);
-    font-weight: var(--weight-heavy);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
     line-height: 1;
     letter-spacing: var(--tracking-display);
     color: var(--accent-text);
@@ -304,17 +333,17 @@
     /* border: 3px solid var(--accent-color); */
     /* box-shadow: 0 0 0 6px var(--accent-background-color),
                 0 8px 24px rgba(0, 0, 0, 0.4); */
-    animation: intro-pop 0.5s var(--ease-out) both;
 }
 
 .intro-level-badge {
     position: absolute;
     bottom: -4px;
     right: -4px;
-    background: var(--accent-color);
-    color: var(--bg-color);
+    background: var(--surface-2);
+    color: var(--text-color);
     font-size: var(--fs-2xs);
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-pill);
     border: 2px solid var(--bg-color);
@@ -324,20 +353,15 @@
     color: var(--text-muted-color);
     font-size: var(--fs-xs);
     font-weight: var(--weight-regular);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     margin: 0 0 var(--space-1);
-    animation: intro-fade-up 0.5s 0.1s ease both;
 }
 
 .intro-name {
     font-family: var(--font-display);
     font-size: var(--fs-display-md);
-    font-weight: var(--weight-heavy);
-    margin: 0 0 var(--space-5);
-    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-semibold);
+    margin: 0 0 var(--space-4);
     line-height: var(--leading-display);
-    animation: intro-fade-up 0.5s 0.15s ease both;
 }
 
 /* Regular body text, not a second headline under the name. */
@@ -347,25 +371,51 @@
     line-height: 1.5;
     max-width: 34ch;
     margin: 0 auto;
-    animation: intro-fade-up 0.5s 0.3s ease both;
+    color: var(--text-muted-color);
+}
+
+/* Emphasis by color, not weight: Lato has no 600, so strong jumped to 700. */
+.intro-headline strong {
+    color: var(--text-color);
+    font-weight: var(--weight-regular);
 }
 
 .intro-swipe-cue {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    margin-top: var(--space-7);
+    margin-top: var(--space-6);
     color: var(--text-muted-color);
-    font-size: var(--fs-2xs);
-    font-weight: var(--weight-bold);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    animation: intro-fade-up 0.5s 0.5s ease both;
+    font-size: var(--fs-xs);
+    font-weight: var(--weight-regular);
 }
 
 .intro-visitor-cta {
-    margin-top: var(--space-5);
-    animation: intro-fade-up 0.5s 0.6s ease both;
+    margin-top: 0;
+}
+
+/* Quiet secondary path: swiping stays the obvious next step. Padding keeps a
+   44px-ish tap target without making it look like a button. */
+.intro-link {
+    display: inline-block;
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted-color);
+    font-size: var(--fs-xs);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 4px;
+    transition: color var(--duration-fast) var(--ease-out), text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.intro-link:hover {
+    color: var(--text-color);
+    text-decoration-color: currentColor;
+}
+
+.intro-link:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
 }
 
 .intro-swipe-cue__chevron {
@@ -429,7 +479,7 @@
 .champ-hero__name {
     font-family: var(--font-display);
     font-size: var(--fs-display-sm);
-    font-weight: var(--weight-black);
+    font-weight: var(--weight-semibold);
     color: var(--accent-text);
     line-height: 1;
     margin: 0 0 var(--space-2);
@@ -469,11 +519,6 @@
     .subsection {
         padding: var(--space-3) var(--space-2);
     }
-}
-
-@keyframes intro-pop {
-    from { opacity: 0; transform: scale(0.7); }
-    to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes intro-fade-up {

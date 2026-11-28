@@ -8,10 +8,11 @@ import EmptySlide from '../layout/EmptySlide.jsx';
 import { useStatsResources } from '../../resources/UserResourceContext.jsx';
 
 import './KDAsection.css'
+import { formatHours, formatOne } from '../../resources/format.js';
 
 function formatTimeDead(seconds) {
     const minutes = Math.round(seconds / 60);
-    return minutes < 300 ? `${minutes} min` : `${Math.round(seconds / 360) / 10} hrs`;
+    return minutes < 300 ? `${minutes} min` : formatHours(seconds / 3600);
 }
 
 export default function DeathsSlide({ puuid }) {
@@ -33,7 +34,7 @@ export default function DeathsSlide({ puuid }) {
         >
             <StatGrid
                 items={[
-                    { label: "Deaths per game", value: (Math.round(combatStats.totalDeaths / combatStats.numGames * 100) / 100).toLocaleString() },
+                    { label: "Deaths per game", value: formatOne(combatStats.totalDeaths / combatStats.numGames) },
                     { label: "Time spent dead", value: formatTimeDead(combatStats.totalTimeDead) },
                 ]}
             />

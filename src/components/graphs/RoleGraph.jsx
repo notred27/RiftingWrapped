@@ -77,7 +77,7 @@ export default function RoleGraph({ roles, maxSize = 140 }) {
     cutout: '72%',
     centerText: {
       percentLabel: totalGames > 0 ? `${topPercent}%` : '',
-      roleLabel: topRole?.label?.toUpperCase() || '',
+      roleLabel: topRole?.label || '',
     },
     plugins: {
       legend: { display: false }, // custom legend rendered by PositionBreakdown instead
