@@ -10,8 +10,8 @@ Code keeps using the readable long names through these helpers:
     shorten(stats)  / expand(stats)           (whole sub-documents)
 
 Shared by the API and backend/actions (which writes the documents). Changing
-a short name needs a migration of every stored document
-(backend/actions/shorten_stat_names.py).
+a short name needs a migration of every stored document (the original one,
+shorten_stat_names.py, is in git history).
 """
 
 # long name -> stored name. Nested groups map to (stored name, {long: stored}).
