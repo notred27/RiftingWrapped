@@ -52,7 +52,7 @@ export default function ChampSection() {
 				/>
 			}
 			eyebrow="Your go-to champion was"
-			title={topChamp.toUpperCase()}
+			title={topChamp}
 			subtitle={<><strong>{plural(topCount, 'game')}</strong> · {Math.round((topCount / totalGames) * 100)}% of everything you played</>}
 			media={
 				<>

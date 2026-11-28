@@ -7,6 +7,7 @@ import EmptySlide from "../layout/EmptySlide.jsx";
 import FFGraph from "../graphs/FFGraph.jsx";
 
 import './styles.css'
+import { formatHours } from '../../resources/format.js';
 
 export default function FFSection() {
     const { forfeit } = useStatsResources();
@@ -24,7 +25,7 @@ export default function FFSection() {
     // which case the tile is left out rather than showing "-2.49 hrs".
     const fullGames = ffData.numGames - ffData.numSurrenders;
     const avgFullGame = fullGames > 0 ? ffData.totalNonSurrenderTime / fullGames : 0;
-    const hoursSaved = Math.floor((avgFullGame * ffData.numSurrenders - ffData.totalSurrenderTime) / 36) / 100;
+    const hoursSaved = (avgFullGame * ffData.numSurrenders - ffData.totalSurrenderTime) / 3600;
 
     let title = `${ffData.numSurrenders} surrenders`;
     let subtitle = "decided your games early this year";
@@ -39,7 +40,7 @@ export default function FFSection() {
     }
 
     const tiles = [{ label: "Surrendered at 15", value: `${ffData.gamesEndingBefore16} games` }];
-    if (hoursSaved > 0) tiles.push({ label: "Time saved by surrenders", value: `${hoursSaved} hrs` });
+    if (hoursSaved > 0) tiles.push({ label: "Time saved by surrenders", value: formatHours(hoursSaved) });
 
     return (
         <StatCard

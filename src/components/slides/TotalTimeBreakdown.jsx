@@ -66,7 +66,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
     return (
         <StatCard
             eyebrow={isOwner ? "Impressed with your stats?" : `Liked ${cardInfo["username"]}'s recap?`}
-            title={isOwner ? "Share your Wrapped" : "Your turn!"}
+            title={isOwner ? "Share your Wrapped" : "Your turn"}
             subtitle={isOwner
                 ? "Send your recap to friends, or post it for the world to see."
                 : "Enter your Riot ID to see your own year on the Rift. It's free and takes a few seconds."}
@@ -94,7 +94,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
                         </button>
                     }
                     <button type="button" className={`btn ${canNativeShare || !isOwner ? 'btn--secondary' : 'btn--primary'}`} onClick={copyLink} aria-live="polite">
-                        {copied ? "Link copied!" : "Copy link"}
+                        {copied ? "Link copied" : "Copy link"}
                     </button>
                 </div>
 

@@ -15,7 +15,7 @@ const SharePreviewCard = ({ username, hoursPlayed, champName, shareUrl, year = 2
         <div className="share-preview__content">
           <h2 className="share-preview__title">{username}'s Rifting Wrapped {year}</h2>
           <p className="share-preview__description">
-            {username} spent <strong>{hoursPlayed}</strong> {hoursPlayed === 1 ? 'hour' : 'hours'} on the Rift this year. Check out their top stats!
+            {username} spent <strong>{hoursPlayed}</strong> {hoursPlayed === 1 ? 'hour' : 'hours'} on the Rift this year. Check out their top stats.
           </p>
         </div>
       </a>

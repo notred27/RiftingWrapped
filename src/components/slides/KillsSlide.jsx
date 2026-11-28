@@ -8,6 +8,7 @@ import EmptySlide from '../layout/EmptySlide.jsx';
 import { useStatsResources } from '../../resources/UserResourceContext.jsx';
 
 import './KDAsection.css';
+import { formatOne } from '../../resources/format.js';
 
 export default function KillsSlide({ puuid }) {
     const { highestKillGames, combatTotals } = useStatsResources();
@@ -28,7 +29,7 @@ export default function KillsSlide({ puuid }) {
         >
             <StatGrid
                 items={[
-                    { label: "Kills per game", value: (Math.round(combatStats.totalKills / combatStats.numGames * 100) / 100).toLocaleString() },
+                    { label: "Kills per game", value: formatOne(combatStats.totalKills / combatStats.numGames) },
                     { label: "Killing sprees", value: combatStats.totalKillingSprees.toLocaleString() },
                     { label: "Tower takedowns", value: combatStats.totalTowerTakedowns.toLocaleString() },
                 ]}

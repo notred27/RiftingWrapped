@@ -230,7 +230,7 @@ export default function AddingPlayer() {
                     }
 
                     <button type="button" className="btn btn--secondary" onClick={copyReturnLink}>
-                        {copied ? "Link copied!" : "Copy link to this page"}
+                        {copied ? "Link copied" : "Copy link to this page"}
                     </button>
                 </div>
             }

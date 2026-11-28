@@ -32,14 +32,14 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
                 <span className="intro-level-badge">Lvl {userInfo.level}</span>
             </div>
 
-            <p className="intro-eyebrow">Hey there</p>
+            <p className="intro-eyebrow">Rifting Wrapped {year}</p>
             <h1 className="intro-name">{userInfo.displayName}#{userInfo.tag}</h1>
 
             {!waiting && <>
                 <p className="intro-headline">
                     {visitor
-                        ? <>Let's dive into their <strong>League of Legends</strong> performance in <strong>{year}</strong>!</>
-                        : <>Let's dive into your <strong>League of Legends</strong> performance in <strong>{year}</strong>!</>}
+                        ? <>A look back at their <strong>League of Legends</strong> year, one stat at a time</>
+                        : <>A look back at your <strong>League of Legends</strong> year, one stat at a time</>}
                 </p>
 
                 <span className="intro-swipe-cue">
@@ -50,12 +50,12 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
                 {/* stopPropagation: a tap on these must not also trigger the deck's edge-tap navigation */}
                 {visitor
                     ? <div className="intro-visitor-cta" onClick={(e) => e.stopPropagation()}>
-                        <Link className="btn btn--secondary" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'intro_slide' })}>
-                            Make your own Wrapped
+                        <Link className="intro-link" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'intro_slide' })}>
+                            Make your own Wrapped ›
                         </Link>
                     </div>
                     : <div className="intro-visitor-cta" onClick={(e) => e.stopPropagation()}>
-                        <Link className="btn btn--secondary" to={`/player/${userInfo.puuid}/week`} onClick={() => trackEvent('weekly_cta_click', { from: 'intro_slide' })}>
+                        <Link className="intro-link" to={`/player/${userInfo.puuid}/week`} onClick={() => trackEvent('weekly_cta_click', { from: 'intro_slide' })}>
                             See your week on the Rift ›
                         </Link>
                     </div>

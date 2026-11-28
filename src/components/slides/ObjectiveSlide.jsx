@@ -17,13 +17,13 @@ export default function ObjectiveSlide() {
     const totalObjectives = Object.values(objectiveCounts).reduce((sum, count) => sum + (parseInt(count, 10) || 0), 0);
 
     if (!riftGames || !totalObjectives) {
-        return <EmptySlide eyebrow="Objectives" message="No Summoner's Rift objectives this year yet. Towers don't take themselves!" />;
+        return <EmptySlide eyebrow="Objectives" message="No Summoner's Rift objectives this year yet. Towers don't take themselves." />;
     }
 
     return (
         <StatCard
-            eyebrow="You helped take down tons of objectives, averaging"
-            title={`${(Math.floor(totalObjectives / riftGames * 10) / 10).toLocaleString()} per game`}
+            eyebrow="Each game, you helped take down an average of"
+            title={`${(Math.floor(totalObjectives / riftGames * 10) / 10).toLocaleString()} objectives`}
             subtitle={<><strong>{totalObjectives.toLocaleString()} objectives</strong> across {riftGames.toLocaleString()} Summoner's Rift games</>}
             media={
                 <ObjectiveBubbleChart objectives={{
