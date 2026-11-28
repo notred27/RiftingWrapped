@@ -201,7 +201,7 @@ class Consumer:
                 player_collection.update_one({"puuid": puuid}, {"$inc": {"processedMatches": 1}})
                 return
             timeline_data = {}
-            if needs_timeline(match_data):
+            if needs_timeline(match_data) and match_doc.get("timeline", True):   # queued before the cap: fetch it
                 timeline_data = self.rs.safe_request("GET", f"https://{R}.api.riotgames.com/lol/match/v5/matches/{match_id}/timeline")
 
             # Same document shape as the hourly scraper writes (match_doc.py);

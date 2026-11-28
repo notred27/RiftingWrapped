@@ -67,7 +67,7 @@ def test_timeline_is_only_fetched_for_rift_games():
     def match(queue):
         return {"info": {"queueId": queue, "gameCreation": 1, "gameDuration": 1, "teams": [],
                          "participants": [{"puuid": "p", "participantId": 1, "teamId": 100}]}}
-    for queue, calls in ((450, 1), (420, 2)):                    # ARAM, ranked solo
+    for queue, timeline, calls in ((450, True, 1), (420, True, 2), (420, False, 1)):   # ARAM, ranked, ranked past the newest 100
         c = match_consumer.Consumer("key", "americas")
         matches = mock.Mock()
         matches.count_documents.return_value = 1
@@ -75,8 +75,8 @@ def test_timeline_is_only_fetched_for_rift_games():
         with mock.patch.object(match_consumer, "matches_collection", matches), \
              mock.patch.object(match_consumer, "player_collection", mock.Mock()), \
              mock.patch.object(c.rs, "safe_request", side_effect=[match(queue), {}]) as riot:
-            c.process_match({"_id": 1, "matchId": "NA1_1", "puuid": "p", "region": "NA1"})
-        assert riot.call_count == calls, (queue, riot.call_count)
+            c.process_match({"_id": 1, "matchId": "NA1_1", "puuid": "p", "region": "NA1", "timeline": timeline})
+        assert riot.call_count == calls, (queue, timeline, riot.call_count)
         assert matches.update_one.call_args.args[1]["$set"]["status"] == "done"
 
 

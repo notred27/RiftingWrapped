@@ -37,6 +37,17 @@ def test_no_puuid_looks_everything_up():
     assert calls == 2
 
 
+def test_only_the_newest_games_get_a_timeline():
+    pages = [[f"NA1_{i}" for i in range(n, n + 100)] for n in (0, 100)] + [[]]   # newest first
+    matches = mock.Mock()
+    matches.count_documents.return_value = 0
+    with mock.patch.object(user_producer.Producer, "_ensure_indexes"),          mock.patch.object(user_producer, "matches_collection", matches),          mock.patch.object(user_producer, "player_collection", mock.Mock()),          mock.patch.object(user_producer.Producer, "get_match_ids", side_effect=pages):
+        user_producer.Producer("key").create_pending_matches(PUUID, "NA1")
+    ops = [op for call in matches.bulk_write.call_args_list for op in call.args[0]]
+    flags = [op._doc["$setOnInsert"]["timeline"] for op in ops]
+    assert len(flags) == 200 and all(flags[:100]) and not any(flags[100:])
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
