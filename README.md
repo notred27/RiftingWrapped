@@ -1,86 +1,140 @@
-
 <div align="center">
 
+<h1><img src="public/favicon-32x32.png" /> Rifting Wrapped 2026</h1>
 
-<h1><img src = "public/favicon-32x32.png" /> Rifting Wrapped 2026</h1>
+**Your League of Legends year in review: top champions, best and worst games, and how many hours you really spent on the Rift. Join 1,000+ players.**
 
-**Join _over 200_ other users in reliving your best League of Legends matches and stats from this past year!**
-
-  <img src="https://img.shields.io/badge/React-blue?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Flask-ffff00?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/MongoDB-4ea94b?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/AWS%20Amplify-FF2088?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Render-000000?style=for-the-badge"/>
-  
-
-
+<img src="https://img.shields.io/badge/React-blue?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/Flask-ffff00?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/MongoDB-4ea94b?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/AWS%20Amplify-FF2088?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/Render-000000?style=for-the-badge"/>
 
 <img src="README/landing.gif" />
 
-
-[View our live demo here!](https://www.riftingwrapped.com/)
-
+**[riftingwrapped.com](https://www.riftingwrapped.com/)**
 
 </div>
 
-## Overview
+## What it does
 
-
-**Rifting Wrapped** is a full-stack analytics website that provides yearly highlights about a player's League of Legends gameplay.  
-From champion distributions and kill heatmaps to position and performance breakdowns, this app lets players rediscover their highlights with interactive visualizations.
-
-
-
-
-## Features
+Enter a Riot ID and Rifting Wrapped pulls that account's public match history for the year, then turns it into a swipeable recap. No login is needed.
 
 <div align="center">
-
 <img src="README/demo.gif" />
 </div>
 
-<!-- ### See your stats! -->
+- **Yearly Wrapped.** 16 slides covering games and hours played, champion and role breakdowns, best and worst games, combat totals, objectives, pings, and a heatmap of where you kill and die on Summoner's Rift.
+- **Weekly recap.** The same idea for a single week, with awards for the week's standout games. You can step back through earlier weeks.
+- **Leaderboards.** Top 10 players this week and this year by games, hours, kills, win rate and KDA. Win rate and KDA need a minimum number of games.
+- **Friends boards.** Make a private board, share its invite link, and rank your group by the same stats.
+- **Share cards.** Every Wrapped has a share link with its own preview image for Discord, X and other sites, and the card can be saved as an image.
+- **Ready email.** Big accounts take a while to load the first time. Players can leave an email address and get one message when their Wrapped is ready.
 
-- Track the number of games played, broken down by gamemode and month
+Stats update hourly, so recaps stay current through the year.
 
-- View your distribution of champions and positions played throughout the year
+## How it works
 
-- View games that highlight your achievements, and your cumulative combat stats
+```mermaid
+flowchart LR
+    U[Browser] -->|search a Riot ID| API[Flask API<br/>Render]
+    API -->|register player| DB[(MongoDB Atlas)]
+    API -->|dispatch| P[Producer<br/>GitHub Actions]
+    P -->|queue the year's match IDs| DB
+    C[Consumer<br/>one thread per Riot region] -->|claim queued matches| DB
+    C -->|match + timeline| RIOT[Riot API]
+    S[Hourly scraper] -->|new matches for every player| RIOT
+    S --> DB
+    J[Hourly precompute] -->|leaderboards, spotlight| DB
+    FE[React app<br/>AWS Amplify] -->|stats endpoints| API
+    U --> FE
+```
 
-- See a heatmap of your kills and deaths on Summoner's Rift
+1. **Sign-up.** Searching a new Riot ID calls `POST /users`. The API checks the account with Riot, saves the player, and starts two GitHub Actions workflows.
+2. **Producer** (`player_init.yaml`). Lists every match ID the player played this year and queues each one in MongoDB. Only the newest 100 games are marked to get a timeline. Timelines are a second Riot call per game and only feed the kill/death map.
+3. **Consumer** (`match_consumer.yaml`). Runs one worker thread per Riot routing region (Americas, Europe, Asia, SEA), since Riot's rate limits apply per region. Each worker works through its region's queue, stores the stats, and marks the player done when their queue is empty. Riot sometimes returns a match with no data; those are skipped.
+4. **Waiting page.** While the queue drains, the site shows the player's place in line and an estimated time, based on recent throughput.
+5. **Staying current.** An hourly scraper adds new games for every tracked player. An hourly precompute job rebuilds the public leaderboards and the home page's player spotlight, so requests don't scan the match collection.
+6. **Frontend.** The React app reads everything from the Flask API. Public pages (home, leaderboards, FAQ and the policy pages) are pre-rendered at build time for search engines and link previews.
 
-- View a distribution of how you spent your time playing league this year
+The full API reference is in [`backend/flask/api.md`](backend/flask/api.md).
 
+## Tech stack
 
+| Layer | Tools |
+|---|---|
+| Frontend | React 18, React Router 7, Vite, Chart.js, D3, heatmap.js, react-helmet-async |
+| API | Flask, gunicorn, Flask-Limiter, Pillow (share images) |
+| Data | MongoDB Atlas |
+| Workers | Python scripts on GitHub Actions (producer, consumer, scraper, precompute) |
+| Hosting | AWS Amplify (frontend), Render (API) |
+| Email | Resend |
+| Tests | Vitest + Testing Library (frontend), plain-assert test files (backend), run in CI on every PR |
 
-## How It Works
+## Running it locally
 
-This end-to-end app is powered by React, Flask, Render, and MongoDB to create a responsive and real-time experience that stays up to date on all of your latest matches. It utilizes [RIOT's public API](https://developer.riotgames.com/apis) to gather data for each user.
+You need Node 24, Python 3.12, a MongoDB database and a [Riot API key](https://developer.riotgames.com/).
 
-<img src ="README/pipeline.png" style="max-height:500px;" />
+**Frontend**
 
+```bash
+npm install
+npm start          # Vite dev server on http://localhost:3000
+npm test           # Vitest
+npm run build      # bakes in the player count, builds to build/, then pre-renders the public pages
+```
 
+Create a `.env` in the repo root that points the app at an API:
 
-1) When a user initially registers (i.e., searches for an account name), we scrape their entire public match history from the past year to index it in our database.
+```
+REACT_APP_API_ENDPOINT=http://localhost:5000
+```
 
-2) The stats and match histories of these accounts are then kept up-to-date by using cron jobs on Github Actions, where recent matches are automatically added hourly to keep data fresh.
+**API**
 
-3) Finally, using a Flask API to handle database requests, our front end displays all of this data in responsive charts.
+```bash
+cd backend/flask
+pip install -r api-requirements.txt
+flask --app app run            # http://localhost:5000
+```
 
+It reads `MONGO_URI` and `RIOT_API_KEY` from the environment. Sign-ups also need `GITHUB_TOKEN` to start the workflows.
 
-## Tech stack:
+**Workers**
 
-**Frontend:** React, HTML, JavaScript, CSS  
-**Backend:** Flask (Python), MongoDB  
-**Deployment:** AWS Amplify (frontend), Render (backend)  
-**Automation:** GitHub Actions (cron-based match updaters)
+```bash
+cd backend/actions
+pip install -r requirements.txt
+python user_producer.py "Faker" "KR1" KR      # queue one player's matches
+python match_consumer.py                      # process the queue
+```
 
->[!IMPORTANT]
-> A full specification of the internal API is available at [`backend/flask/api.md`](/backend/flask/api.md)
+Put `MONGO_URI` and `RIOT_API_KEY` in `backend/actions/.env`.
+
+**Tests**
+
+```bash
+npm test
+python backend/actions/test_consumer.py      # each backend test file runs on its own, or use pytest
+python backend/flask/test_leaderboards.py
+```
+
+## Repository layout
+
+```
+src/                 React app (pages, slides, charts, shared resources)
+public/              static assets, robots.txt, OG images
+scripts/             build steps: player-count bake-in, pre-rendering, OG image generator
+backend/flask/       the API (app.py), leaderboards, share images, API reference
+backend/actions/     workers: producer, consumer, hourly scraper, precompute jobs, Riot client
+.github/workflows/   CI plus the scheduled and on-demand worker jobs
+amplify-redirects.json  Amplify rewrite rules (pre-rendered pages, share and invite proxies)
+```
 
 ## Disclaimer
 
 Rifting Wrapped uses only publicly available match data.
 
-Rifting Wrapped is not endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+Rifting Wrapped isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

@@ -45,3 +45,5 @@ __pycache__/
 .pytest_cache/
 
 /backend/migrations
+# private maintainer notes
+/docs/private/

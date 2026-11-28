@@ -1,421 +1,98 @@
-# Rifting Wrapped API Endpoints
-
-This document outlines the backend endpoints that were implemented to provide data to our front-end website.
-
-
-Example .env file to provide secrets/tokens:
-
-```.env
-REACT_APP_API_ENDPOINT = "URL for hosted backend API"
-
-// RIOT_API_KEY = "RIOT App API key (never prefix it REACT_APP_: those are built into the public site)"
-
-// MONGO_URI = "URI for backend database. Contains credentials"
-
-// GITHUB_TOKEN = "TOKEN to allow Github Actions for this repository"
-
-// Optional - share links and link previews (defaults shown)
-// SITE_URL = "https://www.riftingwrapped.com"
-// PUBLIC_API_URL = "https://riftingwrapped.onrender.com"
-```
-
-"Your Wrapped is ready" emails are sent by the match consumer (GitHub Actions),
-not this API: set the `RESEND_API_KEY` secret and `NOTIFY_FROM` variable on the
-repository's **Prod** environment. See `backend/actions/notify.py`.
-
-# Endpoints
-All endpoints extend the URL stored in `REACT_APP_API_ENDPOINT` unless noted otherwise.
-
-
-## General
-
-### <code>GET</code> <code style="color:orange"><b>[/health](/backend/api.md)</b></code>
-<details>
-  <summary>Check if the server is up.</summary>
-
-  ##### Parameters
-
-  > None
-
-  ##### Example Request
-
-  ```shell
-  curl "<API_DOMAIN>/health"
-  ```
-
-
-  ##### Responses
-
-  > | HTTP Code | Content-Type | Response |
-  > |---|---|---|
-  > | `200` | `application/json`   | `{"code":"200","message":"Server is up."}` |
-  > | `Failed to fetch` | -   | - |
-
-</details>
-
-  <hr>
-
-
-
-<br>
-<br>
-
-
-## User Management
-
-
-### <code>GET</code> <code style="color:orange"><b>/users/{puuid}</b></code>
-<details>
-  <summary>Return identifying information about a specific user.</summary>
-
-  ##### Parameters
-
-  > | Name | Type | Data Type | Description |
-  > |---|---|---|---|
-  > | puuid      |  required | String   | user's RIOT puuid  |
-
-  ##### Example Request
-
-  ```shell
-  curl "<API_DOMAIN>/users/diCdQ445kzKsYeE19oqdFWmYfuDrnGU3oKeTkAyWzweVEIPUZlPo9adlsdFYU6Sr8NzQJjiJXnPb6A"
-  ```
-
-
-  ##### Responses
-
-  > | HTTP Code | Content-Type | Response |
-  > |---|---|---|
-  > | `200` | `application/json`   | User Object |
-  > | `404` | `application/json`   | `{"code":"404","message":"No user found with puuid '[puuid]'"}` |
-
-</details>
-
-  <hr>
-
-
-### <code>GET</code> <code style="color:orange"><b>/users/by-riot-id/{displayName}/{tag}</b></code>
-<details>
-  <summary>Return identifying information about a specific user.</summary>
-
-  ##### Parameters
-
-  > | Name | Type | Data Type | Description |
-  > |---|---|---|---|
-  > | displayName      |  required | String   | user's RIOT display name  |
-  > | tag      |  required | String   | user's RIOT tagline (e.g., `NA1`, `2327`)  |
-
-
-  ##### Example Request
-
-  ```shell
-  curl "<API_DOMAIN>/users/by-riot-id/mrwarwickwide/2725"
-  ```
-
-
-  ##### Responses
-
-  > | HTTP Code | Content-Type | Response |
-  > |---|---|---|
-  > | `200` | `application/json`   | User Object |
-  > | `404` | `application/json`   | `{"code":"404","message":"No user found with puuid '[puuid]'"}` |
-
-</details>
-
-<hr>
-
-
-
-
-### <code>POST</code> <code style="color:orange"><b>/users</b></code>
-<details>
-  <summary>Creates a user object if no such user exists. Must be a valid RIOT account.</summary>
-
-  ##### Payload Parameters
-
-  > | Name | Type | Data Type | Description |
-  > |---|---|---|---|
-  > | displayName      |  required | String   | user's RIOT display name  |
-  > | tag      |  required | String   | user's RIOT tagline (e.g., `NA1`, `2327`)  |
-  > | region      |  required | String   | user's RIOT server region (e.g., `NA1`, `EUW1`) |
-
-  ##### Example Request
-
-  ```powershell
-  curl `
-    -X POST `
-    -H "Content-Type: application/x-www-form-urlencoded" `
-    -d "displayName=<DISPLAY_NAME>" `
-    -d "tag=<TAGLINE>" `
-    -d "region=<REGION_CODE>" `
-    "<API_DOMAIN>/users" 
-  ```
-
-  ##### Responses
-
-  > | HTTP Code | Content-Type | Response |
-  > |---|---|---|
-  > | `201` | `application/json`   | `{"code":"201","message":"User created successfully"}` |
-  > | `400` | `application/json`   | `{"code":"400","message":"Must provide a valid RIOT account displayName AND tag"}` |
-  > | `400` | `application/json`   | `{"code":"400","message":"displayName or tag too long"}` |
-  > | `404` | `application/json`   | `{"code":"404","message":"User not found on Riot's servers"}` |
-  > | `409` | `application/json`   | `{"code":"409","message":"User exists"}` |
-  > | `500` | `application/json`   | `{"code":"500","Riot API key missing"}` |
-  > | `502` | `application/json`   | `{"code":"502","Riot API encountered an error"}` |
-  <!-- > | `200` | `application/json`   | `{"code":"200","message":"User updated successfully"}` | -->
-
-</details>
-
-<hr>
-
-### <code>DELETE</code> <code style="color:orange"><b>/users/{puuid}</b></code>
-<details>
-<summary>Delete a user's account and stored information related to the account</summary>
-
-<br>
-
-> `NOTE:` Requires a valid Rifting Wrapped API key
-
-##### Parameters
-
-> | Name | Type | Data Type | Description |
-> |---|---|---|---|
-> | puuid      |  required | String   | user's RIOT puuid  |
-> | confirm      |  optional | boolean   | Confirmation to delete the records. Nothing will be deleted if this parameter is not set to `true`  |
-
-
-
-##### Example Request
-
-Returns 200 if successful, but no records are deleted as confirm is not set.
-
-```powershell
-curl -X DELETE -H "X-API-Key: <ADMIN_API_KEY>" "<API_DOMAIN>/users/<PUUID>"
-```
-
-Returns 204 and deletes relevant records
-
-```powershell
-curl -X DELETE -H "X-API-Key: <ADMIN_API_KEY>" "<API_DOMAIN>/users/<PUUID>&confirm=true"
-```
-
-##### Responses
-
-> | HTTP Code | Content-Type | Response |
-> |---|---|---|
-> | `200` | `application/json`   | Player object and number of match records for that player. |
-> | `204` | `application/json`   | `{"code":"204","message":"No content"}` |
-> | `400` | `application/json`   | `{"code":"404","message":"Missing puuid"}` |
-> | `401` | `application/json`   | `{"code":"404","message":"Unauthorized"}` |
-> | `404` | `application/json`   | `{"code":"404","message":"No user or matches found"}` |
-
-
-
-
-<hr>
-</details>
-
-
-### <code>POST</code> <code style="color:orange"><b>/users/{puuid}/notify?year={year}</b></code>
-<details>
-<summary>Email someone once when this player's Wrapped finishes processing</summary>
-
-<br>
-
-Body: `{"email": "me@example.com"}` (JSON or form). Rate limited to 5/hour and
-20/day per IP, and at most 3 addresses per player. Addresses are stored in
-`ready-notifications`, deleted once the email is sent (or after 14 days), and
-never returned by any endpoint.
-
-> | HTTP Code | Response |
-> |---|---|
-> | `200` | `{"subscribed": true}`, or `{"ready": true}` if the Wrapped is already done (nothing stored) |
-> | `400` | Invalid email address |
-> | `404` | Player not found |
-> | `429` | Rate limited, or the player already has 3 sign-ups |
-
-<hr>
-</details>
-
-### <code>GET</code> <code style="color:orange"><b>/share/{year}/{puuid}</b></code> (also <code>/share/{puuid}?year=</code>)
-<details>
-<summary>Share link landing page: link-preview tags, then a redirect to the Wrapped</summary>
-
-<br>
-
-Serves Open Graph / Twitter card tags (crawlers don't run JavaScript) and
-redirects visitors to `/player/{puuid}?year={year}&from=share`. The site proxies
-`www.riftingwrapped.com/s/{year}/{puuid}` here via an AWS Amplify rewrite.
-
-<hr>
-</details>
-
-### <code>GET</code> <code style="color:orange"><b>/share/{puuid}/image.jpg?year={year}</b></code>
-<details>
-<summary>1200x630 link-preview image of the player's headline stats</summary>
-
-<br>
-
-Drawn with Pillow (`share_image.py`, fonts bundled in `fonts/`). Cached in
-memory and by clients for an hour. 60 requests/minute per IP.
-
-<hr>
-</details>
-
-<br>
-
-<br>
-
-## GET
-
-
-### General 
-
-<!-- - [`/matchesByDate/<puuid>`](): Statistics relating to number of matches played. -->
-
-### <code>GET</code> <code style="color:orange"><b>/users/{puuid}/playtime</b></code>
-
--> combine forfeit, matchesByData, champs
-
-<details>
-<summary><code>GET</code> <code style="color:orange"><b>/matchesByDate/{puuid}</b></code>: Statistics relating to number of matches played. </summary>
-
-
-##### Parameters
-
-> | name | type | data type | description |
-> |---|---|---|---|
-> | puuid      |  required | String   | user's RIOT puuid  |
-> | year       |  optional | int      | year for target stats |
-
-##### Responses
-
-> | http code | content-type | response |
-> |---|---|---|
-> | `200` | `application/json`   |  |
-> | `400` | `application/json`   | `{"code":"400","message":"Bad Request"}` |
-
-
-<hr>
-</details>
-
-<br>
-
-
-<!-- - [`/get_user/<puuid>`](): Get basic display stats for user. Change this to combine w/ POST or change name -->
-
-- [`/forfeit/<puuid>`](): Statistics relating to number of surrendered games.
-
-- [`/damage/<puuid>`](): Statistics relating to damage dealt and taken.
-
-- [`/champs/<puuid>`](): Statistics relating to number of champions played.
-
-
-
-
-### Combat
-
-
-
-
-<details>
-<summary><code>GET</code> <code style="color:orange"><b>/highestStatGames</b></code>: Return games where player had highest total. </summary>
-
-
-##### Arguments
-
-> | Name | Data Type | Default | Description |
-> |---|---|---|---|
-> | year      |  int | None   | Filter by year |
-> | stat      |  String | `kills`   | Stat to filter by (Options: `kills`, `deaths`, `assists`)  |
-> | limit     |  int | 5   | Number of returned matches (1-10) |
-
-
-
-
-##### Example Request
-
-```powershell
-curl "<API_DOMAIN>/highestStatGames/<PUUID>?stat=deaths&year=2025"
-```
-
-
-##### Responses
-
-> | HTTP Code | Content-Type | Response |
-> |---|---|---|
-> | `200` | `application/json`   |  List of JSON objects containing match data. |
-> | `400` | `application/json`   | `{"code":"400","message":"Invalid stat. Allowed: kills, deaths, assists"}` |
-> | `404` | `application/json`   | `{"code":"404","message":"No user found with puuid '[puuid]'"}` |
-> | `422` | `application/json`   | `{"code":"422","message":"No data available for this stat"}` |
-<!-- > | `400` | `application/json`   | `{"code":"400","message":"Bad Request"}` | -->
-
-
-
-<hr>
-</details>
-
-
-
-
-
-- [`/matchTotals/<puuid>`](): Statistics relating to combat stats.
-
-- [`/killFrequency/<puuid>`](): Statistics relating to number of kills, grouped by frequency.
-
-- [`/deathFrequency/<puuid>`](): Statistics relating to number of deaths, grouped by frequency.
-
-- [`/kda/<puuid>`](): Statistics relating to player's kda (kills/deaths/assists).
-
-
-### Laning 
-
-- [`/role/<puuid>`](): Statistics relating to roles played.
-
-- [`/cs/<puuid>`](): Games with the player's highest/lowest cs.
-
-- [`/objectives/<puuid>`](): Statistics relating to taken objectives.
-
-- [`/pings/<puuid>`](): Statistics relating to number of pings used.
-
-
-### Breakdown
-
-- [`/totalStats/<puuid>`](): Statistics relating to time spent playing the game.
-
-- [`/get_card_preview/<puuid>`](): Data used to generate a preview card for a player.
-
-- [`/mapEvents/<puuid>`](): Where the player's kills and deaths happened on Summoner's Rift, as counts per cell of a 40x40 grid over the map (stored per player in `player-locations-YY`):
-
-  ```json
-  { "grid": 40, "kills": { "812": 3, "853": 1 }, "deaths": { "1204": 2 } }
-  ```
-
-  A cell key is `row * grid + col`, with `col = floor(x / 15000 * grid)` and `row = floor(y / 15000 * grid)` (row 0 is the bottom of the map). Cells with no events are left out; a player with no grid gets empty `kills` and `deaths`.
-
-
-
-
-### Weekly
-
-- [`/weekly/<puuid>?week={weeksAgo}&tz={offset}`](): One calendar week (Monday to Sunday) of a player's games, for the weekly recap page (`/player/<puuid>/week`). Unlike the other stats routes it takes no `year`: the week decides which `matches-YY` collections are read.
-
-  | Param | Default | Description |
-  |---|---|---|
-  | `week` | `0` | Weeks back from the current one, `0`-`60` (`0` = this week so far) |
-  | `tz` | `0` | Viewer's UTC offset in minutes, as JavaScript's `Date.getTimezoneOffset()` returns it (positive west of UTC). Weeks are cut at local midnight. |
-
-  Returns `weekStart`/`weekEnd` (ISO), `thisWeek` (totals plus `topChamps`, `days` (games per day, Monday first), `bestGame`, `mostKillsGame`, `longestWinStreak`, `uniqueChamps`, `deathlessGames`), `lastWeek` (totals, for week-over-week changes), `yearToDate`, `weeklyStreak` (weeks in a row with a game, not broken until the current week ends), `activeWeeks`, `bestWeekGames` (busiest earlier week this year) and `paceHours` (projected year-end hours; current week only). `400` for an out-of-range `week`/`tz`, `404` for an unknown player.
-
-### Leaderboards
-
-- [`/leaderboards?period={week|year}&year={year}`](): Top 10 tracked players by `games`, `hours`, `kills`, `winRate` and `kda`, for the leaderboards page (`/leaderboards`). `year` is required only for `period=year`; `period=week` (the default is `year`) covers this week so far, Monday to Sunday in UTC, across whichever `matches-YY` collections the week touches. Win rate and KDA only rank players with at least `minGames` games (10 a week, 100 a year). Results are cached in memory for 10 minutes (`LEADERBOARD_CACHE_SECONDS`).
-
-  Returns `period`, `start`/`end` (ISO), `minGames`, `updatedAt` and `boards`: `{games|hours|kills|winRate|kda: [{puuid, displayName, tag, region, icon, games, wins, hours, kills, winRate, kda}]}`. `400` for an unknown `period` or a missing `year`.
-
-### Friends boards
-
-A board is a list of up to 50 tracked players, stored in the `boards` collection as `{_id, members: [puuid], created_at, last_viewed_at}`. Its id is the invite link (`/leaderboards/<id>`): anyone with it can view the board and join as any tracked player. There are no accounts, so members can't be removed. Boards nobody opens for 180 days are deleted by a TTL index on `last_viewed_at`.
-
-- `POST /boards` with JSON `{"puuid": "..."}` (optional, the first member): creates a board and returns `201 {"id": "<8 chars>"}`. `404` if the player isn't tracked. Limited to 10 an hour and 30 a day per IP.
-- `GET /boards/<id>?period={week|year}&year={year}`: the board's `members` (`puuid, displayName, tag, region, icon`), `maxMembers` and the same `period`, `start`, `end`, `minGames`, `updatedAt` and `boards` as `/leaderboards`, except every member is ranked (members with no games show zeros) and win rate/KDA need 3 games a week or 20 a year. Not cached. `404` for an unknown board.
-- `POST /boards/<id>/join` with JSON `{"puuid": "..."}`: adds a tracked player. Joining twice is fine. `404` for an unknown board or player, `409` when the board is full. Limited to 20 an hour per IP.
+# Rifting Wrapped API
+
+The Flask app in [`app.py`](app.py), served by gunicorn on Render.
+
+- **Base URL:** `https://riftingwrapped.onrender.com`
+- **Format:** JSON unless noted. Errors are `{"error": "...", "message": "..."}` with the matching status code.
+- **Players** are identified by Riot `puuid`. Look one up by Riot ID with `/users/by-riot-id`.
+- **`year`:** routes marked **Y** below need `?year=2026`. A missing or non-numeric year is a `400`. Each wrap year's matches live in their own collection (`matches-26`).
+- **Rate limits** are per IP (Flask-Limiter). A `429` means slow down; the limits are listed with each route that has one.
+- **Caching:** stat responses are cached in memory for a few minutes. Leaderboards come from a copy the hourly job precomputes.
+
+## Players
+
+| Method | Route | Y | What it returns |
+|---|---|---|---|
+| `GET` | `/health` | | `{"status": "ok"}` |
+| `GET` | `/users/count` | | `{"count": n}`, the number of tracked players |
+| `GET` | `/users/all` | | The search box's autocomplete list: `{"version", "players": [...]}` |
+| `GET` | `/users/spotlight?count=8` | Y | Cards for the home page carousel, from the precomputed pool |
+| `GET` | `/users/{puuid}` | | The player record: name, tag, region, level, icon, `status`, progress counts |
+| `GET` | `/users/by-riot-id/{displayName}/{tag}/{region}` | | The same record, found by Riot ID (case-insensitive) |
+| `GET` | `/users/{puuid}/queue` | Y | Place in the processing queue and an estimated wait, for the waiting page |
+| `POST` | `/users` | | Register a player. See below |
+| `POST` | `/users/{puuid}/notify` | | Email me when this Wrapped is ready. Body `{"email"}`; `year` defaults to the current wrap year. Limit 5/hour, 20/day |
+| `DELETE` | `/users/{puuid}?scope=year\|all` | Y | Admin only. See below |
+
+**`POST /users`** takes a form body with `displayName`, `tag` and `region` (a platform code such as `NA1`, `EUW1` or `KR`).
+- **New player:** returns `201`. The API checks the Riot ID with Riot, saves the player as `starting`, and dispatches the `player_init` and `match_consumer` workflows.
+- **Already tracked:** returns `409` with the existing record. If Riot reports a new name for the same account, the stored name is updated.
+- **Previously failed:** registers again and returns `200`.
+- **Errors:** `404` if Riot doesn't know the Riot ID, `503` if Riot keeps rate-limiting, and `502` if the workflow dispatch fails.
+- **Limit:** `SIGNUP_RATE_LIMIT`, by default 5 a minute, 20 an hour and 50 a day.
+
+**`DELETE /users/{puuid}`** needs the admin key in an `X-API-Key` header and is limited to 20 an hour. Add `confirm=true` to actually delete; without it the response only reports what would be removed.
+- `scope=year` removes only that year's matches and map grid.
+- `scope=all` removes every year's data and the player record.
+
+**Player `status`** values:
+
+| Status | Meaning |
+|---|---|
+| `starting` | Registered; the producer hasn't queued their matches yet |
+| `pending` | Matches are queued or being processed |
+| `done` | Wrapped is ready |
+| `done_with_errors` | Ready, but some matches failed to load |
+| `failed` | Registration or queuing failed. Searching again retries |
+
+The frontend treats `done` and `done_with_errors` as ready.
+
+## Wrapped stats
+
+All of these take `/{puuid}?year=` (**Y**) and count only matches that have stored stats, so queued or failed matches never skew the numbers.
+
+| Route | What it returns |
+|---|---|
+| `/summary/{puuid}` | Everything the first slides need in one call |
+| `/champs/{puuid}` | Games per champion |
+| `/matchesByDate/{puuid}` | Games per day, for the calendar heatmap |
+| `/matchTotals/{puuid}` | Totals and averages: games, hours, kills, deaths and more |
+| `/totalStats/{puuid}` | Year totals and the most-played champion |
+| `/role/{puuid}` | Games per position |
+| `/damage/{puuid}` | Damage dealt and taken, by type |
+| `/objectives/{puuid}` | Dragons, barons, heralds, grubs, towers and inhibitors |
+| `/forfeit/{puuid}` | Surrender and early-surrender counts |
+| `/highestStatGames/{puuid}?stat=kills&limit=5` | The best games for one stat. A `stat` that isn't allowed is a `400` |
+| `/kda/{puuid}` | Best and worst KDA games |
+| `/cs/{puuid}` | Best and worst CS games, plus CS averages |
+| `/killFrequency/{puuid}` | How many games had each kill count |
+| `/deathFrequency/{puuid}` | How many games had each death count |
+| `/pings/{puuid}` | Ping totals by type |
+| `/mapEvents/{puuid}` | Kill and death positions on Summoner's Rift, as a grid. Only games with a stored timeline count, which for new players means their newest 100 |
+
+## Weekly recap
+
+| Method | Route | What it returns |
+|---|---|---|
+| `GET` | `/weekly/{puuid}?week=0` | One week of a player's games, with totals and awards. `week` is weeks back from this week (Monday 00:00 UTC). Out of range is a `400` |
+
+## Leaderboards and friends boards
+
+| Method | Route | What it returns |
+|---|---|---|
+| `GET` | `/leaderboards?period=week\|year&year=` | Top 10 by games, hours, kills, win rate and KDA. Win rate and KDA need 10 games a week or 100 a year |
+| `POST` | `/boards` | Create a board. An optional body `{"puuid"}` adds that tracked player as the first member. Returns its `id`. Limit 10/hour, 30/day |
+| `GET` | `/boards/{id}?period=week\|year&year=` | The board's members, each ranked on every stat. Rates need 3 games a week or 20 a year |
+| `POST` | `/boards/{id}/join` | Add the tracked player in the body `{"puuid"}`. Joining twice changes nothing. Limit 20/hour |
+
+## Sharing and SEO
+
+These return HTML or images, not JSON. Amplify proxies the site's own short links to them (see `amplify-redirects.json`).
+
+| Route | Site link | What it serves |
+|---|---|---|
+| `/share/{year}/{puuid}` (also `/share/{puuid}?year=`) | `/s/{year}/{puuid}` | A page with link-preview tags that sends visitors on to the Wrapped |
+| `/share/{puuid}/image.jpg?year=` | | The preview image. Limit 60/minute |
+| `/get_card_preview/{puuid}?year=` | | `{"champName", "username", "hoursPlayed"}` for the in-app share card |
+| `/board-invite/{id}` | `/b/{id}` | An invite page with "Join X's board" preview tags that sends visitors to the board |
+| `/sitemap-players.xml` | | Every finished player's Wrapped page, for search engines |
