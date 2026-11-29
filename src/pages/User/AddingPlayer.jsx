@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import UserIntro from '../../components/slides/UserIntro.jsx';
 import UserIntroFallback from '../../components/slides/UserIntroFallback.jsx';
+import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
 
 import { UserResourceProvider } from "../../resources/UserResourceContext.jsx";
 import { trackEvent } from '../../resources/analytics.js';
@@ -64,6 +65,12 @@ export default function AddingPlayer() {
             try {
                 const apiUrl = import.meta.env.REACT_APP_API_ENDPOINT;
                 const response = await fetch(`${apiUrl}/users/${puuid}`);
+                if (cancelled) return;
+                if (response.status === 404) {
+                    // Deleted player or a bad link: polling would spin forever, so show the search-again message.
+                    setUserData({ status: "failed" });
+                    return;
+                }
                 const data = await response.json();
                 if (cancelled) return;
 
@@ -142,11 +149,14 @@ export default function AddingPlayer() {
     return (
         <div className="adding-player">
             <UserResourceProvider puuid={puuid} year={year}>
-                <Suspense fallback={<UserIntroFallback year={year} />}>
-                    <div className="fade-in">
-                        <UserIntro year={year} waiting />
-                    </div>
-                </Suspense>
+                {/* An unknown player 404s here; keep the placeholder header so the status below still shows. */}
+                <ErrorBoundary fallback={() => <UserIntroFallback year={year} />}>
+                    <Suspense fallback={<UserIntroFallback year={year} />}>
+                        <div className="fade-in">
+                            <UserIntro year={year} waiting />
+                        </div>
+                    </Suspense>
+                </ErrorBoundary>
             </UserResourceProvider>
 
             <div className="adding-player__status">
