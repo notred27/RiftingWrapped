@@ -136,6 +136,26 @@
     cursor: default;
 }
 
+/* Mouse and trackpad users can't swipe and won't guess the edge clicks or arrow
+   keys, so they get the buttons. Touch screens keep them hidden, and so do narrow
+   windows, where they'd sit on top of the slide (the intro's button still works). */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+    .slide-nav {
+        width: 44px;
+        height: 44px;
+        overflow: visible;
+        clip: auto;
+        clip-path: none;
+        transform: translateY(-50%);
+        border-radius: var(--radius-round);
+        border: 1px solid var(--border-strong);
+    }
+
+    .slide-nav:hover:not(:disabled) { background: var(--border-strong); }
+
+    .slide-nav:disabled { visibility: hidden; }   /* no "back" on the first slide, no "next" on the last */
+}
+
 /* Give slide content back the horizontal room the desktop gutters take up -
    at 375px those 24px gutters were enough to push several charts and grids
    past their container. */

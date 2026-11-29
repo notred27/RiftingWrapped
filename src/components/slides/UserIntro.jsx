@@ -1,9 +1,11 @@
+import { useContext } from "react";
 import { Link } from "react-router-dom";
 
 import { useStatsResources } from "./../../resources/UserResourceContext.jsx";
 import { trackEvent } from "../../resources/analytics.js";
 import './styles.css'
 import StatCard from "../layout/StatCard.jsx";
+import { NextSlide } from "../layout/SlideDeck.jsx";
 
 /**
  * `waiting` is for the page shown while a new player's matches are still being
@@ -16,6 +18,7 @@ import StatCard from "../layout/StatCard.jsx";
 export default function UserIntro({ year, waiting = false, visitor = false }) {
     const { user } = useStatsResources();
     const userInfo = user.read();
+    const next = useContext(NextSlide);
 
     return (
         <StatCard className="intro-card">
@@ -42,10 +45,12 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
                         : <>A look back at your <strong>League of Legends</strong> year, one stat at a time</>}
                 </p>
 
-                <span className="intro-swipe-cue">
-                    Swipe to continue
+                {/* A real button: a mouse can't swipe. Touch screens keep the swipe wording. */}
+                <button type="button" className="intro-swipe-cue" onClick={(e) => { e.stopPropagation(); next?.(); }}>
+                    <span className="intro-swipe-cue__touch">Swipe to continue</span>
+                    <span className="intro-swipe-cue__mouse">Click or press → to continue</span>
                     <span className="intro-swipe-cue__chevron" aria-hidden="true">›</span>
-                </span>
+                </button>
 
                 {/* stopPropagation: a tap on these must not also trigger the deck's edge-tap navigation */}
                 {visitor
