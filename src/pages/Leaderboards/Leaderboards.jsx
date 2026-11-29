@@ -8,8 +8,8 @@ import { trackEvent } from '../../resources/analytics.js';
 import { fetchCached } from '../../resources/fetchCached.js';
 import { myBoards } from '../../resources/myBoards.js';
 import { isMyPlayer, lastMyPlayer } from '../../resources/myPlayers.js';
+import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
-export const WRAP_YEAR = 2026;
 const CACHE_MS = 10 * 60 * 1000;      // the API rebuilds boards every 10 minutes
 
 const PERIODS = [

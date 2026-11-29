@@ -10,6 +10,7 @@ because the server has no guarantee of any system fonts.
 
 import io
 import re
+import threading
 from collections import OrderedDict
 from pathlib import Path
 
@@ -45,6 +46,7 @@ _fonts = {}
 _cmap = None
 _splash_cache = OrderedDict()   # champion -> RGB image (or None if it couldn't be fetched)
 SPLASH_CACHE_SIZE = 40
+_splash_lock = threading.Lock()   # renders run on several threads; held only around the cache
 
 
 def _font(path: Path, size: int) -> ImageFont.FreeTypeFont:
@@ -71,9 +73,10 @@ def champion_display_name(champion: str) -> str:
 def _splash(champion: str):
     if not champion:
         return None
-    if champion in _splash_cache:
-        _splash_cache.move_to_end(champion)
-        return _splash_cache[champion]
+    with _splash_lock:
+        if champion in _splash_cache:
+            _splash_cache.move_to_end(champion)
+            return _splash_cache[champion]
     image = None
     try:
         resp = requests.get(SPLASH_URL.format(SPLASH_ID_OVERRIDES.get(champion, champion)), timeout=5)
@@ -81,9 +84,11 @@ def _splash(champion: str):
         image = Image.open(io.BytesIO(resp.content)).convert("RGB")
     except Exception:
         pass   # draw without art rather than fail the preview
-    _splash_cache[champion] = image
-    if len(_splash_cache) > SPLASH_CACHE_SIZE:
-        _splash_cache.popitem(last=False)
+    with _splash_lock:
+        _splash_cache[champion] = image
+        _splash_cache.move_to_end(champion)
+        if len(_splash_cache) > SPLASH_CACHE_SIZE:
+            _splash_cache.popitem(last=False)
     return image
 
 

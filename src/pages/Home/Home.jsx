@@ -19,6 +19,7 @@ import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
 
 import bg_image from '../../images/Jax_0.webp';
 import './Home.css';
+import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 
 export default function Home() {
@@ -29,7 +30,6 @@ export default function Home() {
     const [mode, setMode] = useState('year');
     const navigate = useNavigate();
 
-    const WRAP_YEAR = 2026;
 
 
     useEffect(() => {

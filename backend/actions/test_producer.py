@@ -48,6 +48,27 @@ def test_only_the_newest_games_get_a_timeline():
     assert len(flags) == 200 and all(flags[:100]) and not any(flags[100:])
 
 
+def commit_with(errors):
+    matches = mock.Mock()
+    matches.bulk_write.side_effect = user_producer.BulkWriteError({"writeErrors": errors})
+    with mock.patch.object(user_producer.Producer, "_ensure_indexes"), \
+         mock.patch.object(user_producer, "matches_collection", matches):
+        user_producer.Producer("key")._commit_bulk(["op"])
+
+
+def test_duplicate_matches_are_ignored():
+    commit_with([{"code": 11000}])
+
+
+def test_other_write_errors_fail_the_scan():
+    # A full database must not leave the player "done" with an empty Wrapped.
+    try:
+        commit_with([{"code": 11000}, {"code": 8000, "errmsg": "over your space quota"}])
+    except user_producer.BulkWriteError:
+        return
+    raise AssertionError("expected the write error to be raised")
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

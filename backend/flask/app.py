@@ -1185,8 +1185,8 @@ PUBLIC_API_URL = os.getenv("PUBLIC_API_URL", "https://riftingwrapped.onrender.co
 SHARE_IMAGE_CACHE_SECONDS = 60 * 60
 SHARE_IMAGE_CACHE_SIZE = 100
 _share_image_cache = OrderedDict()   # (puuid, year) -> (built_at, jpeg bytes)
-# gunicorn runs threads (Procfile): OrderedDict reordering and share_image.py's splash
-# cache aren't safe to change from two threads at once, so renders take turns.
+# gunicorn runs threads (Procfile): OrderedDict reordering isn't safe from two
+# threads at once. Held only around the cache, never the (slow) queries and render.
 _share_image_lock = threading.Lock()
 
 
@@ -1234,13 +1234,14 @@ def share_image(puuid):
 
     with _share_image_lock:
         cached = _share_image_cache.get(key)
-        if cached and time.time() - cached[0] < SHARE_IMAGE_CACHE_SECONDS:
-            image = cached[1]
-        else:
-            stats = _share_stats(puuid, year_param)
-            if stats is None:
-                abort(404, description="User not found")
-            image = render_share_image(stats, year_param)
+    if cached and time.time() - cached[0] < SHARE_IMAGE_CACHE_SECONDS:
+        image = cached[1]
+    else:
+        stats = _share_stats(puuid, year_param)
+        if stats is None:
+            abort(404, description="User not found")
+        image = render_share_image(stats, year_param)
+        with _share_image_lock:
             _share_image_cache[key] = (time.time(), image)
             _share_image_cache.move_to_end(key)
             while len(_share_image_cache) > SHARE_IMAGE_CACHE_SIZE:
