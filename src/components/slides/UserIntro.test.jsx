@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 let mockMode = 'success';
@@ -26,6 +26,7 @@ vi.mock('../../resources/analytics.js', () => ({
 import UserIntro from './UserIntro';
 import ErrorBoundary from '../error/ErrorBoundary.jsx';
 import StatDisplayError from '../error/StatDisplayError.jsx';
+import { NextSlide } from '../layout/SlideDeck.jsx';
 
 /**
  * Mirrors how SlideDeck actually mounts a slide: inside an ErrorBoundary whose
@@ -63,4 +64,17 @@ it('shows the empty state rather than an error when there is no data', () => {
   mockMode = 'empty';
   renderSlide();
   expect(screen.getByText('Nothing to show here')).toBeInTheDocument();
+});
+
+it('the continue cue moves to the next slide, so mouse users are not stuck', () => {
+  const next = vi.fn();
+  render(
+    <MemoryRouter>
+      <NextSlide.Provider value={next}>
+        <UserIntro year="2025" />
+      </NextSlide.Provider>
+    </MemoryRouter>
+  );
+  fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+  expect(next).toHaveBeenCalledTimes(1);
 });

@@ -385,9 +385,31 @@
     align-items: center;
     gap: var(--space-2);
     margin-top: var(--space-6);
+    padding: var(--space-3);
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
     color: var(--text-muted-color);
+    font: inherit;
     font-size: var(--fs-xs);
     font-weight: var(--weight-regular);
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+}
+
+.intro-swipe-cue:hover { color: var(--text-color); }
+
+.intro-swipe-cue:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.intro-swipe-cue__mouse { display: none; }
+
+/* A mouse or trackpad can't swipe, so say what does work. */
+@media (hover: hover) and (pointer: fine) {
+    .intro-swipe-cue__touch { display: none; }
+    .intro-swipe-cue__mouse { display: inline; }
 }
 
 .intro-visitor-cta {

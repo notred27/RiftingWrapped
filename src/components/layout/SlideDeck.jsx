@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, Children, Suspense } from 'react';
+import { useState, useRef, useCallback, useEffect, createContext, Children, Suspense } from 'react';
 import ProgressBar from './ProgressBar.jsx';
 import ErrorBoundary from '../error/ErrorBoundary.jsx';
 import StatDisplayError from '../error/StatDisplayError.jsx';
@@ -33,6 +33,9 @@ export const pickTarget = (offsetPx, velocity, width, startIndex, lastIndex) => 
 // How many slides either side of the current one stay mounted. 1 keeps the next
 // slide warm so it has already loaded by the time you swipe to it.
 const PRELOAD_RADIUS = 1;
+
+// Lets a slide's own button move to the next slide (the intro's "continue" cue). null outside a deck.
+export const NextSlide = createContext(null);
 
 export default function SlideDeck({ children, renderFallback }) {
     const slides = Children.toArray(children);
@@ -249,7 +252,7 @@ export default function SlideDeck({ children, renderFallback }) {
                                 // one replaces the entire wrap with an error page.
                                 <ErrorBoundary fallback={(err) => <StatDisplayError error={err} />}>
                                     <Suspense fallback={renderFallback ? renderFallback() : <div />}>
-                                        {slide}
+                                        <NextSlide.Provider value={next}>{slide}</NextSlide.Provider>
                                     </Suspense>
                                 </ErrorBoundary>
                             )}
