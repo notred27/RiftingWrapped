@@ -36,13 +36,13 @@ import CsSlide from "../../components/slides/CsSlide.jsx";
 import ObjectiveSlide from "../../components/slides/ObjectiveSlide.jsx";
 import TimeSpentSlide from "../../components/slides/TimeSpentSlide.jsx";
 import SummaryCard from "../../components/slides/SummaryCard.jsx";
+import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
-const DEFAULT_YEAR = "2026";
 
 function PlayerStats() {
 	const { puuid } = useParams();
 	const [searchParams] = useSearchParams();
-	const year = searchParams.get('year') || DEFAULT_YEAR;
+	const year = searchParams.get('year') || String(WRAP_YEAR);
 	const fromShare = searchParams.get('from') === 'share';
 	const fromReadyEmail = searchParams.get('utm_source') === 'ready_email';
 

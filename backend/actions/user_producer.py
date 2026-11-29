@@ -260,7 +260,11 @@ class Producer:
             res = matches_collection.bulk_write(ops, ordered=False)
             logger.info("Bulk write: inserted=%s, modified=%s", getattr(res, "inserted_count", None), getattr(res, "modified_count", None))
         except BulkWriteError as bwe:
-            logger.warning("Bulk write error (some ops failed): %s", bwe.details)
+            # Duplicates are a concurrent scan that got there first. Anything else
+            # (e.g. the database is full) must fail the player, not mark them done with no games.
+            if any(e.get("code") != 11000 for e in bwe.details.get("writeErrors", [])) or bwe.details.get("writeConcernErrors"):
+                raise
+            logger.warning("Bulk write: %d match(es) already queued", len(bwe.details.get("writeErrors", [])))
         except Exception:
             logger.exception("Unexpected error during bulk write.")
             raise

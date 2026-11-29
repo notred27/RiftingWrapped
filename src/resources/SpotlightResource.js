@@ -1,12 +1,11 @@
 import { fetchCached } from "./fetchCached.js";
 import wrapPromise from './wrapPromise.js';
+import { WRAP_YEAR } from './wrapYear.js';
 
 let cachedResource = null;
 let cachedForCount = null;
 
 export function createSpotlightResource(count = 8) {
-
-    const WRAP_YEAR = 2026;
 
     if (cachedResource && cachedForCount === count) {
         return cachedResource;

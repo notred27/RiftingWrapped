@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { trackEvent } from '../../resources/analytics.js';
 import { fetchCached } from '../../resources/fetchCached.js';
+import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 const SHOWN = 5;
 
@@ -16,7 +17,7 @@ export default function WeeklyTopPlayers() {
         let cancelled = false;
         fetchCached(
             `${import.meta.env.REACT_APP_API_ENDPOINT}/leaderboards?period=week`,
-            'leaderboards-week-2026',
+            `leaderboards-week-${WRAP_YEAR}`,
             10 * 60 * 1000
         ).then(
             (data) => { if (!cancelled) setPlayers((data.boards?.games ?? []).slice(0, SHOWN)); },
