@@ -1,87 +1,43 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 
-import Fuse from "fuse.js";
-
-import { usePlayerListResources } from '../../resources/PlayerListContext';
-
+const SEARCH_DEBOUNCE_MS = 300;
+const SEARCH_LIMIT = 5;
 
 export default function UserSearchBar() {
-    const { playerList } = usePlayerListResources();
-    const rawPlayers = playerList.read();
-
-    // Normalize names.
-    //
-    // /users/all serves {version, players:[...]} with icons as bare ddragon ids,
-    // so the same URL prefix isn't repeated once per player. Older deploys (and
-    // the server's fallback when it doesn't know the ddragon version) send a
-    // bare array with full icon URLs, so both shapes are accepted - that way the
-    // API and the frontend can ship in either order.
-    const names = useMemo(() => {
-        const payload = rawPlayers;
-        const arr = Array.isArray(payload) ? payload : (payload?.players || []);
-        const version = Array.isArray(payload) ? null : payload?.version;
-
-        const iconUrl = (item) => {
-            if (item.iconUrl) return item.iconUrl;
-            const icon = item.icon ?? "";
-            if (!icon) return "";
-            // Already a full URL (legacy shape)
-            if (typeof icon === "string" && icon.includes("/")) return icon;
-            if (!version) return "";
-            return `https://ddragon.leagueoflegends.com/cdn/${version}/img/profileicon/${icon}.png`;
-        };
-
-        return arr.map((item) => {
-            if (!item) return null;
-            if (typeof item === "string") return { displayName: item, tag: "", region: "", icon: "" };
-            return {
-                displayName: item.displayName ?? "",
-                tag: item.tag ?? "",
-                region: item.region ?? "",
-                icon: iconUrl(item),
-            };
-        }).filter(Boolean);
-    }, [rawPlayers]);
-
-
     const [query, setQuery] = useState("");
     const [visible, setVisible] = useState(false);
     const [highlightIndex, setHighlightIndex] = useState(-1);
     const [results, setResults] = useState([]);
 
-    const fuseRef = useRef(null);
     const containerRef = useRef(null);
     const inputRef = useRef(null);
 
-    useEffect(() => {
-        fuseRef.current = new Fuse(names, {
-            keys: ["displayName"],
-            includeMatches: true,
-            threshold: 0.45,
-            minMatchCharLength: 1,
-        });
-    }, [names]);
-
+    // Ask the API for the top matches once typing pauses. Each new keystroke
+    // cancels the pending timer and any request still in flight, so a slow
+    // older response can't overwrite a newer one.
     useEffect(() => {
         const trimmed = query.trim();
-        if (!trimmed) {
+        if (!trimmed.split("#")[0].trim()) {
             setResults([]);
             return;
         }
-        if (fuseRef.current) {
-            const res = fuseRef.current.search(trimmed, { limit: 12 });
-            setResults(res);
-            setHighlightIndex(-1);
-        } else {
-            // fallback substring filter
-            const fallback = names
-                .filter((n) => (n.displayName || "").toLowerCase().includes(trimmed.toLowerCase()))
-                .slice(0, 12)
-                .map((n) => ({ item: n }));
-            setResults(fallback);
-            setHighlightIndex(-1);
-        }
-    }, [query, names]);
+        const controller = new AbortController();
+        const timer = setTimeout(async () => {
+            try {
+                const url = `${import.meta.env.REACT_APP_API_ENDPOINT}/users/search?q=${encodeURIComponent(trimmed)}&limit=${SEARCH_LIMIT}`;
+                const resp = await fetch(url, { signal: controller.signal });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                setResults(await resp.json());
+                setHighlightIndex(-1);
+            } catch (err) {
+                if (err.name !== "AbortError") setResults([]);   // suggestions are optional: typing a full ID still works
+            }
+        }, SEARCH_DEBOUNCE_MS);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [query]);
 
     // close when clicking outside
     useEffect(() => {
@@ -116,9 +72,9 @@ export default function UserSearchBar() {
         } else if (e.key === "Enter") {
             e.preventDefault();
             if (highlightIndex >= 0 && results[highlightIndex]) {
-                selectUser(results[highlightIndex].item);
+                selectUser(results[highlightIndex]);
             } else if (results.length === 1) {
-                selectUser(results[0].item);
+                selectUser(results[0]);
             }
         } else if (e.key === "Escape") {
             setVisible(false);
@@ -157,10 +113,7 @@ export default function UserSearchBar() {
                     autoComplete="off"
                     value={query}
                     placeholder={"Game Name#Tag"}
-                    onFocus={() => {
-                        setVisible(true);
-                        if (!query) setResults(names.slice(0, 5).map(n => ({ item: n })));
-                    }}
+                    onFocus={() => setVisible(true)}
                     onBlur={() => setTimeout(() => setVisible(false), 120)}
                     onChange={(e) => {
                         setQuery(e.target.value);
@@ -168,14 +121,14 @@ export default function UserSearchBar() {
                     }}
                     onKeyDown={onKeyDown}
                     aria-autocomplete="list"
-                    aria-controls="player-listbox-fuzzy"
+                    aria-controls="player-listbox"
                 />
 
                 {visible &&
 
                     (results.length > 0 ? (
                         <ul
-                            id="player-listbox-fuzzy"
+                            id="player-listbox"
                             role="listbox"
                             style={{
                                 position: "absolute",
@@ -193,29 +146,23 @@ export default function UserSearchBar() {
                                 zIndex: 1000,
                             }}
                         >
-                            {results.map((r, i) => {
-                                const user = r.item;
-                                if (i < 5) {
-                                    return (
-                                        <li
-                                            key={`${user.displayName}-${i}`}
-                                            className="dropdownItem"
-                                            role="option"
-                                            aria-selected={highlightIndex === i}
-                                            onMouseDown={(e) => e.preventDefault()}
-                                            onClick={() => selectUser(user)}
-                                            onMouseEnter={() => setHighlightIndex(i)}
-                                            style={{
-                                                padding: "var(--space-2) var(--space-3)",
-                                                cursor: "pointer",
-                                            }}
-                                        >
-                                            {renderRow(user)}
-                                        </li>
-                                    );
-                                }
-                                return null;
-                            })}
+                            {results.map((user, i) => (
+                                <li
+                                    key={`${user.displayName}#${user.tag}-${user.region}`}
+                                    className="dropdownItem"
+                                    role="option"
+                                    aria-selected={highlightIndex === i}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => selectUser(user)}
+                                    onMouseEnter={() => setHighlightIndex(i)}
+                                    style={{
+                                        padding: "var(--space-2) var(--space-3)",
+                                        cursor: "pointer",
+                                    }}
+                                >
+                                    {renderRow(user)}
+                                </li>
+                            ))}
                         </ul>
 
                     ) : null)}

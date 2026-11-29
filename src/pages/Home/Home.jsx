@@ -1,9 +1,8 @@
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 
-import { PlayerListProvider } from '../../resources/PlayerListContext';
 import { fetchCached } from '../../resources/fetchCached';
 import { trackEvent } from '../../resources/analytics';
 import { isWrapReady } from '../../resources/playerStatus';
@@ -122,13 +121,9 @@ export default function Home() {
                                     <span className="hero-search-corner hero-search-corner--tr" />
                                     <span className="hero-search-corner hero-search-corner--bl" />
                                     <span className="hero-search-corner hero-search-corner--br" /> */}
-                                    <PlayerListProvider>
-                                        <ErrorBoundary fallback={(err) => <GenericSearch error={err} />}>
-                                            <Suspense fallback={<GenericSearch />}>
-                                                <UserSearchBar />
-                                            </Suspense>
-                                        </ErrorBoundary>
-                                    </PlayerListProvider>
+                                    <ErrorBoundary fallback={(err) => <GenericSearch error={err} />}>
+                                        <UserSearchBar />
+                                    </ErrorBoundary>
                                 </span>
 
                                 <button type="submit" id="submitBtn" className="btn btn--primary btn--pill">

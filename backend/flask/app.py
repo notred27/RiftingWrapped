@@ -183,65 +183,43 @@ def get_user_count():
     return jsonify({"count": count}), 200
 
 
-DDRAGON_ICON_PREFIX = "https://ddragon.leagueoflegends.com/cdn"
+SEARCH_DEFAULT_LIMIT = 5
+SEARCH_MAX_LIMIT = 10
+SEARCH_MAX_QUERY_LEN = 30     # a Riot ID is at most 16 + "#" + 5 characters
 
 
-def _profile_icon_id(icon_url: str):
+@app.route('/users/search', methods=['GET'])
+@limiter.limit("120 per minute")
+def search_users():
     """
-    The numeric profile-icon id out of a stored ddragon URL, or None if it
-    doesn't look like one. Icons are stored as full URLs, but every row repeats
-    the same ~64-character prefix, so /users/all sends just the id.
+    The search box's autocomplete: up to `limit` tracked players whose name
+    starts with `q` (case-insensitive), shortest names first so an exact match
+    leads. "Name#Ta" matches that name exactly and tags starting with "Ta".
+
+    shortcut: an anchored case-insensitive regex can't use an index, so this
+    scans tracked-players - a few ms at a few thousand players. Past ~100k,
+    store a lowercased name and range-query an index on it.
     """
-    if not icon_url:
-        return None
-    tail = str(icon_url).rsplit("/", 1)[-1]
-    name = tail.split("?", 1)[0]
-    if name.endswith(".png"):
-        name = name[:-4]
-    return name if name.isdigit() else None
+    q = (request.args.get("q") or "").strip()[:SEARCH_MAX_QUERY_LEN]
+    limit = max(1, min(request.args.get("limit", default=SEARCH_DEFAULT_LIMIT, type=int) or SEARCH_DEFAULT_LIMIT,
+                       SEARCH_MAX_LIMIT))
+    name, has_tag, tag = q.partition("#")
+    name = name.strip()
+    if not name:
+        return jsonify([]), 200
 
+    match = {"displayName": {"$regex": f"^{re.escape(name)}{'$' if has_tag else ''}", "$options": "i"}}
+    if tag.strip():
+        match["tag"] = {"$regex": f"^{re.escape(tag.strip())}", "$options": "i"}
 
-@app.route('/users/all', methods=['GET'])
-def get_all_users():
-    """
-    The search box's autocomplete list. This grows with every sign-up and is
-    downloaded by first-time visitors, so it carries only what the dropdown
-    actually renders:
-
-      - no puuid. Nothing in the client reads it (selection just fills the
-        input; Home resolves the puuid via /users/by-riot-id on submit), and it
-        was a third of the payload as well as a bulk dump of every tracked id.
-      - icons as bare ids. All rows shared one ddragon URL prefix; the client
-        rebuilds the URL from the `version` field.
-
-    Shape: {"version": "...", "players": [...]}. Older clients expect a bare
-    array, so if the ddragon version isn't known we fall back to the original
-    response rather than serving ids the client can't turn into URLs.
-    """
-    users = list(player_collection.find(
-        {},
-        {"_id": 0, "displayName": 1, "tag": 1, "region": 1, "icon": 1}
-    ))
-
-    if not LOL_VERSION:
-        return jsonify(users), 200
-
-    players = []
-    for u in users:
-        icon_id = _profile_icon_id(u.get("icon"))
-        row = {
-            "displayName": u.get("displayName"),
-            "tag": u.get("tag"),
-            "region": u.get("region"),
-        }
-        # Unrecognised icon URLs keep their full value so the row still renders.
-        if icon_id is not None:
-            row["icon"] = icon_id
-        elif u.get("icon"):
-            row["iconUrl"] = u["icon"]
-        players.append(row)
-
-    return jsonify({"version": LOL_VERSION, "players": players}), 200
+    players = list(player_collection.aggregate([
+        {"$match": match},
+        {"$addFields": {"_len": {"$strLenCP": "$displayName"}}},
+        {"$sort": {"_len": 1, "displayName": 1}},
+        {"$limit": limit},
+        {"$project": {"_id": 0, "displayName": 1, "tag": 1, "region": 1, "icon": 1}},
+    ]))
+    return jsonify(players), 200
 
 
 # ----------------------------------------------------------------------------
@@ -1802,7 +1780,7 @@ CACHEABLE_ENDPOINTS = {
 }
 STATS_CACHE_SECONDS = int(os.getenv("STATS_CACHE_SECONDS", "120"))
 LIST_CACHE_SECONDS = int(os.getenv("LIST_CACHE_SECONDS", "300"))
-LIST_ENDPOINTS = {"get_all_users", "get_user_count", "get_spotlight_players", "get_leaderboards"}
+LIST_ENDPOINTS = {"search_users", "get_user_count", "get_spotlight_players", "get_leaderboards"}
 
 
 @app.after_request

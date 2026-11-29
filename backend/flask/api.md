@@ -15,7 +15,7 @@ The Flask app in [`app.py`](app.py), served by gunicorn on Render.
 |---|---|---|---|
 | `GET` | `/health` | | `{"status": "ok"}` |
 | `GET` | `/users/count` | | `{"count": n}`, the number of tracked players |
-| `GET` | `/users/all` | | The search box's autocomplete list: `{"version", "players": [...]}` |
+| `GET` | `/users/search?q=fak&limit=5` | | Search box autocomplete: up to `limit` (max 10) players whose name starts with `q`, case-insensitive. `Name#Ta` matches the exact name and tags starting `Ta`. Limit 120/minute |
 | `GET` | `/users/spotlight?count=8` | Y | Cards for the home page carousel, from the precomputed pool |
 | `GET` | `/users/{puuid}` | | The player record: name, tag, region, level, icon, `status`, progress counts |
 | `GET` | `/users/by-riot-id/{displayName}/{tag}/{region}` | | The same record, found by Riot ID (case-insensitive) |
