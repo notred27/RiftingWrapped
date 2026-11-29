@@ -239,8 +239,9 @@ class Consumer:
 
         except Exception as e:
             logger.exception("Failed to process match %s: %s", match_id, e)
+            # Not a match that was already stored: a retry would add its kills and deaths to the grid twice.
             matches_collection.update_one(
-                {"_id": match_doc["_id"]},
+                {"_id": match_doc["_id"], "status": {"$ne": "done"}},
                 {"$set": {"status": "failed", "error": str(e)}, "$unset": {"processing_started_at": ""}},
             )
             # Still count as "handled" for progress purposes, even though it failed.

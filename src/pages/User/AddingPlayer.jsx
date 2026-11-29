@@ -10,8 +10,8 @@ import { trackEvent } from '../../resources/analytics.js';
 import { isWrapReady } from '../../resources/playerStatus.js';
 import { clearCached } from '../../resources/fetchCached.js';
 import './PlayerStats.css';
+import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
-const DEFAULT_YEAR = "2026";
 const POLL_INTERVAL_MS = 2000;
 // Once a user has been queued, their wrap can take up to an hour. Hammering
 // the API every 2s for that long isn't useful, so back off after a while.
@@ -40,7 +40,7 @@ function LoadingDots() {
 export default function AddingPlayer() {
     const { puuid } = useParams();
     const [searchParams] = useSearchParams();
-    const year = searchParams.get('year') || DEFAULT_YEAR;
+    const year = searchParams.get('year') || String(WRAP_YEAR);
 
     const nav = useNavigate();
 
