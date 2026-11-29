@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1><img src="public/favicon-32x32.png" /> Rifting Wrapped 2026</h1>
+<h1><img src="public/favicon-32x32.png" /> Rifting Wrapped</h1>
 
 **Your League of Legends year in review: top champions, best and worst games, and how many hours you really spent on the Rift. Join 1,000+ players.**
 
