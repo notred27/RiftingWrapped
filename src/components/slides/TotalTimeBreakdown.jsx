@@ -75,6 +75,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
                     username={cardInfo["username"]}
                     hoursPlayed={cardInfo["hoursPlayed"]}
                     champName={cardInfo["champName"]}
+                    matchCap={cardInfo["matchCap"]}
                     shareUrl={shareUrl}
                     year={year}
                 />

@@ -37,15 +37,51 @@ def test_no_puuid_looks_everything_up():
     assert calls == 2
 
 
-def test_only_the_newest_games_get_a_timeline():
-    pages = [[f"NA1_{i}" for i in range(n, n + 100)] for n in (0, 100)] + [[]]   # newest first
-    matches = mock.Mock()
+def scan(games, cap, has_stats=False):
+    """Queue a player with `games` games this year. Returns (queued docs, player update, match-list calls)."""
+    ids = [f"NA1_{i}" for i in range(games)]   # newest first
+    matches, players = mock.Mock(), mock.Mock()
+    matches.find_one.return_value = {"_id": 1} if has_stats else None
     matches.count_documents.return_value = 0
-    with mock.patch.object(user_producer.Producer, "_ensure_indexes"),          mock.patch.object(user_producer, "matches_collection", matches),          mock.patch.object(user_producer, "player_collection", mock.Mock()),          mock.patch.object(user_producer.Producer, "get_match_ids", side_effect=pages):
+    with mock.patch.object(user_producer.Producer, "_ensure_indexes"), \
+         mock.patch.object(user_producer, "MATCH_CAP", cap), \
+         mock.patch.object(user_producer, "matches_collection", matches), \
+         mock.patch.object(user_producer, "player_collection", players), \
+         mock.patch.object(user_producer.Producer, "get_match_ids",
+                           side_effect=lambda puuid, region, start=0, count=100: ids[start:start + count]) as listing:
         user_producer.Producer("key").create_pending_matches(PUUID, "NA1")
-    ops = [op for call in matches.bulk_write.call_args_list for op in call.args[0]]
-    flags = [op._doc["$setOnInsert"]["timeline"] for op in ops]
+    docs = [op._doc["$setOnInsert"] for call in matches.bulk_write.call_args_list for op in call.args[0]]
+    return docs, players.update_one.call_args.args[1], listing.call_count
+
+
+def test_only_the_newest_games_get_a_timeline():
+    docs, _, _ = scan(200, cap=0)
+    flags = [d["timeline"] for d in docs]
     assert len(flags) == 200 and all(flags[:100]) and not any(flags[100:])
+
+
+def test_a_new_player_is_queued_only_their_newest_games():
+    docs, update, calls = scan(500, cap=100)
+    assert [d["matchId"] for d in docs] == [f"NA1_{i}" for i in range(100)]
+    assert update["$set"]["totalMatches"] == 100 and update["$set"]["matchCap"] == 100
+    assert calls == 2                                            # one page, one "is there more?"
+
+
+def test_a_player_within_the_cap_is_not_marked_as_capped():
+    for games in (40, 100):
+        docs, update, _ = scan(games, cap=100)
+        assert len(docs) == games and "matchCap" not in update["$set"] and "matchCap" in update["$unset"]
+
+
+def test_a_cap_that_is_not_a_whole_page():
+    docs, update, _ = scan(500, cap=150)
+    assert len(docs) == 150 and update["$set"]["matchCap"] == 150
+
+
+def test_rescans_and_a_cap_of_zero_queue_the_whole_year():
+    for cap, has_stats in ((100, True), (0, False)):
+        docs, update, _ = scan(250, cap=cap, has_stats=has_stats)
+        assert len(docs) == 250 and "matchCap" in update["$unset"]
 
 
 def commit_with(errors):

@@ -4,14 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ username }}'s Rifting Wrapped {{ year }}</title>
-    <meta name="description" content="{{ username }} spent {{ hours_played }} hours on the Rift in {{ year }}. See their League of Legends year in review, then make your own." />
+    {% set when = 'in their recent ' ~ year ~ ' games' if match_cap else 'in ' ~ year %}
+    <meta name="description" content="{{ username }} spent {{ hours_played }} hours on the Rift {{ when }}. See their League of Legends year in review, then make your own." />
 
     <!-- Link previews (Discord, X/Twitter, iMessage, Slack...). Their crawlers
          read these tags and never run the redirect below. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Rifting Wrapped" />
     <meta property="og:title" content="{{ username }}'s Rifting Wrapped {{ year }}" />
-    <meta property="og:description" content="{{ username }} spent {{ hours_played }} hours on the Rift in {{ year }}. See their League of Legends year in review, then make your own." />
+    <meta property="og:description" content="{{ username }} spent {{ hours_played }} hours on the Rift {{ when }}. See their League of Legends year in review, then make your own." />
     <meta property="og:url" content="{{ share_url }}" />
     <meta property="og:image" content="{{ image_url }}" />
     <meta property="og:image:type" content="image/jpeg" />

@@ -199,6 +199,12 @@ export default function AddingPlayer() {
                     </p>
                 }
 
+                {status === "pending" && userData.matchCap &&
+                    <p className="adding-player__note">
+                        Sign-ups are very high right now, so this Wrapped starts from your newest {userData.matchCap} games. Older {year} games aren't included yet.
+                    </p>
+                }
+
                 {status === "failed" && <>
                     <p className="adding-player__title">We couldn't finish building your Wrapped.</p>
                     <p className="adding-player__note">Something went wrong while processing your matches. Please try searching for yourself again in a little while.</p>

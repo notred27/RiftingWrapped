@@ -1,7 +1,7 @@
 import './SharePreviewCard.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
-const SharePreviewCard = ({ username, hoursPlayed, champName, shareUrl, year = WRAP_YEAR, style }) => {
+const SharePreviewCard = ({ username, hoursPlayed, champName, shareUrl, matchCap, year = WRAP_YEAR, style }) => {
   return (
     <div className="share-preview" style={style} aria-label={`${username}'s Rifting Wrapped ${year} profile`} aria-hidden="false" >
       <a className="share-preview__link" href={shareUrl}>
@@ -16,7 +16,7 @@ const SharePreviewCard = ({ username, hoursPlayed, champName, shareUrl, year = W
         <div className="share-preview__content">
           <h2 className="share-preview__title">{username}'s Rifting Wrapped {year}</h2>
           <p className="share-preview__description">
-            {username} spent <strong>{hoursPlayed}</strong> {hoursPlayed === 1 ? 'hour' : 'hours'} on the Rift this year. Check out their top stats.
+            {username} spent <strong>{hoursPlayed}</strong> {hoursPlayed === 1 ? 'hour' : 'hours'} on the Rift {matchCap ? 'in their recent games' : 'this year'}. Check out their top stats.
           </p>
         </div>
       </a>

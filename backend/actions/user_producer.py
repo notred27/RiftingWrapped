@@ -30,6 +30,10 @@ START_DATE = int(datetime(WRAP_YEAR, 1, 1, tzinfo=timezone.utc).timestamp())
 END_DATE = int(datetime(WRAP_YEAR + 1, 1, 1, tzinfo=timezone.utc).timestamp())
  
 MATCH_PAGE_SIZE = 100
+# A first-time player is queued only their newest games: sign-ups outrun the
+# Riot key's rate limit, and a full year is several hundred matches each. Set
+# the MATCH_CAP repository variable to 0 to queue the whole year again.
+MATCH_CAP = int(os.getenv("MATCH_CAP") or 100)
 REQUESTS_PER_SECOND = float(os.getenv("REQUESTS_PER_SECOND", "10.0"))
 BULK_OP_SIZE = 200
 PUUID_RE = re.compile(r"[A-Za-z0-9_-]{40,100}")   # Riot puuids are 78 URL-safe characters
@@ -171,11 +175,13 @@ class Producer:
     def create_pending_matches(self, puuid: str, region: str) -> int:
         """
         Walk match list pages and bulk upsert match documents in 'pending' state.
+        A first-time player gets only their newest MATCH_CAP games; their record
+        then says so (matchCap), so the site can too.
         Returns total matches inserted (or seen).
         """
         offset = 0
-        count = MATCH_PAGE_SIZE
         total_seen = 0
+        left_out_older = False
         bulk_ops = []
         # One timestamp for every match this scan queues: it's this player's
         # place in line, so all their matches are processed together.
@@ -186,8 +192,15 @@ class Producer:
             {"puuid": puuid, "stats": {"$exists": True}}, {"_id": 1}
         ) is not None
         priority = PRIORITY_RESCAN if has_stats else PRIORITY_NEW_PLAYER
- 
+        # Re-scans aren't capped: they wait behind every first-time player anyway.
+        cap = MATCH_CAP if priority == PRIORITY_NEW_PLAYER and MATCH_CAP > 0 else None
+
         while True:
+            if cap and total_seen >= cap:
+                # One more ID tells whether any older games are being left out.
+                left_out_older = bool(self.get_match_ids(puuid, region, start=offset, count=1))
+                break
+            count = min(MATCH_PAGE_SIZE, cap - total_seen) if cap else MATCH_PAGE_SIZE
             ids = self.get_match_ids(puuid, region, start=offset, count=count)
             if not ids:
                 break
@@ -249,8 +262,13 @@ class Producer:
         else:
             player_update["status"] = "pending"
 
-        player_collection.update_one({"puuid": puuid}, {"$set": player_update})
- 
+        update = {"$set": player_update}
+        if left_out_older:
+            player_update["matchCap"] = cap
+        else:
+            update["$unset"] = {"matchCap": ""}
+        player_collection.update_one({"puuid": puuid}, update)
+
         logger.info("Queued %d matches for puuid %s (%d still to process, status=%s)",
                     total_seen, puuid, remaining, player_update["status"])
         return total_seen

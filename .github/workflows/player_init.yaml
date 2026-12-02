@@ -58,6 +58,7 @@ jobs:
             RIOT_API_KEY: ${{ secrets.RIOT_API_KEY || secrets.REACT_APP_API_KEY }}   # delete the old secret once RIOT_API_KEY is set
             MONGO_URI: ${{ secrets.MONGO_URI }}
             WRAP_YEAR: ${{ vars.WRAP_YEAR }}
+            MATCH_CAP: ${{ vars.MATCH_CAP }}   # newest games queued for a new player; unset = 100, 0 = whole year
             # Inputs come from user sign-ups: pass them as env vars, never
             # paste ${{ }} into the shell, or a crafted name runs as a command.
             DISPLAY_NAME: ${{ github.event.inputs.displayName }}

@@ -1187,7 +1187,7 @@ _share_image_lock = threading.Lock()
 
 def _share_stats(puuid: str, year_param: int):
     """Headline numbers for a player's link preview image."""
-    user = player_collection.find_one({"puuid": puuid}, {"_id": 0, "displayName": 1, "tag": 1})
+    user = player_collection.find_one({"puuid": puuid}, {"_id": 0, "displayName": 1, "tag": 1, "matchCap": 1})
     if not user:
         return None
 
@@ -1217,6 +1217,7 @@ def _share_stats(puuid: str, year_param: int):
         "hours": floor(t.get("seconds", 0) / 3600),
         "champion": champ[0]["_id"] if champ else None,
         "championGames": champ[0]["count"] if champ else 0,
+        "matchCap": user.get("matchCap"),     # set when older games were left out
     }
 
 
@@ -1267,6 +1268,7 @@ def share_page(puuid, year=None):
         puuid=puuid,
         username=data["name"],
         hours_played=data["hours"],
+        match_cap=data.get("matchCap"),
         year=year_param,
         share_url=f"{SITE_URL}/s/{year_param}/{puuid}",
         player_url=player_url,
@@ -1302,6 +1304,7 @@ def get_card_preview(puuid):
         "champName": data["champion"],
         "username": data["name"],
         "hoursPlayed": data["hours"],
+        "matchCap": data.get("matchCap"),
     })
 
 

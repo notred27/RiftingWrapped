@@ -132,7 +132,8 @@ def render_share_image(stats: dict, year: int) -> bytes:
     draw = ImageDraw.Draw(canvas)
     text_width = 700
 
-    draw.text((PAD, 58), f"RIFTING WRAPPED {year}", font=_font(BOLD_FONT, 26), fill=ACCENT)
+    heading = f"RIFTING WRAPPED {year}" + ("  ·  RECENT GAMES" if stats.get("matchCap") else "")   # not the whole year
+    draw.text((PAD, 58), heading, font=_font(BOLD_FONT, 26), fill=ACCENT)
 
     name, tag = stats.get("name") or "", stats.get("tag") or ""
     if name and _renderable(name + tag):

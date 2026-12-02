@@ -37,7 +37,7 @@ const PRELOAD_RADIUS = 1;
 // Lets a slide's own button move to the next slide (the intro's "continue" cue). null outside a deck.
 export const NextSlide = createContext(null);
 
-export default function SlideDeck({ children, renderFallback }) {
+export default function SlideDeck({ children, renderFallback, note }) {
     const slides = Children.toArray(children);
     const [index, setIndex] = useState(0);
     const drag = useRef(null);
@@ -199,6 +199,7 @@ export default function SlideDeck({ children, renderFallback }) {
             aria-label="Your Rifting Wrapped"
         >
             <ProgressBar total={slides.length} current={index} />
+            {note && <div className="slide-deck__note">{note}</div>}
 
             {/* Real controls for keyboard and screen-reader users. They're visually
                 hidden until focused so they neither take layout space on mobile nor

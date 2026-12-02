@@ -145,7 +145,8 @@ export default function SummaryCard({ year, visitor = false }) {
 
                 <div className="card-footer">
                     <img src="/favicon-32x32.png" alt="logo" style={{ height: "16px", width: "16px", paddingBottom: "var(--space-1)" }} />
-                    <div>riftingwrapped.com</div>
+                    {/* The saved image travels without the deck's note. */}
+                    <div>riftingwrapped.com{userInfo.matchCap ? ' · recent games only' : ''}</div>
                 </div>
             </div>
 

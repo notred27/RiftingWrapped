@@ -2,7 +2,8 @@ import { Suspense, useEffect, useMemo } from "react";
 
 import { useParams, useSearchParams } from 'react-router-dom';
 
-import { UserResourceProvider } from "../../resources/UserResourceContext.jsx";
+import { UserResourceProvider, useStatsResources } from "../../resources/UserResourceContext.jsx";
+import CoverageNote from '../../components/common/CoverageNote.jsx';
 import { isMyPlayer, rememberMyPlayer } from '../../resources/myPlayers.js';
 import { trackEvent } from '../../resources/analytics.js';
 import PlayerSEO from '../../components/common/PlayerSEO.jsx';
@@ -39,6 +40,11 @@ import SummaryCard from "../../components/slides/SummaryCard.jsx";
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 
+function DeckCoverage({ year }) {
+	const { user } = useStatsResources();
+	return <CoverageNote matchCap={user.read().matchCap} year={year} />;
+}
+
 function PlayerStats() {
 	const { puuid } = useParams();
 	const [searchParams] = useSearchParams();
@@ -66,7 +72,7 @@ function PlayerStats() {
 				<ErrorBoundary fallback={(err) => <UserError error={err} />}>
 					<Suspense fallback={<UserIntroFallback year={year} />}>
 
-						<SlideDeck renderFallback={() => <UserIntroFallback year={year} />}>
+						<SlideDeck renderFallback={() => <UserIntroFallback year={year} />} note={<DeckCoverage year={year} />}>
 
 							<UserIntro year={year} visitor={!isOwner} />
 

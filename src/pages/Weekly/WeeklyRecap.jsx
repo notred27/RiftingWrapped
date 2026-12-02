@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
+import CoverageNote from '../../components/common/CoverageNote.jsx';
 import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
 import UserError from '../../components/error/UserError.jsx';
 import { trackEvent } from '../../resources/analytics.js';
@@ -144,12 +145,12 @@ function WeeklyContent({ puuid, weeksAgo, setWeek, isOwner }) {
 
 			{error && <p className="wk-error">Couldn't load this week. Please try again in a moment.</p>}
 			{!recap && !error && <div className="wk-loading">Loading your week…</div>}
-			{recap && <WeekBody recap={recap} since={since} version={version} puuid={puuid} isOwner={isOwner} />}
+			{recap && <WeekBody recap={recap} since={since} version={version} puuid={puuid} isOwner={isOwner} matchCap={userInfo.matchCap} />}
 		</>
 	);
 }
 
-function WeekBody({ recap, since, version, puuid, isOwner }) {
+function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 	const w = recap.thisWeek;
 	const last = recap.lastWeek;
 	const awards = weeklyAwards(recap);
@@ -205,7 +206,7 @@ function WeekBody({ recap, since, version, puuid, isOwner }) {
 					)}
 				</>}
 
-			<YearProgress recap={recap} />
+			<YearProgress recap={recap} matchCap={matchCap} />
 
 			<div className="btn-row wk-cta">
 				<Link className="btn btn--primary" to={`/player/${puuid}?year=${recap.year}`}>See your full {recap.year} Wrapped</Link>
@@ -313,7 +314,7 @@ function EmptyWeek({ recap }) {
 	);
 }
 
-function YearProgress({ recap }) {
+function YearProgress({ recap, matchCap }) {
 	const ytd = recap.yearToDate;
 	if (!ytd.games) return null;
 	return (
@@ -325,9 +326,11 @@ function YearProgress({ recap }) {
 				<div><span className="wk-year__value">{recap.weeklyStreak}</span><span className="wk-muted">{recap.weeklyStreak === 1 ? 'week' : 'weeks'} in a row</span></div>
 				<div><span className="wk-year__value">{recap.activeWeeks}</span><span className="wk-muted">active weeks</span></div>
 			</div>
-			{recap.paceHours !== null && recap.paceHours !== undefined && (
+			{/* A year-end pace from part of the year's games would be far too low. */}
+			{!matchCap && recap.paceHours !== null && recap.paceHours !== undefined && (
 				<p className="wk-pace">On pace for about <strong>{recap.paceHours.toLocaleString()} hrs</strong> by the end of {recap.year}.</p>
 			)}
+			<CoverageNote matchCap={matchCap} year={recap.year} />
 		</section>
 	);
 }

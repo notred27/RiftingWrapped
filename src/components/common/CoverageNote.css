@@ -1,0 +1,22 @@
+.coverage-note {
+    margin: 0;
+    color: var(--text-muted-color);
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+    text-align: center;
+}
+
+/* In the slide deck it sits just under the progress bar, and slides leave room
+   for it (two lines on a phone) so tall ones don't scroll under it. */
+.slide-deck__note ~ .slide-track .slide {
+    padding-top: 68px;
+}
+
+.slide-deck__note {
+    position: absolute;
+    top: 20px;
+    left: var(--space-4);
+    right: var(--space-4);
+    z-index: var(--z-overlay);
+    pointer-events: none;
+}
