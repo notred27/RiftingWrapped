@@ -32,11 +32,14 @@ app.config['CORS_HEADERS'] = 'Content-Type'
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("api")
 
-# Render puts a proxy in front of the app, so the TCP peer is the proxy, not
-# the visitor. ProxyFix takes the client address from X-Forwarded-For instead,
-# trusting this many proxy hops (Render: 1). Without it every visitor would
-# share one rate-limit bucket.
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=int(os.getenv("TRUSTED_PROXY_HOPS", "1")))
+# Render puts proxies in front of the app, so the TCP peer is a proxy, not the
+# visitor. ProxyFix takes the client address from X-Forwarded-For instead,
+# trusting this many proxy hops. Render's own proxy sits behind Cloudflare
+# (responses carry `Server: cloudflare` and a CF-RAY header), so there are 2
+# hops. With 1, the "client" was Cloudflare's edge IP, which many visitors
+# share - they all landed in one rate-limit bucket and sign-ups were blocked
+# with 429s once it filled.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=int(os.getenv("TRUSTED_PROXY_HOPS", "2")))
 
 # Rate limiting, keyed by client IP. Only expensive or sensitive routes are
 # limited (see the decorators below); the read-only stats routes are not.
@@ -130,7 +133,8 @@ def handle_http_exception(e):
     if e.code == 429:
         # Lets you confirm in Render's logs that the limiter sees real visitor
         # IPs. If every blocked request shows the same client address, set
-        # TRUSTED_PROXY_HOPS to the number of proxies in X-Forwarded-For.
+        # TRUSTED_PROXY_HOPS to the number of proxies in X-Forwarded-For
+        # (default 2: Cloudflare + Render).
         logger.warning("Rate limited %s %s: client=%s X-Forwarded-For=%r",
                        request.method, request.path, request.remote_addr,
                        request.environ.get("HTTP_X_FORWARDED_FOR"))
