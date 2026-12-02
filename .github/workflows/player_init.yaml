@@ -22,6 +22,15 @@ on:
 
 run-name: "Adding ${{ inputs.region }} user: ${{ inputs.displayName }}#${{ inputs.tag }}"
 
+# Each run takes its own share of the Riot rate limit (user_producer.py), and
+# Riot limits each routing region separately: one run per region at a time, so
+# a burst of sign-ups can't use up the limit the sign-up API needs.
+# "queue: max" keeps up to 100 runs waiting; without it GitHub cancels all but
+# one waiting run, stranding those sign-ups.
+concurrency:
+  group: player-init-${{ contains(fromJSON('["EUW1","EUN1","TR1","RU","ME1"]'), inputs.region) && 'europe' || contains(fromJSON('["NA1","BR1","LA1","LA2"]'), inputs.region) && 'americas' || 'asia' }}
+  queue: max
+
 jobs:
   init_player:
     runs-on: ubuntu-latest

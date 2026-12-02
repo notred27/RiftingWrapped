@@ -56,8 +56,9 @@ player_collection = db["tracked-players"]
  
 class Producer:
     def __init__(self, riot_api_key: str):
-        # Smaller share than the consumer's: sign-ups run alongside it (and the scraper).
-        self.rs = RiotSession(riot_api_key, rps=REQUESTS_PER_SECOND, share=0.2)
+        # Only one producer runs per routing region (player_init.yaml), so with the
+        # consumer's 50% this leaves 20% of that region's limit for the sign-up API.
+        self.rs = RiotSession(riot_api_key, rps=REQUESTS_PER_SECOND, share=0.3)
         self._ensure_indexes()
  
     def _ensure_indexes(self):
