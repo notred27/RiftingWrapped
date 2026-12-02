@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 from match_doc import GRID_SIZE, build_match_fields, cell_index, extract_match_stats, player_locations_inc, riot_id_update
 from stat_fields import F, P, STAT_FIELDS, expand, shorten
-from riot import RiotSession, get_routing_region
+from riot import RiotSession, get_routing_region, parse_rate_limits
 
 
 def test_cell_index_corners_and_clamping():
@@ -83,6 +83,36 @@ def test_riot_session_does_not_retry_404():
         except requests.HTTPError:
             pass
     assert req.call_count == 1
+
+
+def test_parse_rate_limits():
+    assert parse_rate_limits("20:1,100:120") == {1: 20, 120: 100}
+    assert parse_rate_limits("") == {} and parse_rate_limits(None) == {} and parse_rate_limits("junk,0:5") == {}
+
+
+def ok_response(rate_limit):
+    return mock.Mock(status_code=200, content=b"{}", headers={"X-App-Rate-Limit": rate_limit} if rate_limit else {},
+                     json=mock.Mock(return_value={}))
+
+
+def test_riot_session_paces_itself_to_its_share_of_the_key():
+    # A key allowed 100 requests per 2 minutes: half of that is one request every 2.4s,
+    # so the sign-up API always has the other half.
+    rs = RiotSession("key", rps=10, share=0.5)
+    with mock.patch.object(rs.sess, "request", return_value=ok_response("20:1,100:120")), mock.patch("time.sleep"):
+        rs.safe_request("GET", "https://x")
+    assert abs(rs.min_interval - 2.4) < 1e-9
+
+
+def test_riot_session_is_unchanged_on_a_generous_key_or_without_headers():
+    rs = RiotSession("key", rps=10, share=0.5)
+    with mock.patch.object(rs.sess, "request", return_value=ok_response("500:10,30000:600")), mock.patch("time.sleep"):
+        rs.safe_request("GET", "https://x")
+    assert rs.min_interval == rs.base_interval == 0.1               # the plain 10 requests/second cap still rules
+    rs = RiotSession("key", rps=10, share=0.5)
+    with mock.patch.object(rs.sess, "request", return_value=ok_response(None)), mock.patch("time.sleep"):
+        rs.safe_request("GET", "https://x")
+    assert rs.min_interval == 0.1
 
 
 if __name__ == "__main__":

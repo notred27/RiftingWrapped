@@ -53,9 +53,21 @@ def test_signup_starts_the_producer_and_the_consumer():
     assert "inputs" not in gh.call_args_list[1].kwargs["json"]
 
 
+def test_riot_rate_limit_is_waited_out_across_several_retries():
+    # The account lookup is throttled twice (waits Riot's 1s and 2s), then succeeds.
+    r, get, _ = post([resp(429, headers={"Retry-After": "1"}), resp(429, headers={"Retry-After": "2"}), ACCOUNT, SUMMONER])
+    assert r.status_code == 201 and get.call_count == 4
+
+
 def test_persistent_rate_limit_is_a_503_not_a_502():
-    r, _, _ = post([resp(429), resp(429)])
-    assert r.status_code == 503
+    r, get, _ = post([resp(429), resp(429), resp(429)])
+    assert r.status_code == 503 and get.call_count == 3     # first try + 2 retries, then give up
+
+
+def test_a_long_retry_after_gives_up_at_once_instead_of_holding_the_worker():
+    # Riot says the key's window is used up for a minute: retrying in a few seconds can't work.
+    r, get, _ = post([resp(429, headers={"Retry-After": "60"})])
+    assert r.status_code == 503 and get.call_count == 1
 
 
 def test_riot_404_is_not_retried():

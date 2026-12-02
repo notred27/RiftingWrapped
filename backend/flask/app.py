@@ -423,20 +423,33 @@ RIOT_TIMEOUT = 5  # seconds
 GITHUB_TIMEOUT = 10  # seconds; a dispatch that times out deletes the new player, so be patient
 
 
+RIOT_RETRIES = 2          # extra attempts after a 429 or 5xx
+RIOT_RETRY_MAX_WAIT = 4   # seconds: the longest Retry-After worth waiting out
+RIOT_RETRY_BUDGET = 8     # seconds of waiting per Riot call, in total
+
+
 def riot_get(url, riot_key):
-    """GET a Riot URL, retrying once on a rate limit (429) or a 5xx.
+    """GET a Riot URL, retrying on a rate limit (429) or a 5xx.
 
     The Actions workers share this Riot key, so short 429 bursts are normal;
     failing the sign-up on the first one turned them into lost registrations.
+    We wait out Riot's Retry-After when it's short and retry up to twice. A long
+    Retry-After (the key's 2-minute window is used up) isn't worth holding a
+    worker for: give up at once and let the visitor try again.
     Network errors are not retried: two 5s timeouts per call would push the
     whole sign-up past gunicorn's 30s worker timeout.
     """
-    r = requests.get(url, headers={"X-Riot-Token": riot_key}, timeout=RIOT_TIMEOUT)
-    if r.status_code == 429 or r.status_code >= 500:
-        retry_after = r.headers.get("Retry-After", "")
-        # Cap the wait: this request holds a worker and the visitor is watching a spinner.
-        time.sleep(min(int(retry_after), 2) if retry_after.isdigit() else 1)
+    waited = 0
+    for attempt in range(RIOT_RETRIES + 1):
         r = requests.get(url, headers={"X-Riot-Token": riot_key}, timeout=RIOT_TIMEOUT)
+        if not (r.status_code == 429 or r.status_code >= 500) or attempt == RIOT_RETRIES:
+            return r
+        retry_after = r.headers.get("Retry-After", "")
+        wait = int(retry_after) if retry_after.isdigit() else 1
+        if wait > RIOT_RETRY_MAX_WAIT or waited + wait > RIOT_RETRY_BUDGET:
+            return r
+        time.sleep(wait)
+        waited += wait
     return r
 
 

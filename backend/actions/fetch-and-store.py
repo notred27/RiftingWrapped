@@ -154,7 +154,8 @@ def store_match(match_data, timeline_data):
 
 def scan_region(players):
     """Fetch and store new matches for one routing region's players. Returns (stored, failed)."""
-    rs = RiotSession(RIOT_API_KEY, rps=REQUESTS_PER_SECOND)
+    # Smaller share than the consumer's: the scraper runs alongside it and the sign-up API.
+    rs = RiotSession(RIOT_API_KEY, rps=REQUESTS_PER_SECOND, share=0.2)
     num_processed = 0
     failed_matches = 0
 

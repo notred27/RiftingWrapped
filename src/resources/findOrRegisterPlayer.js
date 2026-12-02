@@ -23,7 +23,10 @@ export async function findOrRegisterPlayer(displayName, tag, region, onRegisteri
         const addBody = await addResponse.json().catch(() => null);
 
         if (!addResponse.ok && addResponse.status !== 409) {
-            trackEvent('register_fail', { region, status: addResponse.status });
+            // reason: the API's error name ("Not Found" = no such Riot ID, "Service Unavailable" = Riot
+            // is rate-limiting us, "Too Many Requests" = this visitor's own limit...), so a spike in
+            // failures can be told apart from typos. Register `reason` as a custom dimension in GA.
+            trackEvent('register_fail', { region, status: addResponse.status, reason: addBody?.error || 'unknown' });
             throw new Error(addBody?.message || "Failed to find user. Please check that your name and region are correct.");
         }
 

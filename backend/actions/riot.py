@@ -4,6 +4,7 @@ The Flask API deploys separately and keeps its own small region map.
 """
 
 import logging
+import os
 import time
 from typing import Optional
 
@@ -39,14 +40,48 @@ def get_routing_region(region: str, api_endpoint: bool = False) -> str:
     return r.lower() or "unknown"
 
 
-class RiotSession:
-    """requests.Session with request spacing, 429/5xx/network retries."""
+# The sign-up API calls Riot with this same key. If background workers use all of
+# a window's allowance, sign-ups get 429s ("Riot's servers are busy") and fail.
+# So each worker paces itself to this share of every limit Riot reports, leaving
+# the rest for sign-ups and the other workers. Set RIOT_RATE_SHARE=1 to disable.
+DEFAULT_RATE_SHARE = float(os.getenv("RIOT_RATE_SHARE", "0.5"))
 
-    def __init__(self, api_key: str, rps: float = 1.0):
+
+def parse_rate_limits(header) -> dict:
+    """Riot's "20:1,100:120" (X-App-Rate-Limit) -> {1: 20, 120: 100}: {window seconds: requests}."""
+    limits = {}
+    if not isinstance(header, str):
+        return limits
+    for part in header.split(","):
+        try:
+            requests_allowed, seconds = part.strip().split(":")
+            if int(requests_allowed) > 0 and int(seconds) > 0:
+                limits[int(seconds)] = int(requests_allowed)
+        except ValueError:
+            continue
+    return limits
+
+
+class RiotSession:
+    """
+    requests.Session with request spacing, 429/5xx/network retries, and pacing
+    that keeps this worker within `share` of the key's app rate limits.
+    """
+
+    def __init__(self, api_key: str, rps: float = 1.0, share: Optional[float] = None):
         self.sess = requests.Session()
         self.sess.headers.update({"X-Riot-Token": api_key})
         self.last_request_at = 0.0
-        self.min_interval = 1.0 / max(rps, 0.1)
+        self.base_interval = 1.0 / max(rps, 0.1)
+        self.min_interval = self.base_interval
+        self.share = min(max(DEFAULT_RATE_SHARE if share is None else share, 0.05), 1.0)
+
+    def _pace(self, headers) -> None:
+        """Space requests so sustained use stays within `share` of every window Riot reports."""
+        limits = parse_rate_limits(headers.get("X-App-Rate-Limit"))
+        if limits:
+            spacing = max(seconds / (allowed * self.share) for seconds, allowed in limits.items())
+            self.min_interval = max(self.base_interval, spacing)
 
     def safe_request(self, method: str, url: str, params: Optional[dict] = None, timeout: int = 30):
         attempt = 0
@@ -58,6 +93,7 @@ class RiotSession:
             try:
                 resp = self.sess.request(method, url, params=params, timeout=timeout)
                 self.last_request_at = time.time()
+                self._pace(resp.headers)
 
                 if resp.status_code == 429:
                     retry_after = resp.headers.get("Retry-After")

@@ -56,7 +56,8 @@ player_collection = db["tracked-players"]
  
 class Producer:
     def __init__(self, riot_api_key: str):
-        self.rs = RiotSession(riot_api_key, rps=REQUESTS_PER_SECOND)
+        # Smaller share than the consumer's: sign-ups run alongside it (and the scraper).
+        self.rs = RiotSession(riot_api_key, rps=REQUESTS_PER_SECOND, share=0.2)
         self._ensure_indexes()
  
     def _ensure_indexes(self):
