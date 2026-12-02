@@ -1,5 +1,6 @@
 """Run: python backend/actions/test_consumer.py (or pytest). Needs no database."""
 import os
+import threading
 from unittest import mock
 
 os.environ.setdefault("RIOT_API_KEY", "test")
@@ -100,6 +101,26 @@ def test_main_runs_one_thread_per_region_and_housekeeping_once():
     assert sorted(r for r, _ in ran) == sorted(match_consumer.MATCH_ROUTING)
     assert [r for r, boards in ran if boards] == ["americas"]   # leaderboards refreshed by one thread only
     assert recover.call_count == 1 and emails.call_count == 1
+
+
+def test_region_lanes_run_at_the_same_time_each_pacing_its_own_rate_limit():
+    # Riot limits each routing region separately, so the lanes must overlap, and
+    # one lane's pacing (its RiotSession) must not slow another down.
+    all_running = threading.Barrier(len(match_consumer.MATCH_ROUTING), timeout=5)
+    sessions, overlapped = [], []
+
+    def run(self, refresh_boards=False):
+        sessions.append(self.rs)
+        all_running.wait()          # raises BrokenBarrierError if lanes took turns
+        overlapped.append(self.routing)
+
+    with mock.patch.object(match_consumer.Consumer, "run", run), \
+         mock.patch.object(match_consumer.Consumer, "recover_stuck_work"), \
+         mock.patch.object(match_consumer, "send_ready_emails"), \
+         mock.patch.dict(os.environ, {"GITHUB_OUTPUT": os.devnull}):
+        match_consumer.main()
+    assert sorted(overlapped) == sorted(match_consumer.MATCH_ROUTING)
+    assert len({id(s) for s in sessions}) == len(match_consumer.MATCH_ROUTING)
 
 
 def test_housekeeping_retries_real_failures_once_and_rescues_counting_players():
