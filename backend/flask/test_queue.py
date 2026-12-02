@@ -1,8 +1,13 @@
 """Run: python backend/flask/test_queue.py (or pytest). Needs no database."""
+import os
+import sys
 from unittest import mock
 
 with mock.patch("requests.get", side_effect=Exception("offline")):   # app fetches ddragon on import
     import app as api
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "actions"))
+from match_doc import PRIORITY_BACKFILL  # noqa: E402  (the consumer's value, which the API repeats)
 
 api.app.config["RATELIMIT_ENABLED"] = False
 api.limiter.enabled = False
@@ -41,6 +46,18 @@ def test_players_in_different_regions_each_lead_their_own_line():
     cat = queue("old-cat", runs)
     assert cat["position"] == 2 and cat["matchesAhead"] == 40
     assert cat["estimatedMinutes"] == 2                  # 45 / 0.425 ~ 106 s
+
+
+def test_matches_saved_for_later_are_not_part_of_the_line():
+    api._queue_cache.clear()
+    matches, runs_coll = mock.Mock(), mock.Mock()
+    matches.aggregate.return_value = []
+    runs_coll.aggregate.return_value = []
+    with mock.patch.object(api, "get_matches_collection", return_value=matches), \
+         mock.patch.object(api, "db", {"consumer-runs": runs_coll}):
+        client.get("/users/eu-ben/queue?year=2026")
+    assert matches.aggregate.call_args.args[0][0]["$match"]["priority"] == {"$ne": PRIORITY_BACKFILL}
+    assert api.PRIORITY_BACKFILL == PRIORITY_BACKFILL
 
 
 def test_runs_without_routing_count_for_every_region_and_none_means_no_estimate():

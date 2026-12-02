@@ -248,6 +248,11 @@ MATCH_ROUTING = {
 }
 
 
+# Older games saved for later: nobody is waiting on them. Must match
+# PRIORITY_BACKFILL in backend/actions/match_doc.py.
+PRIORITY_BACKFILL = 2
+
+
 def match_routing(region) -> str:
     """Which consumer line a queued match is in; a missing/unknown region goes to americas, as in the consumer."""
     region = (region or "").upper()
@@ -267,7 +272,7 @@ def _queue_snapshot(year: int) -> dict:
         return cached[1]
 
     rows = list(get_matches_collection(year).aggregate([
-        {"$match": {"status": {"$in": ["pending", "processing"]}}},
+        {"$match": {"status": {"$in": ["pending", "processing"]}, "priority": {"$ne": PRIORITY_BACKFILL}}},
         {"$group": {
             "_id": "$puuid",
             "remaining": {"$sum": 1},

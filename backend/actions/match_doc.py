@@ -87,6 +87,10 @@ QUEUE_ONLY_FIELDS = ("region", "created_at", "priority", "processing_started_at"
 # one player's matches before starting the next player's.
 PRIORITY_NEW_PLAYER = 0   # no processed matches yet: waiting for their first Wrapped
 PRIORITY_RESCAN = 1       # already has stats; can view their Wrapped meanwhile
+# Older games saved for later: processed only when nothing above is waiting. A
+# player's Wrapped doesn't wait for them, and they join totalMatches only as
+# they're handled. backend/flask/app.py repeats this value.
+PRIORITY_BACKFILL = 2
 QUEUE_SORT = [("priority", 1), ("created_at", 1), ("puuid", 1), ("_id", 1)]
 
 # Fields older code stored that nothing reads (already dropped from the live

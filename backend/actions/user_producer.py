@@ -10,7 +10,7 @@ from urllib.parse import quote
  
 import requests
 from dotenv import load_dotenv
-from match_doc import PRIORITY_NEW_PLAYER, PRIORITY_RESCAN, TIMELINE_GAMES
+from match_doc import PRIORITY_NEW_PLAYER, PRIORITY_RESCAN, PRIORITY_BACKFILL, TIMELINE_GAMES
 from riot import RiotSession, get_routing_region, PLATFORMS
 from pymongo import MongoClient, ASCENDING, UpdateOne
 from pymongo.errors import BulkWriteError
@@ -242,14 +242,15 @@ class Producer:
         # match is already stored, has nothing for the consumer to process -
         # and only processing one of a player's matches would ever have moved
         # them out of "pending", so they sat on the waiting page forever.
-        remaining = matches_collection.count_documents(
-            {"puuid": puuid, "status": {"$in": ["pending", "processing"]}}
-        )
+        queued = {"puuid": puuid, "status": {"$in": ["pending", "processing"]}}
+        remaining = matches_collection.count_documents({**queued, "priority": {"$ne": PRIORITY_BACKFILL}})
+        # Older games saved for later: not waited on, and left out of the total until handled.
+        saved = matches_collection.count_documents({**queued, "priority": PRIORITY_BACKFILL})
         handled = matches_collection.count_documents(
             {"puuid": puuid, "status": {"$in": ["done", "failed", "skipped"]}}
         )
         player_update = {
-            "totalMatches": total_seen,
+            "totalMatches": total_seen - saved,
             # Matches stored by earlier runs or the hourly scraper are already
             # done; count them so progress reads e.g. "290 / 300", not "0 / 300".
             "processedMatches": handled,
@@ -265,8 +266,8 @@ class Producer:
         update = {"$set": player_update}
         if left_out_older:
             player_update["matchCap"] = cap
-        else:
-            update["$unset"] = {"matchCap": ""}
+        elif not saved:                     # with matches still saved, the note stays until they're done
+            update["$unset"] = {"matchCap": "", "savedForLater": ""}
         player_collection.update_one({"puuid": puuid}, update)
 
         logger.info("Queued %d matches for puuid %s (%d still to process, status=%s)",

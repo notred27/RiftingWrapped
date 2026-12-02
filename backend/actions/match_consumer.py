@@ -12,7 +12,7 @@ from pymongo import MongoClient, ReturnDocument
 
 from match_doc import (
     build_match_fields, build_match_update, add_to_player_grid, player_locations_name,
-    QUEUE_SORT, PRIORITY_NEW_PLAYER, needs_timeline,
+    QUEUE_SORT, PRIORITY_NEW_PLAYER, PRIORITY_BACKFILL, needs_timeline,
 )
 from notify import send_ready_emails
 from precompute_leaderboards import refresh_leaderboards
@@ -88,9 +88,10 @@ class Consumer:
     def process_next_match(self) -> Optional[dict]:
         """
         Claim the next pending match in queue order (match_doc.QUEUE_SORT):
-        first-time players before re-scans, then first come first served.
-        A player's matches share one queue time, so they're processed
-        together - one player is finished before the next one starts.
+        first-time players, then re-scans, then older games saved for later,
+        each first come first served. A player's matches share one queue time,
+        so they're processed together - one player is finished before the next
+        one starts.
 
         find_one_and_update makes the claim atomic, so two overlapping runs
         can never pick up the same match, including runs for different
@@ -139,11 +140,11 @@ class Consumer:
         # A blank error was Riot's empty-match bug, which retrying can't fix.
         retried = 0
         for doc in matches_collection.find({"status": "failed", "error": {"$nin": ["", None]}, "retried": {"$ne": True}},
-                                           {"_id": 1, "puuid": 1}):
+                                           {"_id": 1, "puuid": 1, "priority": 1}):
             if matches_collection.update_one({"_id": doc["_id"], "status": "failed"},
                                              {"$set": {"status": "pending", "retried": True}}).modified_count:
                 # It was counted as handled when it failed; it'll be counted again when it's done.
-                player_collection.update_one({"puuid": doc["puuid"]}, {"$inc": {"processedMatches": -1}})
+                self._count_handled(doc, -1)
                 retried += 1
         if retried:
             logger.warning("Retrying %d failed matches once", retried)
@@ -160,6 +161,8 @@ class Consumer:
 
         for player in player_collection.find({"status": "pending"}, {"puuid": 1, "_id": 0}):
             self._finalize_player_if_done(player["puuid"])
+        for player in player_collection.find({"savedForLater": True}, {"puuid": 1, "_id": 0}):
+            self._drop_note_if_caught_up(player["puuid"])
 
         starting_cutoff = datetime.fromtimestamp(time.time() - STALE_STARTING_SECONDS, tz=timezone.utc)
         stuck = player_collection.update_many(
@@ -179,24 +182,46 @@ class Consumer:
 
     def _finalize_player_if_done(self, puuid: str):
         """
-        Check whether any matches are still pending/processing for this
-        player; if none remain, finalize their profile status.
+        Check whether any matches the player is waiting on are still
+        pending/processing; if none remain, finalize their profile status.
+        Older games saved for later (PRIORITY_BACKFILL) aren't waited on.
         """
-        remaining = matches_collection.count_documents(
-            {"puuid": puuid, "status": {"$in": ["pending", "processing"]}}
-        )
+        waited_on = {"puuid": puuid, "priority": {"$ne": PRIORITY_BACKFILL}}
+        remaining = matches_collection.count_documents({**waited_on, "status": {"$in": ["pending", "processing"]}})
         if remaining > 0:
             return
 
-        failed = matches_collection.count_documents({"puuid": puuid, "status": "failed"})
+        failed = matches_collection.count_documents({**waited_on, "status": "failed"})
         new_status = "done_with_errors" if failed > 0 else "done"
 
-        player_collection.update_one(
-            {"puuid": puuid},
+        result = player_collection.update_one(
+            # Not while the producer is still listing their matches, and not
+            # again for each saved match of a player who already finished.
+            {"puuid": puuid, "status": {"$nin": ["starting", "counting", new_status]}},
             {"$set": {"status": new_status, "finished_at": datetime.now(timezone.utc)}},
         )
-        logger.info("Player %s finished processing (status=%s, failed_matches=%d)", puuid, new_status, failed)
-        send_ready_emails(db, puuid)
+        if result.modified_count:
+            logger.info("Player %s finished processing (status=%s, failed_matches=%d)", puuid, new_status, failed)
+            send_ready_emails(db, puuid)
+
+    def _drop_note_if_caught_up(self, puuid: str):
+        """Once a player's saved matches are all handled, stop saying older games are missing."""
+        saved = matches_collection.count_documents(
+            {"puuid": puuid, "priority": PRIORITY_BACKFILL, "status": {"$in": ["pending", "processing"]}}
+        )
+        if not saved:
+            player_collection.update_one({"puuid": puuid, "savedForLater": True},
+                                         {"$unset": {"matchCap": "", "savedForLater": ""}})
+
+    def _count_handled(self, match_doc: dict, step: int = 1):
+        """
+        Move a player's progress by one match. A saved match isn't part of
+        totalMatches until it's handled, so it moves both.
+        """
+        inc = {"processedMatches": step}
+        if match_doc.get("priority") == PRIORITY_BACKFILL:
+            inc["totalMatches"] = step
+        player_collection.update_one({"puuid": match_doc["puuid"]}, {"$inc": inc})
 
     def process_match(self, match_doc: dict):
         match_id = match_doc["matchId"]
@@ -215,7 +240,7 @@ class Consumer:
                     {"_id": match_doc["_id"]},
                     {"$set": {"status": "skipped"}, "$unset": {"processing_started_at": ""}},
                 )
-                player_collection.update_one({"puuid": puuid}, {"$inc": {"processedMatches": 1}})
+                self._count_handled(match_doc)
                 return
             timeline_data = {}
             if needs_timeline(match_data) and match_doc.get("timeline", True):   # queued before the cap: fetch it
@@ -234,7 +259,7 @@ class Consumer:
             if result.matched_count == 1:
                 add_to_player_grid(player_locations_collection, puuid, fields["locations"])
 
-            player_collection.update_one({"puuid": puuid}, {"$inc": {"processedMatches": 1}})
+            self._count_handled(match_doc)
             logger.info("Processed match %s for player %s", match_id, puuid)
 
         except Exception as e:
@@ -245,12 +270,14 @@ class Consumer:
                 {"$set": {"status": "failed", "error": str(e)}, "$unset": {"processing_started_at": ""}},
             )
             # Still count as "handled" for progress purposes, even though it failed.
-            player_collection.update_one({"puuid": puuid}, {"$inc": {"processedMatches": 1}})
+            self._count_handled(match_doc)
 
         finally:
             # Whether this match succeeded or failed, check if the player's
             # queue is now empty and finalize their status if so.
             self._finalize_player_if_done(puuid)
+            if match_doc.get("priority") == PRIORITY_BACKFILL:
+                self._drop_note_if_caught_up(puuid)
 
     def record_run(self, started_at: datetime, num_processed: int, busy_seconds: float):
         """

@@ -81,6 +81,44 @@ def test_timeline_is_only_fetched_for_rift_games():
         assert matches.update_one.call_args.args[1]["$set"]["status"] == "done"
 
 
+def handle_empty_match(priority, still_saved, finishes_player):
+    """Process one match of a player who has nothing left to wait for. Returns (players, matches, send_ready_emails)."""
+    c = match_consumer.Consumer("key", "americas")
+    matches, players = mock.Mock(), mock.Mock()
+    matches.count_documents.side_effect = lambda q: still_saved if q["priority"] == match_consumer.PRIORITY_BACKFILL else 0
+    players.update_one.return_value = mock.Mock(modified_count=int(finishes_player))
+    empty = {"info": {"queueId": 0, "gameDuration": 0, "participants": []}}
+    with mock.patch.object(match_consumer, "matches_collection", matches), \
+         mock.patch.object(match_consumer, "player_collection", players), \
+         mock.patch.object(match_consumer, "send_ready_emails") as emails, \
+         mock.patch.object(c.rs, "safe_request", return_value=empty):
+        c.process_match({"_id": 1, "matchId": "NA1_1", "puuid": "p", "region": "NA1", "priority": priority})
+    return players, matches, emails
+
+
+def test_a_player_is_ready_without_waiting_for_saved_matches():
+    players, matches, emails = handle_empty_match(priority=0, still_saved=250, finishes_player=True)
+    for call in matches.count_documents.call_args_list:
+        assert call.args[0]["priority"] == {"$ne": match_consumer.PRIORITY_BACKFILL}
+    assert [c.args[1] for c in players.update_one.call_args_list][0] == {"$inc": {"processedMatches": 1}}
+    assert players.update_one.call_args.args[1]["$set"]["status"] == "done"
+    assert emails.call_count == 1
+
+
+def test_a_saved_match_adds_to_the_total_and_does_not_finish_the_player_again():
+    players, _, emails = handle_empty_match(priority=2, still_saved=5, finishes_player=False)
+    updates = [c.args for c in players.update_one.call_args_list]
+    assert updates[0][1] == {"$inc": {"processedMatches": 1, "totalMatches": 1}}
+    assert "done" in updates[1][0]["status"]["$nin"]             # already done: finished_at stays put
+    assert len(updates) == 2 and emails.call_count == 0          # more saved: the note stays
+
+
+def test_the_last_saved_match_drops_the_older_games_note():
+    players, _, _ = handle_empty_match(priority=2, still_saved=0, finishes_player=False)
+    assert players.update_one.call_args.args == (
+        {"puuid": "p", "savedForLater": True}, {"$unset": {"matchCap": "", "savedForLater": ""}})
+
+
 def test_a_failing_region_stops_every_region():
     c = match_consumer.Consumer("key", "europe")
     with mock.patch.object(c, "process_next_match", side_effect=Exception("db blip")), \

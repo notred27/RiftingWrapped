@@ -37,12 +37,12 @@ def test_no_puuid_looks_everything_up():
     assert calls == 2
 
 
-def scan(games, cap, has_stats=False):
+def scan(games, cap, has_stats=False, saved=0):
     """Queue a player with `games` games this year. Returns (queued docs, player update, match-list calls)."""
     ids = [f"NA1_{i}" for i in range(games)]   # newest first
     matches, players = mock.Mock(), mock.Mock()
     matches.find_one.return_value = {"_id": 1} if has_stats else None
-    matches.count_documents.return_value = 0
+    matches.count_documents.side_effect = lambda q: saved if q.get("priority") == user_producer.PRIORITY_BACKFILL else 0
     with mock.patch.object(user_producer.Producer, "_ensure_indexes"), \
          mock.patch.object(user_producer, "MATCH_CAP", cap), \
          mock.patch.object(user_producer, "matches_collection", matches), \
@@ -82,6 +82,12 @@ def test_rescans_and_a_cap_of_zero_queue_the_whole_year():
     for cap, has_stats in ((100, True), (0, False)):
         docs, update, _ = scan(250, cap=cap, has_stats=has_stats)
         assert len(docs) == 250 and "matchCap" in update["$unset"]
+
+
+def test_a_rescan_leaves_saved_matches_out_of_the_wait():
+    _, update, _ = scan(250, cap=100, has_stats=True, saved=40)
+    assert update["$set"]["status"] == "done" and update["$set"]["totalMatches"] == 210
+    assert "$unset" not in update                                # the "older games" note stays
 
 
 def commit_with(errors):
