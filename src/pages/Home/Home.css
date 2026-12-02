@@ -12,6 +12,24 @@ body,
     /* overflow-x: hidden; */
 }
 
+/* Service notice: a slim strip between the site header and the hero. */
+.home-notice {
+    width: 100%;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--second-bg-color);
+    border-bottom: 1px solid var(--accent-color);
+    color: var(--text-color);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.home-notice strong {
+    color: var(--accent-text);
+}
+
 /* ---------- Hero / Header / Search ---------- */
 #UserSelectRow {
     width: 80vw;

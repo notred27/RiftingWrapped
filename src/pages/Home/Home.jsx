@@ -96,6 +96,11 @@ export default function Home() {
                 />
             </Helmet>
 
+            {/* Temporary: remove once new players get their whole year again. */}
+            <p className="home-notice">
+                <strong>High traffic:</strong> new Wrappeds currently start from your newest 100 games and may take a day or more to be ready. We hope to add older games once traffic settles.
+            </p>
+
             <div className="heroContainer">
                 <img className="heroOverlay" src={bg_image} alt="" aria-hidden="true" />
                 <div className="hero-main">
