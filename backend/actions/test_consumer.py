@@ -106,6 +106,10 @@ def test_housekeeping_retries_real_failures_once_and_rescues_counting_players():
     matches, players = mock.Mock(), mock.Mock()
     matches.find.return_value = [{"_id": 7, "puuid": "p"}]
     matches.update_one.return_value = mock.Mock(modified_count=1)
+    # A real count, not a Mock: the stale-"processing" reset logs it with %d,
+    # and pytest's log capture raises on a Mock there (plain `python` doesn't).
+    matches.update_many.return_value = mock.Mock(modified_count=0)
+    players.update_many.return_value = mock.Mock(modified_count=0)
     players.find.return_value = []                               # no pending players to finalize
     with mock.patch.object(match_consumer, "matches_collection", matches),          mock.patch.object(match_consumer, "player_collection", players):
         match_consumer.Consumer("key", "americas").recover_stuck_work()

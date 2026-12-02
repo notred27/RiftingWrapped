@@ -21,4 +21,7 @@ jobs:
       - name: Trigger Amplify build
         env:
           AMPLIFY_WEBHOOK_URL: ${{ secrets.AMPLIFY_WEBHOOK_URL }}
-        run: curl -fsS -X POST -H "Content-Type: application/json" -d '{}' "$AMPLIFY_WEBHOOK_URL"
+        # Block scalar: the "Content-Type: ..." header has a colon + space, which
+        # is invalid in a plain one-line YAML value and broke the whole file.
+        run: |
+          curl -fsS -X POST -H "Content-Type: application/json" -d '{}' "$AMPLIFY_WEBHOOK_URL"

@@ -95,6 +95,25 @@ def test_failed_dispatch_puts_a_retried_player_back_to_failed():
     assert players.update_one.call_args[0][1] == {"$set": {"status": "failed"}}
 
 
+def test_visitors_behind_the_same_cloudflare_edge_get_separate_rate_limits():
+    # Render sits behind Cloudflare, so X-Forwarded-For is "visitor, cloudflare edge".
+    # Trusting one hop made the edge the "client": every visitor on that edge shared
+    # one bucket, it filled up, and all sign-ups got 429 for ~19 hours (Dec 1-2).
+    edge = "9.9.9.9"
+    client = api.app.test_client()
+    api.limiter.enabled = True
+    api.limiter.reset()
+    try:
+        def attempt(visitor):   # an incomplete payload is a 400, but still counts against the limit
+            return client.post("/users", data={}, headers={"X-Forwarded-For": f"{visitor}, {edge}"}).status_code
+        assert [attempt("1.1.1.1") for _ in range(5)] == [400] * 5
+        assert attempt("1.1.1.1") == 429          # the visitor who hammered it is blocked...
+        assert attempt("2.2.2.2") == 400          # ...a different visitor on the same edge is not
+    finally:
+        api.limiter.reset()
+        api.limiter.enabled = False
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
