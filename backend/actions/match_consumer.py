@@ -1,4 +1,5 @@
 import os
+import signal
 import threading
 import time
 import logging
@@ -33,9 +34,15 @@ REQUESTS_PER_SECOND = float(os.getenv("REQUESTS_PER_SECOND", "10.0"))
 MAX_RUN_SECONDS = int(os.getenv("MAX_RUN_SECONDS", str(20 * 60)))  # default 20 min
 POLL_INTERVAL = float(os.getenv("POLL_INTERVAL", "10.0"))          # seconds to wait when queue empty
 # A match left in "processing" longer than this was abandoned by a run that was
-# cancelled or crashed mid-match. Must exceed MAX_RUN_SECONDS so we never reset
-# a match another run is still working on.
+# killed or crashed mid-match. Must exceed the longest a live run can spend on
+# one match (retries and rate-limit waits), so we never reset one being worked on.
 STALE_PROCESSING_SECONDS = int(os.getenv("STALE_PROCESSING_SECONDS", str(30 * 60)))
+# Checked while running too: a match claimed shortly before a restart isn't stale
+# yet when the next run starts, and would otherwise wait hours for the one after.
+STALE_CHECK_SECONDS = 5 * 60
+# How long a cancelled run lets each region finish its match before handing it
+# back. GitHub kills the job about 10 seconds after asking it to stop.
+SHUTDOWN_GRACE_SECONDS = 5
 # The producer moves a sign-up out of "starting" within a minute or two of the
 # API dispatching it; one still there after this never got a working run.
 STALE_STARTING_SECONDS = int(os.getenv("STALE_STARTING_SECONDS", str(60 * 60)))
@@ -61,7 +68,8 @@ matches_collection = db[f"matches-{yy:02d}"]
 player_locations_collection = db[player_locations_name(WRAP_YEAR)]   # per-player kill/death grids
 player_collection = db["tracked-players"]
 runs_collection = db["consumer-runs"]   # per-run throughput, for queue wait estimates
-stop = threading.Event()                # set on Ctrl-C so every region's thread winds down
+stop = threading.Event()                # set to make every region's thread wind down
+cancelled = threading.Event()           # set when the run is told to stop (Ctrl-C, cancelled workflow)
 
 
 def claim_filter(routing: str) -> dict:
@@ -74,6 +82,27 @@ def claim_filter(routing: str) -> dict:
     return {"status": "pending", "region": {"$in": sorted(MATCH_ROUTING[routing])}}
 
 
+def release_stale_matches():
+    """
+    Matches stuck in "processing" (the run that claimed them was killed or
+    crashed) go back to "pending". Matches claimed before processing_started_at
+    existed have no timestamp, so they count as stale too.
+    """
+    cutoff = datetime.fromtimestamp(time.time() - STALE_PROCESSING_SECONDS, tz=timezone.utc)
+    reset = matches_collection.update_many(
+        {
+            "status": "processing",
+            "$or": [
+                {"processing_started_at": {"$lt": cutoff}},
+                {"processing_started_at": {"$exists": False}},
+            ],
+        },
+        {"$set": {"status": "pending"}, "$unset": {"processing_started_at": ""}},
+    )
+    if reset.modified_count:
+        logger.warning("Reset %d stale 'processing' matches back to 'pending'", reset.modified_count)
+
+
 class Consumer:
     """
     Processes one match-v5 routing region's pending matches (Riot rate-limits
@@ -84,6 +113,23 @@ class Consumer:
         self.routing = routing
         self.rs = RiotSession(riot_api_key, rps=REQUESTS_PER_SECOND)
         self.num_processed = 0
+        self.claimed = None         # the match being processed right now
+
+    def release_claim(self):
+        """Hand an unfinished match back to the queue, keeping its place in line."""
+        match_doc = self.claimed
+        if not match_doc:
+            return
+        try:
+            # Only while still "processing": a match that did finish stays finished.
+            released = matches_collection.update_one(
+                {"_id": match_doc["_id"], "status": "processing"},
+                {"$set": {"status": "pending"}, "$unset": {"processing_started_at": ""}},
+            )
+            if released.modified_count:
+                logger.warning("Returned unfinished match %s to the queue", match_doc.get("matchId"))
+        except Exception:
+            logger.exception("Couldn't release match %s; it will be reset once stale", match_doc.get("matchId"))
 
     def process_next_match(self) -> Optional[dict]:
         """
@@ -108,10 +154,7 @@ class Consumer:
         """
         Repair state left behind by earlier runs, so no player waits forever:
 
-        1. Matches stuck in "processing" (the run that claimed them was
-           cancelled or crashed) go back to "pending". Matches claimed before
-           processing_started_at existed have no timestamp, so they count as
-           stale too.
+        1. Stale "processing" matches go back to "pending" (release_stale_matches).
         2. Players still marked "pending" with nothing left in the queue - e.g.
            a re-scan that found no new matches - get finalized. Previously
            only processing one of that player's matches could finalize them.
@@ -121,19 +164,7 @@ class Consumer:
            matches) become "failed", so the waiting page stops spinning and
            searching again retries them.
         """
-        cutoff = datetime.fromtimestamp(time.time() - STALE_PROCESSING_SECONDS, tz=timezone.utc)
-        reset = matches_collection.update_many(
-            {
-                "status": "processing",
-                "$or": [
-                    {"processing_started_at": {"$lt": cutoff}},
-                    {"processing_started_at": {"$exists": False}},
-                ],
-            },
-            {"$set": {"status": "pending"}, "$unset": {"processing_started_at": ""}},
-        )
-        if reset.modified_count:
-            logger.warning("Reset %d stale 'processing' matches back to 'pending'", reset.modified_count)
+        release_stale_matches()
 
         # Matches that failed with an error (a Riot outage, a long rate-limit
         # burst) get one more try; nothing else would ever fetch them again.
@@ -299,16 +330,25 @@ class Consumer:
         except Exception:
             logger.exception("Failed to record consumer run stats")
 
-    def run(self, refresh_boards: bool = False):
+    def run(self, housekeeper: bool = False):
+        """Work this region's queue. One lane is the housekeeper for the shared chores."""
         num_processed = 0
         busy_seconds = 0.0
         run_started_at = datetime.now(timezone.utc)
         start_time = time.time()
 
         last_leaderboard_refresh = 0.0
+        last_stale_check = start_time       # main() has just done one
         try:
             while True:
-                if refresh_boards and time.time() - last_leaderboard_refresh >= LEADERBOARD_REFRESH_SECONDS:
+                if housekeeper and time.time() - last_stale_check >= STALE_CHECK_SECONDS:
+                    last_stale_check = time.time()
+                    try:
+                        release_stale_matches()
+                    except Exception:
+                        logger.exception("Stale match check failed; continuing")
+
+                if housekeeper and time.time() - last_leaderboard_refresh >= LEADERBOARD_REFRESH_SECONDS:
                     last_leaderboard_refresh = time.time()
                     try:
                         refresh_leaderboards(db, WRAP_YEAR)
@@ -320,7 +360,7 @@ class Consumer:
                     logger.info("Stopping after %.1fs.", elapsed)
                     break
 
-                match_doc = self.process_next_match()
+                match_doc = self.claimed = self.process_next_match()
                 if not match_doc:
                     # No work right now — sleep and keep polling until timeout
                     remaining = MAX_RUN_SECONDS - (time.time() - start_time)
@@ -334,8 +374,10 @@ class Consumer:
 
                 t0 = time.time()
                 self.process_match(match_doc)
+                self.claimed = None
                 busy_seconds += time.time() - t0
                 num_processed += 1
+                self.num_processed = num_processed
 
         except Exception:
             logger.exception("Unhandled exception in consumer.run()")
@@ -343,12 +385,22 @@ class Consumer:
             # the other threads keeping it alive for hours with this region idle.
             stop.set()
         finally:
-            self.num_processed = num_processed
+            self.release_claim()            # set only if processing it blew up
             self.record_run(run_started_at, num_processed, busy_seconds)
             logger.info("Consumer finished. Matches processed: %d", num_processed)
 
 
+def request_stop(signum, frame):
+    cancelled.set()
+    stop.set()
+
+
 def main():
+    # SIGINT, then SIGTERM, is how GitHub cancels a run (match_consumer.yaml
+    # uses exec so they reach this process).
+    for signum in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(signum, request_stop)
+
     consumers = [Consumer(RIOT_API_KEY, routing) for routing in MATCH_ROUTING]
     logger.info("Consumer started for %s; will run for up to %s seconds", ", ".join(MATCH_ROUTING), MAX_RUN_SECONDS)
 
@@ -363,18 +415,24 @@ def main():
     # matches) and emails that failed to send last run.
     send_ready_emails(db)
 
-    threads = [threading.Thread(target=c.run, kwargs={"refresh_boards": i == 0}, name=c.routing)
+    # Daemon threads: a cancelled run must be able to exit while a lane is still
+    # waiting out a long rate limit.
+    threads = [threading.Thread(target=c.run, kwargs={"housekeeper": i == 0}, name=c.routing, daemon=True)
                for i, c in enumerate(consumers)]
     for t in threads:
         t.start()
-    try:
+    for t in threads:
+        while t.is_alive() and not cancelled.is_set():
+            t.join(0.5)
+
+    if cancelled.is_set():
+        logger.info("Told to stop. Winding down every region.")
+        deadline = time.time() + SHUTDOWN_GRACE_SECONDS
         for t in threads:
-            t.join()
-    except KeyboardInterrupt:
-        logger.info("Interrupted by user (KeyboardInterrupt). Stopping every region.")
-        stop.set()
-        for t in threads:
-            t.join()
+            t.join(max(0.0, deadline - time.time()))
+        for c, t in zip(consumers, threads):
+            if t.is_alive():
+                c.release_claim()
 
     num_processed = sum(c.num_processed for c in consumers)
     github_output = os.environ.get("GITHUB_OUTPUT")

@@ -49,7 +49,9 @@ jobs:
             # without RESEND_API_KEY, sign-ups wait and nothing is sent.
             RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
             NOTIFY_FROM: ${{ vars.NOTIFY_FROM }}
-        run: python backend/actions/match_consumer.py
+        # exec: cancelling a run signals only the step's first process, so the
+        # consumer must replace the shell to hear it and hand back its matches.
+        run: exec python backend/actions/match_consumer.py
 
         
       - name: Show number of matches processed

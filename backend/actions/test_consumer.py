@@ -1,5 +1,6 @@
 """Run: python backend/actions/test_consumer.py (or pytest). Needs no database."""
 import os
+import signal
 import threading
 from unittest import mock
 
@@ -131,13 +132,13 @@ def test_a_failing_region_stops_every_region():
 def test_main_runs_one_thread_per_region_and_housekeeping_once():
     ran = []
     with mock.patch.object(match_consumer.Consumer, "run",
-                           lambda self, refresh_boards=False: ran.append((self.routing, refresh_boards))), \
+                           lambda self, housekeeper=False: ran.append((self.routing, housekeeper))), \
          mock.patch.object(match_consumer.Consumer, "recover_stuck_work") as recover, \
          mock.patch.object(match_consumer, "send_ready_emails") as emails, \
          mock.patch.dict(os.environ, {"GITHUB_OUTPUT": os.devnull}):
         match_consumer.main()
     assert sorted(r for r, _ in ran) == sorted(match_consumer.MATCH_ROUTING)
-    assert [r for r, boards in ran if boards] == ["americas"]   # leaderboards refreshed by one thread only
+    assert [r for r, keeper in ran if keeper] == ["americas"]   # shared chores done by one thread only
     assert recover.call_count == 1 and emails.call_count == 1
 
 
@@ -147,7 +148,7 @@ def test_region_lanes_run_at_the_same_time_each_pacing_its_own_rate_limit():
     all_running = threading.Barrier(len(match_consumer.MATCH_ROUTING), timeout=5)
     sessions, overlapped = [], []
 
-    def run(self, refresh_boards=False):
+    def run(self, housekeeper=False):
         sessions.append(self.rs)
         all_running.wait()          # raises BrokenBarrierError if lanes took turns
         overlapped.append(self.routing)
@@ -178,6 +179,72 @@ def test_housekeeping_retries_real_failures_once_and_rescues_counting_players():
     assert matches.update_one.call_args.args[1] == {"$set": {"status": "pending", "retried": True}}
     assert players.update_one.call_args.args[1] == {"$inc": {"processedMatches": -1}}
     assert players.update_many.call_args.args[0]["status"] == {"$in": ["starting", "counting"]}
+
+
+def test_a_cancelled_run_hands_back_the_matches_it_cannot_finish():
+    matches = mock.Mock()
+    matches.update_one.return_value = mock.Mock(modified_count=1)
+    all_claimed = threading.Barrier(len(match_consumer.MATCH_ROUTING), timeout=5)
+    hold = threading.Event()                    # a lane stuck in a long rate-limit wait
+
+    def run(self, housekeeper=False):
+        self.claimed = {"_id": self.routing, "matchId": "X_1"}
+        all_claimed.wait()
+        if housekeeper:
+            signal.raise_signal(signal.SIGTERM)
+        hold.wait(5)
+
+    previous = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        with mock.patch.object(match_consumer, "matches_collection", matches), \
+             mock.patch.object(match_consumer, "SHUTDOWN_GRACE_SECONDS", 0.1), \
+             mock.patch.object(match_consumer.Consumer, "run", run), \
+             mock.patch.object(match_consumer.Consumer, "recover_stuck_work"), \
+             mock.patch.object(match_consumer, "send_ready_emails"), \
+             mock.patch.dict(os.environ, {"GITHUB_OUTPUT": os.devnull}):
+            match_consumer.main()
+            assert match_consumer.stop.is_set()
+            released = {c.args[0]["_id"] for c in matches.update_one.call_args_list}
+            assert released == set(match_consumer.MATCH_ROUTING)
+            for call in matches.update_one.call_args_list:
+                assert call.args[0]["status"] == "processing"      # never reopens a finished match
+                assert call.args[1] == {"$set": {"status": "pending"}, "$unset": {"processing_started_at": ""}}
+    finally:
+        hold.set()
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
+        match_consumer.cancelled.clear()
+        match_consumer.stop.clear()
+
+
+def test_a_lane_that_blows_up_mid_match_hands_it_back():
+    c = match_consumer.Consumer("key", "europe")
+    matches = mock.Mock()
+    matches.update_one.return_value = mock.Mock(modified_count=1)
+    with mock.patch.object(match_consumer, "matches_collection", matches), \
+         mock.patch.object(c, "process_next_match", return_value={"_id": 3, "matchId": "X_3"}), \
+         mock.patch.object(c, "process_match", side_effect=Exception("db blip")), \
+         mock.patch.object(c, "record_run"):
+        c.run()
+    match_consumer.stop.clear()
+    assert matches.update_one.call_args.args[0] == {"_id": 3, "status": "processing"}
+
+
+def test_stale_matches_are_checked_while_running_not_only_at_start():
+    c = match_consumer.Consumer("key", "americas")
+    checks = []
+
+    def check():
+        checks.append(1)
+        match_consumer.stop.set()
+
+    with mock.patch.object(match_consumer, "STALE_CHECK_SECONDS", 0), \
+         mock.patch.object(match_consumer, "release_stale_matches", check), \
+         mock.patch.object(match_consumer, "refresh_leaderboards"), \
+         mock.patch.object(c, "record_run"):
+        c.run(housekeeper=True)
+    match_consumer.stop.clear()
+    assert checks == [1]
 
 
 if __name__ == "__main__":
