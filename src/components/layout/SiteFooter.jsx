@@ -40,6 +40,7 @@ export default function SiteFooter() {
                 <div className="site-footer__col">
                     <span className="site-footer__col-title">Support us</span>
                     <a href="https://ko-fi.com/notred27" target="_blank" rel="noopener noreferrer">Buy us a Ko-fi</a>
+                    <Link to="/about">About me and this project</Link>
                 </div>
             </div>
 

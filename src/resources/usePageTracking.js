@@ -16,6 +16,7 @@ const STATIC_GROUPS = {
 	'/leaderboards': 'Leaderboards',
 	'/faq': 'FAQ',
 	'/how-it-works': 'How It Works',
+	'/about': 'About',
 	'/terms': 'Legal',
 	'/privacy': 'Legal',
 };

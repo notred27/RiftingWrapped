@@ -13,6 +13,7 @@ const FAQ = lazy(() => import('./pages/Policy/FAQ.jsx'));
 const TOS = lazy(() => import('./pages/Policy/TOS.jsx'));
 const Privacy = lazy(() => import('./pages/Policy/Privacy.jsx'));
 const HowItWorks = lazy(() => import('./pages/Policy/HowItWorks.jsx'));
+const About = lazy(() => import('./pages/Policy/About.jsx'));
 const AddingPlayer = lazy(() => import('./pages/User/AddingPlayer.jsx'));
 const PlayerStats = lazy(() => import('./pages/User/PlayerStats.jsx'));
 const WeeklyRecap = lazy(() => import('./pages/Weekly/WeeklyRecap.jsx'));
@@ -72,6 +73,7 @@ export default function App() {
                         <Route path="/leaderboards/:boardId" element={<FriendBoard />} />
                         <Route path="/faq" element={<FAQ />} />
                         <Route path="/how-it-works" element={<HowItWorks />} />
+                        <Route path="/about" element={<About />} />
                         <Route path="/terms" element={<TOS />} />
                         <Route path="/privacy" element={<Privacy />} />
                     </Routes>

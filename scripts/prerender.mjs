@@ -19,6 +19,7 @@ const PAGES = {
     leaderboards: '/leaderboards',
     faq: '/faq',
     'how-it-works': '/how-it-works',
+    about: '/about',
     privacy: '/privacy',
     terms: '/terms',
 };

@@ -68,3 +68,11 @@
 }
 
 .policySection h2:focus { outline: none; }
+
+/* The About page's picture. White behind it, as the drawing has a white ground. */
+.policyAvatar {
+  display: block;
+  margin: 0 0 var(--space-4);
+  border-radius: var(--radius-round);
+  background: #fff;
+}

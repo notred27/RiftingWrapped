@@ -35,6 +35,11 @@
     "target": "/prerender/how-it-works.html"
   },
   {
+    "source": "/about",
+    "status": "200",
+    "target": "/prerender/about.html"
+  },
+  {
     "source": "/privacy",
     "status": "200",
     "target": "/prerender/privacy.html"
