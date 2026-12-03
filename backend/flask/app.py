@@ -34,19 +34,27 @@ logger = logging.getLogger("api")
 
 # Render puts proxies in front of the app, so the TCP peer is a proxy, not the
 # visitor. ProxyFix takes the client address from X-Forwarded-For instead,
-# trusting this many proxy hops. Render's own proxy sits behind Cloudflare
-# (responses carry `Server: cloudflare` and a CF-RAY header), so there are 2
-# hops. With 1, the "client" was Cloudflare's edge IP, which many visitors
-# share - they all landed in one rate-limit bucket and sign-ups were blocked
-# with 429s once it filled.
+# trusting this many proxy hops. Only the fallback for client_address() below:
+# how many hops Render adds isn't something we can count on.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=int(os.getenv("TRUSTED_PROXY_HOPS", "2")))
+
+
+def client_address() -> str:
+    """
+    The visitor's IP, which the rate limits are keyed on. Cloudflare, in front
+    of Render, puts it in CF-Connecting-IP. Counting X-Forwarded-For hops
+    instead picked a proxy's address: with 1 and again with 2, many visitors
+    shared a rate-limit bucket and sign-ups got 429s once it filled.
+    """
+    return request.headers.get("CF-Connecting-IP") or get_remote_address()
+
 
 # Rate limiting, keyed by client IP. Only expensive or sensitive routes are
 # limited (see the decorators below); the read-only stats routes are not.
 # Counters live in memory, per gunicorn worker - fine for a single instance.
 # With several workers or instances, point RATE_LIMIT_STORAGE_URI at Redis.
 limiter = Limiter(
-    key_func=get_remote_address,
+    key_func=client_address,
     app=app,
     storage_uri=os.getenv("RATE_LIMIT_STORAGE_URI", "memory://"),
     headers_enabled=True,   # X-RateLimit-* and Retry-After headers on responses
@@ -132,11 +140,10 @@ def handle_db_error(e):
 def handle_http_exception(e):
     if e.code == 429:
         # Lets you confirm in Render's logs that the limiter sees real visitor
-        # IPs. If every blocked request shows the same client address, set
-        # TRUSTED_PROXY_HOPS to the number of proxies in X-Forwarded-For
-        # (default 2: Cloudflare + Render).
+        # IPs: blocked requests from different visitors should show different
+        # client addresses (see client_address).
         logger.warning("Rate limited %s %s: client=%s X-Forwarded-For=%r",
-                       request.method, request.path, request.remote_addr,
+                       request.method, request.path, client_address(),
                        request.environ.get("HTTP_X_FORWARDED_FOR"))
     return jsonify({"error": e.name, "message": e.description}), e.code
 

@@ -126,6 +126,25 @@ def test_visitors_behind_the_same_cloudflare_edge_get_separate_rate_limits():
         api.limiter.enabled = False
 
 
+def test_rate_limits_follow_the_visitor_however_many_proxies_there_are():
+    # Trusting two hops still picked a proxy whose address changed between requests:
+    # visitors landed in each other's buckets and kept getting 429s (Dec 2-3).
+    client = api.app.test_client()
+    api.limiter.enabled = True
+    api.limiter.reset()
+    try:
+        def attempt(visitor, proxy):
+            headers = {"CF-Connecting-IP": visitor,
+                       "X-Forwarded-For": f"{visitor}, 9.9.9.9, {proxy}, 10.0.0.1"}
+            return client.post("/users", data={}, headers=headers).status_code
+        assert [attempt("1.1.1.1", f"10.1.0.{i}") for i in range(5)] == [400] * 5
+        assert attempt("1.1.1.1", "10.1.0.9") == 429     # one visitor, one bucket, whichever proxy
+        assert attempt("2.2.2.2", "10.1.0.9") == 400     # another visitor through that proxy is not blocked
+    finally:
+        api.limiter.reset()
+        api.limiter.enabled = False
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
