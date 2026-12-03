@@ -1,10 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 import "./Policy.css";
 
-const LAST_UPDATED = "November 28, 2026";
+const LAST_UPDATED = "December 3, 2026";
 const CONTACT_EMAIL = "support@riftingwrapped.com";
 
 export default function PrivacyPolicy() {
+    const contact = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
+
     return (
         <>
             <Helmet defer={false}>
@@ -21,159 +23,244 @@ export default function PrivacyPolicy() {
 
                 <section className="policyBody">
                     <article className="policySection">
-                        <h2>1. Overview</h2>
+                        <h2>1. Who we are</h2>
                         <p>
-                            Rifting Wrapped ("we", "us") respects your privacy. This policy explains what data we
-                            collect, how we use it, and the choices you have. We only process public gameplay data
-                            available from Riot Games' API. We don't require an account, a login, or any private
-                            personal information to use the Site.
+                            Rifting Wrapped ("we", "us") is run from the United States by its creator, who is
+                            responsible for the personal data described here (the "controller"). You can reach
+                            us at {contact}.
+                        </p>
+                        {/* If you appoint EU and UK representatives (GDPR Article 27), name them and their contact details here. */}
+                        <p>
+                            You don't need an account or a login to use the Site, and we never ask for your Riot
+                            password.
                         </p>
                     </article>
 
                     <article className="policySection">
                         <h2>2. Data we collect</h2>
-                        <p><strong>Riot ID and public match data.</strong> When you search for a Riot ID, we
-                            request that account's publicly available match history, champion stats, and related
-                            gameplay data from Riot's official API, and store it so your Wrapped can continue
-                            updating. We do not collect private account details, payment information, or Riot
-                            account credentials. Rifting Wrapped never asks for your password and never requires
-                            you to log in with your Riot account.</p>
-                        <p><strong>Usage analytics.</strong> We use Google Analytics (GA4) to understand how
-                            visitors use the Site: for example, which pages are viewed and how people navigate
-                            between them. Google Analytics may use cookies or similar technologies and may collect
-                            standard technical information such as your approximate location (derived from IP
-                            address), browser type, device type, and pages visited. We do not use this data to
-                            identify you personally.</p>
-                        <p><strong>Email address (optional).</strong> If you choose to provide your email to be
-                            notified when your Wrapped is ready, we use it only to send that one notification. We
-                            don't add you to a mailing list or send marketing email from this address.</p>
-                        <p><strong>Friends boards.</strong> If you create or join a friends board, we store the
-                            board's ID and the list of tracked Riot accounts that are members of it. We don't store
-                            who created the board or who added each member.</p>
-                        <p><strong>Technical data.</strong> We use your IP address to rate-limit requests and
-                            protect the Site from abuse. It may appear in our server logs, for example when a
-                            request is rate-limited, and our hosting provider may keep standard request logs.</p>
+                        <p><strong>Riot ID and public match data.</strong> When someone searches for a Riot ID
+                            that we don't track yet, we get that account's name, tag, region, level, profile icon,
+                            Riot's player identifier and public match history from Riot's official API. We store
+                            the account's own stats from each match, including where on the map its kills and
+                            deaths happened, and keep them up to date. We don't store the other players' stats.
+                            Anyone can add a public Riot ID, so we may hold data about you even if you have never
+                            visited the Site.</p>
+                        <p><strong>Usage analytics.</strong> We use Google Analytics (GA4) to see how the Site is
+                            used. It collects information such as the pages you view, what you click or share, the
+                            region you pick when searching, your approximate location (derived from your IP
+                            address), your browser and device type, and how long since your last visit.</p>
+                        {/* Delete this paragraph once analytics events no longer carry player IDs. */}
+                        <p>
+                            Many of these analytics events include the address of the page you are on. On a
+                            player's page or a friends board, that address contains the player's identifier or the
+                            board's invite code.
+                        </p>
+                        <p><strong>Email address (optional).</strong> If you ask to be told when a Wrapped is
+                            ready, we use your address only to send that one notification. We don't add you to a
+                            mailing list.</p>
+                        <p><strong>Friends boards.</strong> We store each board's ID, the tracked accounts that are
+                            on it, and when it was created and last opened. We don't store who created it or who
+                            added each member.</p>
+                        <p><strong>Messages you send us.</strong> If you email us, we receive your address and
+                            whatever you write.</p>
+                        <p><strong>Technical data.</strong> We use your IP address to limit how often requests can
+                            be made and to protect the Site from abuse. It may appear in server logs, for example
+                            when a request is refused for being too frequent, and our hosting providers keep
+                            standard request logs.</p>
                     </article>
 
                     <article className="policySection">
-                        <h2>3. How we use data</h2>
+                        <h2>3. Why we use it, and our legal basis</h2>
+                        <p>
+                            If you're in the European Economic Area (EEA), the UK or Switzerland, we rely on these
+                            legal bases:
+                        </p>
                         <ul>
-                            <li>To generate and display your personalized stats page</li>
-                            <li>To keep your stats updated as new matches are played</li>
-                            <li>To understand overall Site usage and improve performance</li>
-                            <li>To send a one-time "your Wrapped is ready" email, if you opted in</li>
-                            <li>To show public leaderboards, the player cards on the home page, and friends boards</li>
-                            <li>To prevent abuse, such as excessive requests</li>
+                            <li>
+                                <strong>Showing and updating stats, leaderboards, player cards, search suggestions
+                                and friends boards:</strong> our legitimate interest in providing a stats site from
+                                match data that Riot makes public. You can object, and we will remove the account.
+                            </li>
+                            <li><strong>Sending the "your Wrapped is ready" email:</strong> your consent.</li>
+                            <li>
+                                <strong>Analytics cookies:</strong> your consent. Without it, we rely on our
+                                legitimate interest in basic, cookieless usage measurement.
+                            </li>
+                            <li>
+                                <strong>Rate limiting, security and logs:</strong> our legitimate interest in keeping
+                                the Site working and preventing abuse.
+                            </li>
+                            <li>
+                                <strong>Answering your messages and requests:</strong> our legitimate interest in
+                                replying, and our legal obligations when you use your data protection rights.
+                            </li>
                         </ul>
                     </article>
 
                     <article className="policySection">
-                        <h2>4. Data about other players and public listings</h2>
+                        <h2>4. What is public</h2>
+                        <p>Once a Riot ID is tracked:</p>
+                        <ul>
+                            <li>Its Wrapped and weekly recap pages, and their link previews, can be viewed by anyone</li>
+                            <li>Its name and tag can appear in the search box's suggestions</li>
+                            <li>
+                                Its name, tag, icon and summary stats can appear on the leaderboards, in the player
+                                cards on the home page and on friends boards
+                            </li>
+                            <li>Its finished Wrapped page is listed in a sitemap, so search engines can index it</li>
+                            <li>
+                                Anyone with a friends board's invite link can view that board and add tracked
+                                players to it
+                            </li>
+                        </ul>
+                        {/* Delete this paragraph once job titles and logs no longer name players. */}
                         <p>
-                            Because League of Legends matches involve multiple players, a Wrapped page may include
-                            publicly available gameplay data connected to other players from the same matches.
-                            This data is already public through Riot's own API and in-client match history. We do not collect or expose anything beyond what
-                            Riot itself makes publicly available.
-                        </p>
-                        <p>
-                            Once a Riot ID is tracked, its name, tag, profile icon and summary stats (such as games
-                            or hours played) may be shown publicly on the Site: on the leaderboards, in the player
-                            cards on the home page, and on any friends board it has been added to. The public
-                            leaderboards only list players above a minimum number of games for the period. Anyone
-                            with a friends board's invite link can view that board and add tracked players to it.
-                            To have a Riot ID removed from these listings, contact us using the details below.
+                            The history of the jobs that process our data is also public, on GitHub. When a Riot ID
+                            is added, the title of its job there shows the name, tag and region. These entries are
+                            not removed automatically; ask us and we will delete them.
                         </p>
                     </article>
 
                     <article className="policySection">
-                        <h2>5. Third-party services</h2>
-                        <p>We rely on a small number of third-party services to run Rifting Wrapped:</p>
+                        <h2>5. Who else processes data</h2>
                         <ul>
-                            <li><strong>Riot Games API</strong>: the source of all match and gameplay data</li>
-                            <li><strong>Google Analytics</strong>: for aggregate, anonymized usage statistics</li>
-                            <li><strong>Resend</strong>: to deliver the optional "your Wrapped is ready" email</li>
-                            <li><strong>Hosting and infrastructure providers</strong>: to run the Site and store match data</li>
+                            <li><strong>Riot Games:</strong> the source of all match data</li>
+                            <li><strong>Amazon Web Services:</strong> serves the website</li>
+                            <li><strong>Render and Cloudflare:</strong> run and protect our server</li>
+                            <li><strong>MongoDB Atlas, on Amazon Web Services:</strong> stores our database</li>
+                            <li><strong>GitHub:</strong> runs the jobs that fetch and process match data</li>
+                            <li><strong>Google Analytics:</strong> usage statistics</li>
+                            <li><strong>Resend:</strong> sends the "your Wrapped is ready" email</li>
+                            <li><strong>ImprovMX and our email provider:</strong> deliver messages you send us</li>
                         </ul>
                         <p>
-                            Each of these providers has its own privacy practices governing any data they process
-                            on our behalf.
+                            Your browser also loads game images from Riot's servers and the League of Legends Wiki,
+                            which therefore receive your IP address. Links and share buttons that lead to other
+                            sites, such as a match on Mobalytics, send you to services with their own privacy
+                            policies.
+                        </p>
+                        <p>We don't sell personal information, and we don't share it for targeted advertising.</p>
+                    </article>
+
+                    <article className="policySection">
+                        <h2>6. Cookies, local storage and tracking signals</h2>
+                        <p>
+                            Google Analytics sets cookies (named "_ga" and similar). If you're in the EEA, the UK
+                            or Switzerland, they stay off unless you accept them in the cookie banner. Elsewhere
+                            they're on by default. You can change this at any time with "Cookie settings" in the
+                            footer, or block cookies in your browser.
+                        </p>
+                        <p>
+                            When analytics cookies are off, Google Analytics may still receive basic signals
+                            without cookies, such as that a page was viewed.
+                        </p>
+                        <p>
+                            The Site also saves data in your browser's local storage: cached stats, the players
+                            you've looked up, the friends boards you've created or joined, a snapshot of totals
+                            from your last visit, your cookie choice and, if analytics is allowed, when you last
+                            visited. It stays on your device, except that the number of days since your last visit
+                            is sent to Google Analytics. You can clear it in your browser settings.
+                        </p>
+                        <p>
+                            <strong>Do Not Track.</strong> The Site doesn't currently respond to "Do Not Track" or
+                            Global Privacy Control signals from your browser. Use "Cookie settings" to turn
+                            analytics cookies off.
+                        </p>
+                        <p>
+                            <strong>Tracking across other sites.</strong> We show no ads and keep Google's
+                            advertising storage and ad personalization turned off. Google handles analytics data
+                            under its own privacy policy, and we don't control what it or other companies collect
+                            about you on other websites.
                         </p>
                     </article>
 
                     <article className="policySection">
-                        <h2>6. Cookies and local storage</h2>
+                        <h2>7. Where data is stored</h2>
                         <p>
-                            The Site uses cookies associated with Google Analytics to help us understand usage
-                            patterns. If you're in the European Economic Area, the UK or Switzerland, these cookies
-                            stay off unless you accept them in the cookie banner. Elsewhere they're on by default.
-                            You can accept or reject them at any time with "Cookie settings" in the footer, and
-                            you can also block cookies in your browser without affecting the Site's core features.
-                        </p>
-                        <p>
-                            If analytics cookies are off, Google Analytics may still receive basic signals without
-                            cookies, such as that a page was viewed, which don't identify you or your device. We
-                            don't use advertising cookies.
-                        </p>
-                        <p>
-                            The Site also saves some data in your browser's local storage so it loads faster and
-                            remembers your activity: cached stats, the players you've looked up, the friends boards
-                            you've created or joined, a snapshot of your totals from your last visit, and when you last
-                            visited. This data stays on your device and isn't sent to us. You can clear it at any
-                            time through your browser settings.
+                            We are based in the United States and our database is stored there. Our providers may
+                            also process data in other countries. If you use the Site from elsewhere, your data is
+                            handled in places whose privacy laws may differ from yours.
                         </p>
                     </article>
 
                     <article className="policySection">
-                        <h2>7. Data retention</h2>
+                        <h2>8. How long we keep it</h2>
+                        <ul>
+                            <li><strong>Tracked accounts and their match data:</strong> until removal is requested</li>
+                            <li>
+                                <strong>Notification email address:</strong> deleted once the email is sent, or after
+                                14 days if it never is. The services that deliver email keep their own records for a
+                                limited time.
+                            </li>
+                            <li><strong>Friends boards:</strong> deleted after 180 days without anyone opening them</li>
+                            <li>
+                                <strong>Analytics data about visitors:</strong> Google Analytics keeps visitor-level
+                                data for no more than 14 months; totals that don't identify anyone may be kept longer
+                            </li>
+                            <li><strong>Server logs:</strong> for the limited period our hosting providers keep them</li>
+                            <li><strong>Messages to us:</strong> as long as needed to deal with them</li>
+                        </ul>
+                    </article>
+
+                    <article className="policySection">
+                        <h2>9. Your rights and removing your data</h2>
                         <p>
-                            We retain tracked account data for as long as needed to keep your Wrapped up to date.
-                            If you'd like your Riot ID and associated match data removed from our tracker, contact
-                            us using the details below and we'll process your request.
+                            Depending on where you live, you can ask us for a copy of your data, to correct or
+                            delete it, to limit how we use it, to give it to you in a portable form, or to stop
+                            using it because you object. Where we rely on your consent, you can withdraw it at any
+                            time.
                         </p>
                         <p>
-                            If you asked to be emailed when your Wrapped is ready, we delete your email address as
-                            soon as that email is sent, or after 14 days if it never is.
+                            Email {contact} with the Riot ID or email address concerned. It's free, and we answer
+                            within one month. We may ask for something showing the account or address is yours.
                         </p>
                         <p>
-                            Friends boards that nobody opens for 180 days are deleted automatically.
+                            When we remove a Riot ID, we delete its account record, its match data, its kill and
+                            death maps and any waiting notification, and it stops appearing on friends boards.
+                            Cached lists and previews can take up to a day to catch up, and search engines may keep
+                            their own copies for longer. Someone can search for a removed account and add it again;
+                            if that happens, tell us and we'll remove it again.
                         </p>
                     </article>
 
                     <article className="policySection">
-                        <h2>8. Children's privacy</h2>
+                        <h2>10. Complaints</h2>
                         <p>
-                            Rifting Wrapped is not directed at children under the age required by Riot Games or
-                            applicable local law to independently use online services, and we do not knowingly
-                            collect personal information from children under that age. If you believe a child has
-                            provided us with personal information, please contact us so we can remove it.
+                            If you think we've handled your data wrongly, email {contact} with "Data complaint" in
+                            the subject. We'll confirm we have it within 30 days, look into it without unnecessary
+                            delay and tell you the outcome.
+                        </p>
+                        <p>
+                            You can also complain to a regulator: in the UK, the{" "}
+                            <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer">Information Commissioner's Office</a>;
+                            in the EEA, your{" "}
+                            <a href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en" target="_blank" rel="noopener noreferrer">national data protection authority</a>;
+                            in Switzerland, the Federal Data Protection and Information Commissioner.
                         </p>
                     </article>
 
                     <article className="policySection">
-                        <h2>9. Your choices</h2>
+                        <h2>11. Children</h2>
                         <p>
-                            You can use most of Rifting Wrapped without providing any personal information.
-                            Riot IDs are public information, not personal account data.
-                            If you provided an email for notifications, you can ask us to delete it at any time.
-                            You can turn analytics cookies on or off with "Cookie settings" in the footer, and
-                            clear local storage through your browser.
+                            Rifting Wrapped is not directed at children under 13, and we don't knowingly collect
+                            personal information from them. If you're under 13, please don't use the Site. If
+                            you're under 16 in the EEA, the UK or Switzerland, ask a parent or guardian before
+                            accepting analytics cookies or giving us your email address. If you believe we hold
+                            data about a child under 13, contact us and we'll delete it.
                         </p>
                     </article>
 
                     <article className="policySection">
-                        <h2>10. Changes to this policy</h2>
+                        <h2>12. Changes to this policy</h2>
                         <p>
-                            We may update this Privacy Policy from time to time to reflect changes in how the Site
-                            works. We'll update the "Last updated" date above whenever changes are made.
+                            When this policy changes, we'll post the new version on this page and update the "Last
+                            updated" date above. We'll point out significant changes on the Site.
                         </p>
                     </article>
 
                     <article className="policySection">
-                        <h2>11. Contact</h2>
-                        <p>
-                            Questions about this policy, or want your data removed? Reach out at{" "}
-                            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-                        </p>
+                        <h2>13. Contact</h2>
+                        <p>Questions about this policy, or want your data removed? Reach out at {contact}.</p>
                     </article>
                 </section>
 
