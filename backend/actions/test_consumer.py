@@ -69,7 +69,7 @@ def test_timeline_is_only_fetched_for_rift_games():
     def match(queue):
         return {"info": {"queueId": queue, "gameCreation": 1, "gameDuration": 1, "teams": [],
                          "participants": [{"puuid": "p", "participantId": 1, "teamId": 100}]}}
-    for queue, timeline, calls in ((450, True, 1), (420, True, 2), (420, False, 1)):   # ARAM, ranked, ranked past the newest 100
+    for queue, timeline, calls in ((450, True, 1), (420, True, 2), (420, False, 1)):   # ARAM, ranked, ranked past the newest 20
         c = match_consumer.Consumer("key", "americas")
         matches = mock.Mock()
         matches.count_documents.return_value = 1

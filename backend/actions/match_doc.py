@@ -57,8 +57,9 @@ def riot_id_update(match_data: dict, participant: dict, ddragon_version=None):
 # Queues whose timelines we keep kill/death positions for (Summoner's Rift).
 SUMMONERS_RIFT_QUEUES = {400, 420, 430, 440, 480, 490}
 # A timeline is a second Riot call per game and only feeds the kill/death map,
-# so a new player's backlog fetches it for just their newest games.
-TIMELINE_GAMES = 100
+# so a new player's backlog fetches it for just their newest games. 20 while
+# sign-ups outrun the rate limit (it was 100).
+TIMELINE_GAMES = 20
 
 # Kill/death heatmap grid (see "Per-player kill/death grid" below).
 GRID_SIZE = 40          # cells per side

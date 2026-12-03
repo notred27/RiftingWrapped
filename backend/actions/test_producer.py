@@ -57,7 +57,7 @@ def scan(games, cap, has_stats=False, saved=0):
 def test_only_the_newest_games_get_a_timeline():
     docs, _, _ = scan(200, cap=0)
     flags = [d["timeline"] for d in docs]
-    assert len(flags) == 200 and all(flags[:100]) and not any(flags[100:])
+    assert len(flags) == 200 and all(flags[:20]) and not any(flags[20:])
 
 
 def test_a_new_player_is_queued_only_their_newest_games():

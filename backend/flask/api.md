@@ -68,7 +68,7 @@ All of these take `/{puuid}?year=` (**Y**) and count only matches that have stor
 | `/killFrequency/{puuid}` | How many games had each kill count |
 | `/deathFrequency/{puuid}` | How many games had each death count |
 | `/pings/{puuid}` | Ping totals by type |
-| `/mapEvents/{puuid}` | Kill and death positions on Summoner's Rift, as a grid. Only games with a stored timeline count, which for new players means their newest 100 |
+| `/mapEvents/{puuid}` | Kill and death positions on Summoner's Rift, as a grid. Only games with a stored timeline count, which for new players means their newest 20 |
 
 ## Weekly recap
 
