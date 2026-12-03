@@ -50,7 +50,7 @@
     "target": "/index.html"
   },
   {
-    "source": "</^[^.]+$|\\.(?!(css|gif|ico|jpg|js|png|webp|txt|svg|woff|ttf|map|json)$)([^.]+$)/>",
+    "source": "</^[^.]+$|\\.(?!(css|gif|ico|jpg|js|png|webp|txt|svg|woff|woff2|ttf|map|json|xml)$)([^.]+$)/>",
     "status": "200",
     "target": "/index.html"
   },

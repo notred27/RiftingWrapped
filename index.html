@@ -33,17 +33,6 @@
     <link rel="preconnect" href="https://ddragon.leagueoflegends.com" crossorigin />
     <link rel="preconnect" href="https://riftingwrapped.onrender.com" crossorigin />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <!-- A plain stylesheet link, not the preload + onload="this.rel=..." trick:
-         customHttp.yml's Content-Security-Policy (script-src 'self') blocks inline
-         event handlers, so in production the onload is blocked and the fonts never
-         apply. display=swap in the URL keeps text visible while they load. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Bricolage+Grotesque:wght@600;700;800;900&display=swap" crossorigin="anonymous">
-
-
-
     <!-- Critical for render-blocking req -->
     <style>
         /* ---------------------------------------------------------------
@@ -102,8 +91,8 @@
             /* Elevation: one shadow for anything that floats over the page. */
             --shadow-raised: 0 12px 32px rgba(0, 0, 0, 0.35);
 
-            /* Weights actually loaded from Google Fonts (Lato 400/700/900,
-               Bricolage 600-900); anything else is synthesised or rounded. */
+            /* Weights actually loaded (src/index.jsx: Lato 400/700/900,
+               Bricolage 600-800); anything else is synthesised or rounded. */
             --weight-regular: 400;
             --weight-semibold: 600;
             --weight-bold: 700;
@@ -133,7 +122,7 @@
 
             /* The site uses exactly two families: Bricolage Grotesque for
                headings and wordmarks, Lato for everything else. sans-serif is
-               only a safety net if Google Fonts fails to load. */
+               only a safety net if the font files fail to load. */
             --font-body: "Lato", sans-serif;
             --font-display: "Bricolage Grotesque", "Lato", sans-serif;
 

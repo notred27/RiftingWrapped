@@ -19,6 +19,8 @@ export default defineConfig({
     envPrefix: 'REACT_APP_',
     server: { port: Number(process.env.PORT) || 3000 },
     // Amplify's artifact dir and scripts/prerender.mjs both read build/.
-    build: { outDir: 'build' },
+    // Fonts stay as files: Vite would inline the smallest as data: URIs, which
+    // the Content-Security-Policy in customHttp.yml (font-src 'self') blocks.
+    build: { outDir: 'build', assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
     test: { include: ['src/**/*.test.{js,jsx}'], environment: 'jsdom', globals: true, setupFiles: 'src/setupTests.js' },
 });
