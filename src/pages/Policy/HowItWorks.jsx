@@ -14,7 +14,7 @@ const STEPS = [
         title: "2. We find this year's matches",
         body: <>
             <p>For a new player, we ask Riot for the matches they played since January 1st and put them in a queue. You land on a waiting page while this happens.</p>
-            <p>While sign-ups are very high, a new player starts from their newest 100 games, and older ones aren't included yet.</p>
+            <p>While sign-ups are very high, a new player starts from their newest 50 games, and older ones aren't included yet.</p>
         </>
     },
     {
