@@ -14,6 +14,7 @@ import PlayerMarquee from '../../components/common/PlayerMarquee';
 import GenericSearch from '../../components/common/GenericSearch';
 import ErrorBoundary from '../../components/error/ErrorBoundary';
 import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
+import KofiBadge from './KofiBadge.jsx';
 
 
 import bg_image from '../../images/Jax_0.webp';
@@ -172,6 +173,8 @@ export default function Home() {
             <section className="home-lb-section">
                 <WeeklyTopPlayers />
             </section>
+
+            <KofiBadge />
         </>
     );
 }

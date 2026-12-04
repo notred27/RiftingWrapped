@@ -1,0 +1,61 @@
+/* Pinned bottom right; the cookie banner (z-index 1000) sits over it where they overlap. */
+.kofi-badge {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: 999px;
+    background: #fff;
+    color: #323842;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.kofi-badge:hover { background: #eef0f3; color: #323842; }
+.kofi-badge:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; }
+
+.kofi-badge__cup {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.kofi-badge__heart {
+    fill: #ff5e5b;
+    stroke: none;
+}
+
+/* Small screens: just the cup, so it stays clear of the search button. The label is
+   still read out by screen readers. */
+@media (max-width: 600px) {
+    .kofi-badge {
+        right: var(--space-3);
+        bottom: var(--space-3);
+        justify-content: center;
+        width: 44px;
+        padding: 0;
+    }
+
+    .kofi-badge__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* Room under the footer so the badge never covers its last lines. */
+body:has(.kofi-badge) .site-footer { padding-bottom: calc(44px + 2 * var(--space-4)); }
