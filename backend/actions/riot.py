@@ -91,8 +91,10 @@ class RiotSession:
                 time.sleep(self.min_interval - elapsed)
 
             try:
-                resp = self.sess.request(method, url, params=params, timeout=timeout)
+                # Spacing runs from one send to the next. Timed from the reply, each
+                # request's round trip was added to its gap and part of the share went unused.
                 self.last_request_at = time.time()
+                resp = self.sess.request(method, url, params=params, timeout=timeout)
                 self._pace(resp.headers)
 
                 if resp.status_code == 429:

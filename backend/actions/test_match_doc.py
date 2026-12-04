@@ -104,6 +104,26 @@ def test_riot_session_paces_itself_to_its_share_of_the_key():
     assert abs(rs.min_interval - 2.4) < 1e-9
 
 
+def test_riot_session_spacing_includes_the_time_a_request_takes():
+    rs = RiotSession("key", rps=10, share=0.5)      # one request every 2.4s
+    clock = [1000.0]
+    sent = []
+
+    def slow_request(*args, **kwargs):
+        sent.append(clock[0])
+        clock[0] += 0.4                             # Riot takes 0.4s to answer
+        return ok_response("20:1,100:120")
+
+    def sleep(seconds):
+        clock[0] += seconds
+
+    with mock.patch.object(rs.sess, "request", side_effect=slow_request), \
+         mock.patch("time.time", lambda: clock[0]), mock.patch("time.sleep", sleep):
+        for _ in range(3):
+            rs.safe_request("GET", "https://x")
+    assert [round(b - a, 6) for a, b in zip(sent, sent[1:])] == [2.4, 2.4]
+
+
 def test_riot_session_is_unchanged_on_a_generous_key_or_without_headers():
     rs = RiotSession("key", rps=10, share=0.5)
     with mock.patch.object(rs.sess, "request", return_value=ok_response("500:10,30000:600")), mock.patch("time.sleep"):
