@@ -39,13 +39,13 @@ def test_players_in_different_regions_each_lead_their_own_line():
     na = queue("na-amy", runs)
     assert na["position"] == 1 and na["queueLength"] == 2
 
-    # Rate comes from each player's own region: 1/s * 0.85 for europe, 0.5/s * 0.85 for americas.
+    # Rate comes from each player's own region: 1/s * 0.97 for europe, 0.5/s * 0.97 for americas.
     dan = queue("eu-dan", runs)
     assert dan["position"] == 2 and dan["matchesAhead"] == 10
-    assert dan["estimatedMinutes"] == 1                  # 30 matches / 0.85 per s ~ 35 s
+    assert dan["estimatedMinutes"] == 1                  # 30 matches / 0.97 per s ~ 31 s
     cat = queue("old-cat", runs)
     assert cat["position"] == 2 and cat["matchesAhead"] == 40
-    assert cat["estimatedMinutes"] == 2                  # 45 / 0.425 ~ 106 s
+    assert cat["estimatedMinutes"] == 2                  # 45 / 0.485 ~ 93 s
 
 
 def test_matches_saved_for_later_are_not_part_of_the_line():

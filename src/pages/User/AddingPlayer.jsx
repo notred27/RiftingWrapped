@@ -14,7 +14,7 @@ import './PlayerStats.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 const POLL_INTERVAL_MS = 2000;
-// Once a user has been queued, their wrap can take up to an hour. Hammering
+// Once a user has been queued, their wrap can take hours or even days. Hammering
 // the API every 2s for that long isn't useful, so back off after a while.
 const SLOW_POLL_INTERVAL_MS = 15000;
 const SLOW_POLL_AFTER_MS = 2 * 60 * 1000;
@@ -195,7 +195,7 @@ export default function AddingPlayer() {
 
                 {status === "pending" && !hasProgress && !inLine &&
                     <p className="adding-player__note">
-                        You're in queue! This can take up to an hour depending on how many other players are joining right now.
+                        You're in the queue! How long it takes depends on how many players joined before you.
                     </p>
                 }
 

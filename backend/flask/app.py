@@ -238,10 +238,10 @@ def search_users():
 # ----------------------------------------------------------------------------
 QUEUE_CACHE_SECONDS = 15          # the waiting page polls; one snapshot serves everyone
 THROUGHPUT_WINDOW = timedelta(hours=6)
-# Runs don't process back to back (GitHub schedules them every 10 minutes and
-# each spends a little time starting up), so wall-clock speed is a bit lower
-# than the processing speed the consumer measures.
-QUEUE_EFFICIENCY = 0.85
+# With a backlog, the next consumer run starts within a minute of the last and
+# spends nearly all its time processing, so wall-clock speed is only just under
+# the processing speed the consumer measures.
+QUEUE_EFFICIENCY = 0.97
 QUEUE_END = datetime(9999, 1, 1, tzinfo=timezone.utc)
 _queue_cache = {}                 # year -> (built_at, snapshot)
 # match-v5 routing regions: the consumer runs one line per group. Must match
