@@ -10,7 +10,9 @@ from urllib.parse import quote
  
 import requests
 from dotenv import load_dotenv
-from match_doc import PRIORITY_NEW_PLAYER, PRIORITY_RESCAN, PRIORITY_BACKFILL, TIMELINE_GAMES, QUEUE_SORT
+from match_doc import (
+    PRIORITY_NEW_PLAYER, PRIORITY_RESCAN, PRIORITY_BACKFILL, TIMELINE_GAMES, QUEUE_INDEX, QUEUE_INDEX_KEYS,
+)
 from riot import RiotSession, get_routing_region, PLATFORMS
 from pymongo import MongoClient, ASCENDING, UpdateOne
 from pymongo.errors import BulkWriteError
@@ -75,20 +77,15 @@ class Producer:
             # The leaderboards' date range: the weekly board reads one week of matches.
             matches_collection.create_index([("matchInfo.gameCreated", ASCENDING)], name="game_created")
             # Serves the consumer's "next match" query and the API's queue
-            # position: pending matches in QUEUE_SORT order (match_doc.py). It needs
-            # every sort field, or each claim sorts the whole queue to find one match;
-            # region comes last, so other regions' matches are skipped in the index.
+            # position. Region comes before the sort fields, so a claim reads only
+            # the oldest match of each platform it wants, however long the queue.
             # Partial: only queued matches, not the hundreds of thousands done.
+            # Older versions are dropped by the consumer, never here: that could
+            # kill a claim it has in progress.
             matches_collection.create_index(
-                [("status", ASCENDING), *QUEUE_SORT, ("region", ASCENDING)],
-                name="queue_claim",
+                QUEUE_INDEX_KEYS, name=QUEUE_INDEX,
                 partialFilterExpression={"status": {"$in": ["pending", "processing"]}},
             )
-            # The versions it replaces; dropped only once the new one exists.
-            existing = matches_collection.index_information()
-            for old in ("queue_order", "queue_order_pending"):
-                if old in existing:
-                    matches_collection.drop_index(old)
             logger.info("Ensured necessary indexes.")
         except Exception as e:
             logger.exception("Index creation issue: %s", e)

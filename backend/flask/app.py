@@ -261,7 +261,7 @@ PRIORITY_BACKFILL = 2
 
 
 def match_routing(region) -> str:
-    """Which consumer line a queued match is in; a missing/unknown region goes to americas, as in the consumer."""
+    """Which consumer line a queued match is in; a missing region counts as NA1 (americas), as in the consumer."""
     region = (region or "").upper()
     return next((r for r, platforms in MATCH_ROUTING.items() if region in platforms), "americas")
 

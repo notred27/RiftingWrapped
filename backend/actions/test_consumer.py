@@ -17,25 +17,43 @@ def claimed_filter(routing):
     return coll.find_one_and_update.call_args.args[0]
 
 
-def test_europe_claims_only_european_platforms():
-    f = claimed_filter("europe")
-    assert f["status"] == "pending" and set(f["region"]["$in"]) == {"EUN1", "EUW1", "TR1", "RU", "ME1"}
-
-
-def test_americas_also_claims_missing_and_unknown_regions():
-    f = claimed_filter("americas")
-    others = set(f["region"]["$nin"])
-    assert "NA1" not in others and "EUW1" in others and "KR" in others and "OC1" in others
-    # $nin matches docs without a region field, which the consumer treats as NA1.
+def test_each_region_claims_a_list_of_its_own_platforms():
+    # A list, not "all but the others": the queue index can't skip ahead for that.
+    for routing, platforms in match_consumer.MATCH_ROUTING.items():
+        assert claimed_filter(routing) == {"status": "pending", "region": {"$in": sorted(platforms)}}
 
 
 def test_every_platform_has_exactly_one_runner():
     for platforms in match_consumer.MATCH_ROUTING.values():
         for p in platforms:
-            owners = [r for r in match_consumer.MATCH_ROUTING
-                      if p in claimed_filter(r)["region"].get("$in", [])
-                      or ("$nin" in claimed_filter(r)["region"] and p not in claimed_filter(r)["region"]["$nin"])]
+            owners = [r for r in match_consumer.MATCH_ROUTING if p in claimed_filter(r)["region"]["$in"]]
             assert len(owners) == 1, (p, owners)
+
+
+def test_queued_matches_no_lane_could_claim_are_fixed_or_failed():
+    matches = mock.Mock()
+    matches.update_many.return_value = mock.Mock(modified_count=0)
+    with mock.patch.object(match_consumer, "matches_collection", matches):
+        match_consumer.settle_unclaimable_matches()
+    (missing, named), (unknown, failed) = [c.args for c in matches.update_many.call_args_list]
+    assert missing == {"status": "pending", "region": None} and named == {"$set": {"region": "NA1"}}
+    claimable = {p for r in match_consumer.MATCH_ROUTING for p in claimed_filter(r)["region"]["$in"]}
+    assert unknown["status"] == "pending" and set(unknown["region"]["$nin"]) == claimable
+    assert failed["$set"]["status"] == "failed" and failed["$set"]["retried"] is True
+
+
+def drop_queue_indexes(existing):
+    matches = mock.Mock()
+    matches.index_information.return_value = {name: {} for name in existing}
+    with mock.patch.object(match_consumer, "matches_collection", matches):
+        match_consumer.drop_replaced_queue_indexes()
+    return [c.args[0] for c in matches.drop_index.call_args_list]
+
+
+def test_replaced_queue_indexes_are_dropped_only_once_the_new_one_exists():
+    assert drop_queue_indexes(["_id_", "queue_claim"]) == []
+    assert drop_queue_indexes(["_id_", "queue_claim", "queue_claim_region"]) == ["queue_claim"]
+    assert drop_queue_indexes(["_id_", "queue_claim_region"]) == []
 
 
 def test_unknown_region_fails_the_match_without_calling_riot():
@@ -171,6 +189,7 @@ def test_housekeeping_retries_real_failures_once_and_rescues_counting_players():
     matches.update_many.return_value = mock.Mock(modified_count=0)
     players.update_many.return_value = mock.Mock(modified_count=0)
     players.find.return_value = []                               # no pending players to finalize
+    matches.index_information.return_value = {}
     with mock.patch.object(match_consumer, "matches_collection", matches),          mock.patch.object(match_consumer, "player_collection", players):
         match_consumer.Consumer("key", "americas").recover_stuck_work()
     retry_filter = matches.find.call_args.args[0]

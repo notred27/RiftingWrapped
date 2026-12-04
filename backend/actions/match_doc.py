@@ -93,6 +93,11 @@ PRIORITY_RESCAN = 1       # already has stats; can view their Wrapped meanwhile
 # they're handled. backend/flask/app.py repeats this value.
 PRIORITY_BACKFILL = 2
 QUEUE_SORT = [("priority", 1), ("created_at", 1), ("puuid", 1), ("_id", 1)]
+# The index claims read: status and region, then QUEUE_SORT. The producer builds
+# it; the consumer drops the ones it replaced.
+QUEUE_INDEX = "queue_claim_region"
+QUEUE_INDEX_KEYS = [("status", 1), ("region", 1), *QUEUE_SORT]
+REPLACED_QUEUE_INDEXES = ("queue_claim", "queue_order_pending", "queue_order")
 
 # Fields older code stored that nothing reads (already dropped from the live
 # collections by a one-off migration). When a writer rewrites a match,

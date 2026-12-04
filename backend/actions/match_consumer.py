@@ -13,7 +13,7 @@ from pymongo import MongoClient, ReturnDocument
 
 from match_doc import (
     build_match_fields, build_match_update, add_to_player_grid, player_locations_name,
-    QUEUE_SORT, PRIORITY_NEW_PLAYER, PRIORITY_BACKFILL, needs_timeline,
+    QUEUE_SORT, QUEUE_INDEX, REPLACED_QUEUE_INDEXES, PRIORITY_NEW_PLAYER, PRIORITY_BACKFILL, needs_timeline,
 )
 from notify import send_ready_emails
 from precompute_leaderboards import refresh_leaderboards
@@ -73,13 +73,43 @@ cancelled = threading.Event()           # set when the run is told to stop (Ctrl
 
 
 def claim_filter(routing: str) -> dict:
-    """Pending matches one routing region's consumer may claim."""
-    if routing == "americas":
-        # The consumer treats a missing region as NA1, so americas also takes
-        # docs with no (or an unknown) region: everything no other runner claims.
-        others = sorted(p for r, ps in MATCH_ROUTING.items() if r != "americas" for p in ps)
-        return {"status": "pending", "region": {"$nin": others}}
+    """
+    Pending matches one routing region's consumer may claim. Always a list of
+    platforms: the queue index can then go straight to each one's oldest match,
+    where "everything but the others" made it step through the whole queue.
+    """
     return {"status": "pending", "region": {"$in": sorted(MATCH_ROUTING[routing])}}
+
+
+def settle_unclaimable_matches():
+    """
+    A queued match with no region counts as NA1, as in process_match. One whose
+    region isn't a platform can't be fetched and no lane would claim it, so it
+    fails here instead of keeping its player waiting forever.
+    """
+    matches_collection.update_many({"status": "pending", "region": None}, {"$set": {"region": "NA1"}})
+    unknown = matches_collection.update_many(
+        {"status": "pending", "region": {"$nin": sorted(PLATFORMS)}},
+        {"$set": {"status": "failed", "error": "Unknown region", "retried": True}},
+    )
+    if unknown.modified_count:
+        logger.warning("Failed %d queued matches with an unknown region", unknown.modified_count)
+
+
+def drop_replaced_queue_indexes():
+    """
+    Drop older queue indexes once the current one (built by user_producer.py)
+    exists. Dropping an index kills any query reading it, and a killed claim
+    ends the run, so it's done here: only one consumer runs at a time
+    (match_consumer.yaml) and its lanes haven't started yet.
+    """
+    existing = matches_collection.index_information()
+    if QUEUE_INDEX not in existing:
+        return
+    for name in REPLACED_QUEUE_INDEXES:
+        if name in existing:
+            matches_collection.drop_index(name)
+            logger.info("Dropped the replaced queue index %s", name)
 
 
 def release_stale_matches():
@@ -159,7 +189,9 @@ class Consumer:
            a re-scan that found no new matches - get finalized. Previously
            only processing one of that player's matches could finalize them.
         3. Matches that failed with a real error get one retry.
-        4. Players stuck in "starting" or "counting" (the dispatched producer
+        4. Queued matches no lane could claim are fixed or failed
+           (settle_unclaimable_matches), and replaced queue indexes are dropped.
+        5. Players stuck in "starting" or "counting" (the dispatched producer
            run never started, or died before it finished queuing their
            matches) become "failed", so the waiting page stops spinning and
            searching again retries them.
@@ -189,6 +221,10 @@ class Consumer:
                                        {"$set": {"priority": PRIORITY_NEW_PLAYER}})
         matches_collection.update_many({**queued, "created_at": {"$exists": False}},
                                        {"$set": {"created_at": datetime.now(timezone.utc)}})
+
+        # Before the players below are checked, so one left with only unfetchable matches finishes.
+        settle_unclaimable_matches()
+        drop_replaced_queue_indexes()
 
         for player in player_collection.find({"status": "pending"}, {"puuid": 1, "_id": 0}):
             self._finalize_player_if_done(player["puuid"])
