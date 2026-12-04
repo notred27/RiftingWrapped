@@ -222,7 +222,9 @@ export default function AddingPlayer() {
                         ? <p className="notify-form__done" role="status">
                             Got it! We'll email <strong>{email}</strong> once when your Wrapped is ready, then delete the address.
                         </p>
-                        : <form className="notify-form" onSubmit={requestEmail}>
+                        // Never navigates (see requestEmail); the action is what Analytics
+                        // records for the form, which would otherwise carry the player ID.
+                        : <form className="notify-form" action="/addPlayer" onSubmit={requestEmail}>
                             <input
                                 type="email"
                                 required

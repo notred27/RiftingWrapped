@@ -49,6 +49,10 @@ STALE_STARTING_SECONDS = int(os.getenv("STALE_STARTING_SECONDS", str(60 * 60)))
 # The precompute workflow's hourly schedule really runs every 6-11 hours, so
 # the consumer (running ~4 hours at a time) refreshes the leaderboard cache too.
 LEADERBOARD_REFRESH_SECONDS = 60 * 60
+# How often a run retries "your Wrapped is ready" emails that haven't gone out,
+# and how long a finishing run lets a retry in progress end.
+EMAIL_SWEEP_SECONDS = 10 * 60
+EMAIL_FINISH_SECONDS = 30
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(threadName)s] %(message)s")
 logger = logging.getLogger("consumer")
@@ -431,6 +435,15 @@ def request_stop(signum, frame):
     stop.set()
 
 
+def sweep_ready_emails(done: threading.Event):
+    """
+    Retry unsent "your Wrapped is ready" emails all through a run, not only at
+    its start. A thread of its own, so a slow email service holds up no region.
+    """
+    while not done.wait(EMAIL_SWEEP_SECONDS):
+        send_ready_emails(db)
+
+
 def main():
     # SIGINT, then SIGTERM, is how GitHub cancels a run (match_consumer.yaml
     # uses exec so they reach this process).
@@ -448,18 +461,22 @@ def main():
         logger.exception("recover_stuck_work failed; continuing")
 
     # Players finished elsewhere (e.g. by the producer, when they had no new
-    # matches) and emails that failed to send last run.
+    # matches) and emails still unsent from earlier runs.
     send_ready_emails(db)
 
     # Daemon threads: a cancelled run must be able to exit while a lane is still
     # waiting out a long rate limit.
     threads = [threading.Thread(target=c.run, kwargs={"housekeeper": i == 0}, name=c.routing, daemon=True)
                for i, c in enumerate(consumers)]
+    lanes_done = threading.Event()
+    sweeper = threading.Thread(target=sweep_ready_emails, args=(lanes_done,), name="emails", daemon=True)
+    sweeper.start()
     for t in threads:
         t.start()
     for t in threads:
         while t.is_alive() and not cancelled.is_set():
             t.join(0.5)
+    lanes_done.set()
 
     if cancelled.is_set():
         logger.info("Told to stop. Winding down every region.")
@@ -469,6 +486,8 @@ def main():
         for c, t in zip(consumers, threads):
             if t.is_alive():
                 c.release_claim()
+    else:
+        sweeper.join(EMAIL_FINISH_SECONDS)      # don't exit between sending an email and forgetting the address
 
     num_processed = sum(c.num_processed for c in consumers)
     github_output = os.environ.get("GITHUB_OUTPUT")

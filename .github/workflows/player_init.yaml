@@ -20,7 +20,8 @@ on:
         required: false
         default: ''
 
-run-name: "Adding ${{ inputs.region }} user: ${{ inputs.displayName }}#${{ inputs.tag }}"
+# This repository is public, and so are run names and logs: no Riot IDs in either.
+run-name: "New sign-up (${{ inputs.region }})"
 
 # Each run takes its own share of the Riot rate limit (user_producer.py), and
 # Riot limits each routing region separately: one run per region at a time, so
@@ -59,10 +60,7 @@ jobs:
             MONGO_URI: ${{ secrets.MONGO_URI }}
             WRAP_YEAR: ${{ vars.WRAP_YEAR }}
             MATCH_CAP: ${{ vars.MATCH_CAP }}   # newest games queued for a new player; unset = 100, 0 = whole year
-            # Inputs come from user sign-ups: pass them as env vars, never
-            # paste ${{ }} into the shell, or a crafted name runs as a command.
-            DISPLAY_NAME: ${{ github.event.inputs.displayName }}
-            TAG: ${{ github.event.inputs.tag }}
-            REGION: ${{ github.event.inputs.region }}
-            PUUID: ${{ github.event.inputs.puuid }}
-        run: python backend/actions/user_producer.py "$DISPLAY_NAME" "$TAG" "$REGION" "$PUUID"
+        # The script reads the inputs from the run's event file. Env vars and
+        # arguments are printed in the log, and pasting ${{ }} into the shell
+        # would run a crafted name as a command.
+        run: python backend/actions/user_producer.py --from-event

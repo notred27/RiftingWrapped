@@ -52,8 +52,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
         }
     };
 
-    const popup = (url, height = 500, width = 600) => (e) => {
-        e.preventDefault();
+    const popup = (url, height = 500, width = 600) => {
         window.open(url, '', `menubar=no,toolbar=no,resizable=yes,scrollbars=yes,height=${height},width=${width}`);
     };
 
@@ -99,18 +98,18 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
                     </button>
                 </div>
 
+                {/* Buttons, not links: Analytics records where an outside link
+                    leads, and these addresses carry the player ID. */}
                 {isOwner && <div className="share-actions__networks">
                     {networks.map(n => (
-                        <a
+                        <button
                             key={n.method}
-                            href={n.url}
+                            type="button"
                             className="btn btn--secondary"
-                            target="_blank"
-                            rel="noopener nofollow noreferrer"
-                            onClick={(e) => { trackEvent('share', { method: n.method }); popup(n.url, n.h, n.w)(e); }}
+                            onClick={() => { trackEvent('share', { method: n.method }); popup(n.url, n.h, n.w); }}
                         >
                             {n.label}
-                        </a>
+                        </button>
                     ))}
                 </div>}
 

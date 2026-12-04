@@ -1,5 +1,8 @@
 """Run: python backend/actions/test_producer.py (or pytest). Needs no database."""
+import json
 import os
+import sys
+import tempfile
 from unittest import mock
 
 os.environ.setdefault("RIOT_API_KEY", "test")
@@ -120,6 +123,22 @@ def test_other_write_errors_fail_the_scan():
     except user_producer.BulkWriteError:
         return
     raise AssertionError("expected the write error to be raised")
+
+
+def test_a_workflow_run_takes_the_sign_up_from_its_event_file_and_never_logs_the_riot_id():
+    event = {"inputs": {"displayName": "Secret Name", "tag": "$(id)", "region": "kr", "puuid": PUUID}}
+    players = mock.Mock()
+    players.find_one.return_value = {"level": 1, "icon": "i"}
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "event.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(event, fh)
+        with mock.patch.dict(os.environ, {"GITHUB_EVENT_PATH": path}),              mock.patch.object(sys, "argv", ["user_producer.py", "--from-event"]),              mock.patch.object(user_producer.Producer, "_ensure_indexes"),              mock.patch.object(user_producer.Producer, "create_pending_matches") as queue,              mock.patch.object(user_producer, "player_collection", players),              mock.patch.object(user_producer.logger, "info") as info:
+            user_producer.main()
+    saved = players.update_one.call_args.args[1]["$set"]
+    assert (saved["displayName"], saved["tag"], saved["region"]) == ("Secret Name", "$(id)", "KR")
+    queue.assert_called_once_with(PUUID, "KR")
+    assert "Secret Name" not in str(info.call_args_list)
 
 
 if __name__ == "__main__":

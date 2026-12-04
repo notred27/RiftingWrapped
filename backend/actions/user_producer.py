@@ -1,4 +1,5 @@
 
+import json
 import os
 import re
 import sys
@@ -169,7 +170,7 @@ class Producer:
             },
         }
         player_collection.update_one({"puuid": puuid}, player_update, upsert=True)
-        logger.info("Registered/updated player %s (%s)", display_name, puuid)
+        logger.info("Registered/updated player %s", puuid)
         return puuid
  
     def create_pending_matches(self, puuid: str, region: str) -> int:
@@ -302,18 +303,28 @@ class Producer:
         except Exception:
             logger.exception("Failed to mark player failed in DB.")
  
+def event_inputs() -> List[str]:
+    """The sign-up a workflow run was started with, as command-line arguments."""
+    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
+        inputs = json.load(fh)["inputs"]
+    return [inputs.get(key) or "" for key in ("displayName", "tag", "region", "puuid")]
+
+
 def main():
-    if len(sys.argv) < 4:
-        logger.error("Usage: python producer.py <displayName> <tag> <region>")
+    args = sys.argv[1:]
+    if args == ["--from-event"]:
+        args = event_inputs()
+    if len(args) < 3:
+        logger.error("Usage: python user_producer.py <displayName> <tag> <region> [puuid]")
         sys.exit(2)
  
     # Uppercase like the API does: the consumer's per-region threads match platform codes exactly.
-    username, tag, region = sys.argv[1], sys.argv[2], sys.argv[3].strip().upper()
+    username, tag, region = args[0], args[1], args[2].strip().upper()
     if region not in PLATFORMS:
         logger.error("Unknown region %r", region)
         sys.exit(2)
     # Optional 4th argument: the puuid the API already looked up. It goes into Riot URLs.
-    known_puuid = sys.argv[4].strip() if len(sys.argv) > 4 else ""
+    known_puuid = args[3].strip() if len(args) > 3 else ""
     if known_puuid and not PUUID_RE.fullmatch(known_puuid):
         logger.error("Malformed puuid %r", known_puuid)
         sys.exit(2)

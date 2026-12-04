@@ -160,6 +160,19 @@ def test_main_runs_one_thread_per_region_and_housekeeping_once():
     assert recover.call_count == 1 and emails.call_count == 1
 
 
+def test_unsent_emails_are_retried_during_a_run_not_only_at_start():
+    done, passes = threading.Event(), []
+
+    def send(db, puuid=None):
+        passes.append(puuid)
+        if len(passes) == 2:
+            done.set()
+
+    with mock.patch.object(match_consumer, "EMAIL_SWEEP_SECONDS", 0.01),          mock.patch.object(match_consumer, "send_ready_emails", send):
+        match_consumer.sweep_ready_emails(done)       # returns once the run is over
+    assert passes == [None, None]                     # every waiting sign-up, again and again
+
+
 def test_region_lanes_run_at_the_same_time_each_pacing_its_own_rate_limit():
     # Riot limits each routing region separately, so the lanes must overlap, and
     # one lane's pacing (its RiotSession) must not slow another down.

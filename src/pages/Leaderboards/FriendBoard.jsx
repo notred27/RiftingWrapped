@@ -94,7 +94,8 @@ function JoinForm({ id, fromInvite, onJoined }) {
     }
 
     return (
-        <form className="bd-join" onSubmit={join}>
+        // Never navigates; the action keeps the board code out of Analytics' form events.
+        <form className="bd-join" action="/leaderboards" onSubmit={join}>
             <h2>Join this board</h2>
             <div className="bd-join__row">
                 <span className="bd-join__search"><GenericSearch /></span>

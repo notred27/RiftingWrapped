@@ -7,8 +7,9 @@ ready-notifications collection). Once a player's matches are processed, this
 sends each of those addresses one email and deletes it. Nothing else is ever
 sent to these addresses.
 
-Sent through Resend's HTTP API (https://resend.com; free tier: 100/day,
-3,000/month). Needs:
+Sent through Resend's HTTP API (https://resend.com), which limits how many
+requests a second and emails a month (and, on the free plan, a day) it takes.
+Anything it turns away stays saved and is tried again later. Needs:
     RESEND_API_KEY   secret
     NOTIFY_FROM      e.g. "Rifting Wrapped <noreply@alerts.riftingwrapped.com>"
                      (the domain must be verified in Resend)
@@ -19,6 +20,8 @@ days via the collection's TTL index).
 import html
 import logging
 import os
+import threading
+import time
 
 import requests
 
@@ -28,6 +31,21 @@ DEFAULT_FROM = "Rifting Wrapped <noreply@alerts.riftingwrapped.com>"
 DEFAULT_SITE_URL = "https://www.riftingwrapped.com"
 
 READY_STATUSES = ("done", "done_with_errors")
+
+# Resend takes 10 requests a second per account and refuses the rest. Sends are
+# spaced well under that, counting every thread that sends.
+SEND_GAP_SECONDS = 0.25
+RATE_LIMIT_RETRIES = 3
+MAX_RETRY_WAIT_SECONDS = 10
+QUOTA_ERRORS = ("daily_quota_exceeded", "monthly_quota_exceeded")
+
+_lock = threading.Lock()
+_next_slot = 0.0                        # time.monotonic() when the next request may go
+_sending = set()                        # sign-ups a thread is emailing right now
+
+
+class QuotaExceeded(Exception):
+    """Resend won't take any more emails until its quota resets."""
 
 
 def _email_body(name: str, url: str, year: int):
@@ -56,25 +74,59 @@ def _email_body(name: str, url: str, year: int):
     return text, body
 
 
+def _wait_for_slot():
+    global _next_slot
+    with _lock:
+        now = time.monotonic()
+        slot = max(now, _next_slot)
+        _next_slot = slot + SEND_GAP_SECONDS
+    time.sleep(slot - now)
+
+
+def _error_name(resp) -> str:
+    # Only Resend's error code is logged: this repository's run logs are public,
+    # and an error message could repeat the address.
+    try:
+        return str(resp.json().get("name") or "unknown")
+    except (ValueError, AttributeError):
+        return "unknown"
+
+
+def _retry_wait(resp) -> float:
+    try:
+        seconds = float(resp.headers.get("retry-after"))
+    except (TypeError, ValueError):
+        seconds = 1.0
+    return min(max(seconds, 0.0), MAX_RETRY_WAIT_SECONDS)
+
+
 def _send(api_key: str, to: str, subject: str, text: str, body: str) -> bool:
-    resp = requests.post(
-        "https://api.resend.com/emails",
-        headers={"Authorization": f"Bearer {api_key}"},
-        json={"from": os.getenv("NOTIFY_FROM") or DEFAULT_FROM, "to": [to], "subject": subject, "text": text, "html": body},
-        timeout=15,
-    )
-    if resp.status_code >= 400:
-        logger.warning("Ready email failed (%s): %s", resp.status_code, resp.text[:200])
-        return False
-    return True
+    for attempt in range(RATE_LIMIT_RETRIES + 1):
+        _wait_for_slot()
+        resp = requests.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={"from": os.getenv("NOTIFY_FROM") or DEFAULT_FROM, "to": [to], "subject": subject, "text": text, "html": body},
+            timeout=15,
+        )
+        if resp.status_code < 400:
+            return True
+        error = _error_name(resp)
+        if error in QUOTA_ERRORS:
+            raise QuotaExceeded(error)
+        if resp.status_code != 429 or attempt == RATE_LIMIT_RETRIES:
+            break
+        time.sleep(_retry_wait(resp))
+    logger.warning("Ready email failed (%s %s)", resp.status_code, error)
+    return False
 
 
 def send_ready_emails(db, puuid=None):
     """
     Email everyone waiting on a player whose Wrapped is now ready (just
     `puuid`, or every waiting sign-up when None), deleting each address once
-    sent. Failures are left in place and retried on the consumer's next run.
-    Never raises - a notification problem must not stop match processing.
+    sent. Failures are left in place and retried by the consumer's next sweep.
+    Safe to call from several threads at once. Never raises - a notification problem must not stop match processing.
     """
     try:
         notifications = db["ready-notifications"]
@@ -102,13 +154,26 @@ def send_ready_emails(db, puuid=None):
             url = f"{site_url}/player/{sub['puuid']}?year={year}&utm_source=ready_email&utm_medium=email&utm_campaign=wrap_ready"
             name = player.get("displayName") or "Summoner"
             text, body = _email_body(name, url, year)
+            with _lock:
+                if sub["_id"] in _sending:
+                    continue
+                _sending.add(sub["_id"])
             try:
-                sent = _send(api_key, sub["email"], f"Your Rifting Wrapped {year} is ready", text, body)
-            except requests.RequestException as e:
-                logger.warning("Ready email failed: %s", e)
-                sent = False
-            if sent:
-                notifications.delete_one({"_id": sub["_id"]})
-                logger.info("Sent ready email for player %s", sub["puuid"])
+                # Another thread may have emailed it since the list was read.
+                if not notifications.find_one({"_id": sub["_id"]}, {"_id": 1}):
+                    continue
+                try:
+                    sent = _send(api_key, sub["email"], f"Your Rifting Wrapped {year} is ready", text, body)
+                except requests.RequestException as e:
+                    logger.warning("Ready email failed: %s", type(e).__name__)
+                    sent = False
+                if sent:
+                    notifications.delete_one({"_id": sub["_id"]})
+                    logger.info("Sent ready email for player %s", sub["puuid"])
+            finally:
+                with _lock:
+                    _sending.discard(sub["_id"])
+    except QuotaExceeded as e:
+        logger.warning("Resend quota used up (%s); the remaining emails will be tried later", e)
     except Exception:
         logger.exception("send_ready_emails failed")

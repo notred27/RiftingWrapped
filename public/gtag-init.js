@@ -18,6 +18,24 @@ try {
     if (choice === 'granted' || choice === 'denied') gtag('consent', 'update', { analytics_storage: choice });
 } catch (e) { /* storage blocked: keep the regional default */ }
 
+// Player IDs and friends-board codes never go to Analytics. Left alone, gtag
+// reads the address, tab title (which names the player) and referrer for every
+// event, so all three are set by hand: here before it loads, then by
+// usePageTracking on each page.
+function rwSafeUrl(url) {
+    return url
+        .replace(/\/(addPlayer|player)\/[^/?#]+/i, '/$1/:puuid')
+        .replace(/\/(leaderboards|b)\/[^/?#]+/i, '/$1/:boardId')
+        .replace(/\/s\/([^/?#]+)\/[^/?#]+/i, '/s/$1/:puuid');
+}
+(function () {
+    var page = { page_location: rwSafeUrl(window.location.href), page_title: 'Rifting Wrapped' };
+    // Only our own addresses need it; other sites' referrers are left as they are.
+    var from = document.referrer;
+    if (from.indexOf(window.location.origin + '/') === 0) page.page_referrer = rwSafeUrl(from);
+    gtag('set', page);
+})();
+
 gtag('js', new Date());
 // Page views are sent by usePageTracking (with player IDs stripped), so turn
 // off the automatic one here to avoid double counting.
