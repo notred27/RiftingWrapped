@@ -10,7 +10,7 @@ from urllib.parse import quote
  
 import requests
 from dotenv import load_dotenv
-from match_doc import PRIORITY_NEW_PLAYER, PRIORITY_RESCAN, PRIORITY_BACKFILL, TIMELINE_GAMES
+from match_doc import PRIORITY_NEW_PLAYER, PRIORITY_RESCAN, PRIORITY_BACKFILL, TIMELINE_GAMES, QUEUE_SORT
 from riot import RiotSession, get_routing_region, PLATFORMS
 from pymongo import MongoClient, ASCENDING, UpdateOne
 from pymongo.errors import BulkWriteError
@@ -75,17 +75,20 @@ class Producer:
             # The leaderboards' date range: the weekly board reads one week of matches.
             matches_collection.create_index([("matchInfo.gameCreated", ASCENDING)], name="game_created")
             # Serves the consumer's "next match" query and the API's queue
-            # position: pending matches in QUEUE_SORT order (match_doc.py).
+            # position: pending matches in QUEUE_SORT order (match_doc.py). It needs
+            # every sort field, or each claim sorts the whole queue to find one match;
+            # region comes last, so other regions' matches are skipped in the index.
             # Partial: only queued matches, not the hundreds of thousands done.
             matches_collection.create_index(
-                [("status", ASCENDING), ("priority", ASCENDING),
-                 ("created_at", ASCENDING), ("puuid", ASCENDING)],
-                name="queue_order_pending",
+                [("status", ASCENDING), *QUEUE_SORT, ("region", ASCENDING)],
+                name="queue_claim",
                 partialFilterExpression={"status": {"$in": ["pending", "processing"]}},
             )
-            # The full-collection version it replaces; dropped only once the new one exists.
-            if "queue_order" in matches_collection.index_information():
-                matches_collection.drop_index("queue_order")
+            # The versions it replaces; dropped only once the new one exists.
+            existing = matches_collection.index_information()
+            for old in ("queue_order", "queue_order_pending"):
+                if old in existing:
+                    matches_collection.drop_index(old)
             logger.info("Ensured necessary indexes.")
         except Exception as e:
             logger.exception("Index creation issue: %s", e)

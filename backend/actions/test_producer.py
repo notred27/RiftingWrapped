@@ -90,6 +90,30 @@ def test_a_rescan_leaves_saved_matches_out_of_the_wait():
     assert "$unset" not in update                                # the "older games" note stays
 
 
+def ensure_indexes(matches):
+    with mock.patch.object(user_producer, "matches_collection", matches):
+        user_producer.Producer("key")
+
+
+def test_the_queue_index_covers_the_whole_sort_before_dropping_the_old_one():
+    matches = mock.Mock()
+    matches.index_information.return_value = {"queue_order_pending": {}}
+    ensure_indexes(matches)
+    call = next(c for c in matches.create_index.call_args_list if c.kwargs["name"] == "queue_claim")
+    assert call.args[0] == [("status", 1), *user_producer.QUEUE_SORT, ("region", 1)]
+    steps = [(name, kwargs.get("name") or args[0]) for name, args, kwargs in matches.method_calls
+             if name in ("create_index", "drop_index")]
+    assert steps.index(("create_index", "queue_claim")) < steps.index(("drop_index", "queue_order_pending"))
+
+
+def test_the_old_queue_index_stays_if_the_new_one_cannot_be_built():
+    matches = mock.Mock()
+    matches.index_information.return_value = {"queue_order_pending": {}}
+    matches.create_index.side_effect = Exception("over your space quota")
+    ensure_indexes(matches)
+    assert matches.drop_index.call_count == 0
+
+
 def commit_with(errors):
     matches = mock.Mock()
     matches.bulk_write.side_effect = user_producer.BulkWriteError({"writeErrors": errors})
