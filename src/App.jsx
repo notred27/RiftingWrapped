@@ -19,6 +19,7 @@ const PlayerStats = lazy(() => import('./pages/User/PlayerStats.jsx'));
 const WeeklyRecap = lazy(() => import('./pages/Weekly/WeeklyRecap.jsx'));
 const Leaderboards = lazy(() => import('./pages/Leaderboards/Leaderboards.jsx'));
 const FriendBoard = lazy(() => import('./pages/Leaderboards/FriendBoard.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 
 
@@ -76,6 +77,7 @@ export default function App() {
                         <Route path="/about" element={<About />} />
                         <Route path="/terms" element={<TOS />} />
                         <Route path="/privacy" element={<Privacy />} />
+                        <Route path="*" element={<NotFound />} />
                     </Routes>
                 </main>
 
