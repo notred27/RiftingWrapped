@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useState } from "react";
 
+import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import UserIntro from '../../components/slides/UserIntro.jsx';
@@ -148,6 +149,9 @@ export default function AddingPlayer() {
 
     return (
         <div className="adding-player">
+            <Helmet defer={false}>
+                <meta name="robots" content="noindex" />
+            </Helmet>
             <UserResourceProvider puuid={puuid} year={year}>
                 {/* An unknown player 404s here; keep the placeholder header so the status below still shows. */}
                 <ErrorBoundary fallback={() => <UserIntroFallback year={year} />}>
