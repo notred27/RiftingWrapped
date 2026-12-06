@@ -6,6 +6,7 @@ import "./Policy.css";
 const CONTACT_EMAIL = "support@riftingwrapped.com";
 const GITHUB_URL = "https://github.com/notred27";
 const REPO_URL = "https://github.com/notred27/RiftingWrapped";
+const PORTFOLIO_URL = "https://mreidy.com";
 
 function External({ href, children }) {
     return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
@@ -37,7 +38,8 @@ export default function About() {
                         </p>
                         <p>
                             I studied computer science and mathematics, and researched how to detect AI-generated
-                            images. Outside of work I build apps and games with friends.
+                            images. Outside of work I build apps and games with friends. You can see more of my
+                            work at <External href={PORTFOLIO_URL}>mreidy.com</External>.
                         </p>
                     </article>
 
