@@ -10,6 +10,11 @@
     "target": "https://riftingwrapped.onrender.com/share/<*>"
   },
   {
+    "source": "/sitemap-players.xml",
+    "status": "200",
+    "target": "https://riftingwrapped.onrender.com/sitemap-players.xml"
+  },
+  {
     "source": "/b/<*>",
     "status": "200",
     "target": "https://riftingwrapped.onrender.com/board-invite/<*>"
