@@ -2,7 +2,7 @@
 
 <h1><img src="public/favicon-32x32.png" /> Rifting Wrapped</h1>
 
-**Your League of Legends year in review: top champions, best and worst games, and how many hours you really spent on the Rift. Riot-approved, with 6.2k+ sign-ups.**
+**Your League of Legends year in review: top champions, best and worst games, and how many hours you really spent on the Rift. Riot-approved, with 7.5k+ sign-ups.**
 
 <img src="https://img.shields.io/badge/React-blue?style=for-the-badge"/>
 <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge"/>
