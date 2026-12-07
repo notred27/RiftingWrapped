@@ -13,6 +13,7 @@ import UserSearchBar from '../../components/common/UserSearchBar';
 import PlayerMarquee from '../../components/common/PlayerMarquee';
 import GenericSearch from '../../components/common/GenericSearch';
 import ErrorBoundary from '../../components/error/ErrorBoundary';
+import JsonLd from '../../components/common/JsonLd.jsx';
 import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
 import KofiBadge from './KofiBadge.jsx';
 
@@ -20,6 +21,36 @@ import KofiBadge from './KofiBadge.jsx';
 import bg_image from '../../images/Jax_0.webp';
 import './Home.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
+
+const SITE_URL = 'https://www.riftingwrapped.com/';
+
+// WebSite names the site in search results; WebApplication describes the tool.
+const HOME_JSON_LD = {
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'WebSite',
+            '@id': `${SITE_URL}#website`,
+            url: SITE_URL,
+            name: 'Rifting Wrapped',
+            alternateName: ['RiftingWrapped', 'LoL Wrapped'],
+            inLanguage: 'en',
+        },
+        {
+            '@type': 'WebApplication',
+            '@id': `${SITE_URL}#app`,
+            url: SITE_URL,
+            name: 'Rifting Wrapped',
+            description: 'A League of Legends year in review: top champions, hours played, best and worst games and a shareable recap.',
+            applicationCategory: 'EntertainmentApplication',
+            operatingSystem: 'Any',
+            browserRequirements: 'Requires JavaScript',
+            isAccessibleForFree: true,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            isPartOf: { '@id': `${SITE_URL}#website` },
+        },
+    ],
+};
 
 
 export default function Home() {
@@ -96,6 +127,7 @@ export default function Home() {
                     fetchpriority="high"
                 />
             </Helmet>
+            <JsonLd data={HOME_JSON_LD} />
 
             {/* Temporary: remove once new players get their whole year again. */}
             <p className="home-notice">

@@ -1,5 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 
+import JsonLd from '../../components/common/JsonLd.jsx';
+
 import "./Policy.css"
 
 const DEFAULT_FAQ = [
@@ -58,6 +60,15 @@ export default function FAQ({ items = DEFAULT_FAQ }) {
                 <meta name="description" content="How Rifting Wrapped builds your League of Legends Wrapped: where the stats come from, how long it takes, privacy, and sharing your LoL year in review." />
                 <link rel="canonical" href={`https://www.riftingwrapped.com/faq`} />
             </Helmet>
+            <JsonLd data={{
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: items.map((it) => ({
+                    '@type': 'Question',
+                    name: it.q,
+                    acceptedAnswer: { '@type': 'Answer', text: it.a },
+                })),
+            }} />
 
             <main className="policyContainer">
                 <header className="policyHeader">
