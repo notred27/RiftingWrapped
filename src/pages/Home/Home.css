@@ -294,6 +294,12 @@ body,
     --marquee-card-w: 180px;
     --marquee-card-h: 180px;
     width: 100%;
+    /* Hold one card row (card plus its margins) while the spotlights load, so
+       the hero above doesn't move when they arrive. */
+    min-height: calc(var(--marquee-card-h) + 2 * var(--space-3));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     mask: linear-gradient(90deg, transparent, white 5%, white 95%, transparent);
     -webkit-mask: linear-gradient(90deg, transparent, white 5%, white 95%, transparent);
 }

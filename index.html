@@ -230,6 +230,14 @@
             }
         }
 
+        /* Fill the screen below the header even while a page is still loading,
+           so the footer starts off screen. With a short loading state, #root's
+           space-between floated it mid-screen with the footer in view, and both
+           jumped when the data arrived (layout shift). */
+        #root > main {
+            min-height: calc(100vh - var(--site-header-h, 49px));
+        }
+
         .dropdownItem {
             background-color: var(--second-bg-color);
             border-left: 3px solid transparent;

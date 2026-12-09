@@ -1,6 +1,6 @@
 export default function UserIntroFallback({ year }) {
     return (
-        <div style={{ textAlign: "center", opacity: "0.1", paddingTop: "var(--space-6)" }}>
+        <div className="intro-fallback" style={{ textAlign: "center", opacity: "0.1", paddingTop: "var(--space-6)" }}>
             <div
                 style={{
                     width: "200px",
