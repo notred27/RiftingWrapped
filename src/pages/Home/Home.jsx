@@ -113,7 +113,7 @@ export default function Home() {
             <Helmet defer={false}>
                 <link rel="canonical" href={`https://www.riftingwrapped.com/`} />
                 <title>{`Rifting Wrapped ${WRAP_YEAR} | League of Legends Wrapped & LoL Stats`}</title>
-                <meta name="description" content={`Your League of Legends Wrapped for ${WRAP_YEAR}: top champions, best and worst games, hours played and a shareable year in review. Free LoL stats, updated daily.`} />
+                <meta name="description" content={`Your League of Legends Wrapped and ${WRAP_YEAR} recap: top champions, best and worst games, hours played and a shareable year in review. Free LoL stats, updated daily.`} />
 
                 <meta property="og:title" content={`Rifting Wrapped ${WRAP_YEAR} | League of Legends Wrapped & LoL Stats`} />
                 <meta property="og:description" content={`Your LoL year in review: top champions, best (and worst) games, and exactly how many hours you've spent on the Rift in ${WRAP_YEAR}.`} />
@@ -141,7 +141,7 @@ export default function Home() {
                     <div className="hero-copy">
                         <h1>Your Stats on the Rift, <span className="hero-title-accent">Unwrapped</span></h1>
                         <p style={{textWrap:"pretty"}}>
-                            How many hours have you really spent on League? Enter your Riot ID to see your champs, best and worst games, and time on the Rift, for the whole year or just this week. Updated daily.
+                            How many hours have you really spent on League? Enter your Riot ID for a LoL recap of your champs, best and worst games, and time on the Rift: your {WRAP_YEAR} year in review, or just this week. Updated daily.
                         </p>
                     </div>
 
