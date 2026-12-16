@@ -11,7 +11,7 @@ from pymongo.errors import DuplicateKeyError
 
 from match_doc import needs_timeline, build_match_fields, build_match_update, add_to_player_grid, player_locations_name, riot_id_update
 from scrape_window import compute_cutoff, is_active, needs_full_scan
-from riot import RiotSession, get_routing_region, PLATFORMS
+from riot import RiotSession, get_routing_region, MATCH_ROUTING, PLATFORMS
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
@@ -39,6 +39,20 @@ MAX_CATCHUP_SECONDS = int(os.getenv("MAX_CATCHUP_SECONDS", str(14 * 24 * 60 * 60
 END_DATE = int(datetime(WRAP_YEAR + 1, 1, 1, tzinfo=timezone.utc).timestamp())
 RUN_STARTED_AT = datetime.now(timezone.utc)
 
+# Set by the manual catch-up (.github/workflows/scraper_catchup.yaml); the hourly
+# run leaves all three unset.
+# SCAN_ROUTINGS: only scan these routing regions, e.g. "americas,asia,sea". Such a
+# run isn't recorded, so the next hourly run still covers the regions left out.
+SCAN_ROUTINGS = {r.strip().lower() for r in os.getenv("SCAN_ROUTINGS", "").split(",") if r.strip()}
+# Share of the Riot rate limit each region's scan may use. The default is small
+# because the hourly run works alongside the consumer and the sign-up API.
+RATE_SHARE = float(os.getenv("SCRAPER_RATE_SHARE") or 0.2)
+# Timelines only feed the kill/death map and cost a second Riot call per match.
+SKIP_TIMELINES = os.getenv("SKIP_TIMELINES", "").lower() == "true"
+# A file listing the players already fully scanned, one puuid per line. A
+# stopped run started again with the same file skips them. Unset: scan everyone.
+PROGRESS_FILE = os.getenv("PROGRESS_FILE", "")
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(threadName)s] %(message)s")
 logger = logging.getLogger("sync")
 
@@ -48,6 +62,11 @@ if not RIOT_API_KEY:
 
 if not MONGO_URI:
     logger.error("MONGO_URI is not set. Check your .env file.")
+    raise SystemExit(1)
+
+if SCAN_ROUTINGS - set(MATCH_ROUTING):
+    logger.error("Unknown SCAN_ROUTINGS %s. Choose from %s.",
+                 sorted(SCAN_ROUTINGS - set(MATCH_ROUTING)), sorted(MATCH_ROUTING))
     raise SystemExit(1)
 
 client = MongoClient(MONGO_URI)
@@ -67,7 +86,8 @@ REQUESTS_PER_SECOND = float(os.getenv("REQUESTS_PER_SECOND", "10.0"))
 # runs about once a day. Its window starts at the last full scan, so games an
 # inactive player played since then are still picked up.
 _last_full = scraper_runs.find_one({"year": WRAP_YEAR, "full": True}, sort=[("started_at", -1)])
-FULL_SCAN = needs_full_scan(RUN_STARTED_AT, _last_full["started_at"] if _last_full else None)
+# A catch-up is for games missed while the scraper was off, so it checks everyone.
+FULL_SCAN = bool(SCAN_ROUTINGS) or needs_full_scan(RUN_STARTED_AT, _last_full["started_at"] if _last_full else None)
 _latest_run = scraper_runs.find_one({"year": WRAP_YEAR}, sort=[("started_at", -1)])
 _last_run = _last_full if FULL_SCAN and _last_full else _latest_run   # no full scan recorded yet: carry on from the last run
 cutoffDate = compute_cutoff(RUN_STARTED_AT, _last_run["started_at"] if _last_run else None,
@@ -82,6 +102,20 @@ scan_puuids = [p["puuid"] for p in tracked_players if FULL_SCAN or is_active(p.g
 newest_names = {}   # puuid -> riot_id_update() from the player's newest match this run
 ddragon_version = None   # for profile icon links; set at start of the run
 names_lock = threading.Lock()   # region threads share newest_names
+progress_lock = threading.Lock()
+
+
+def finished_players():
+    if not PROGRESS_FILE or not os.path.exists(PROGRESS_FILE):
+        return set()
+    with open(PROGRESS_FILE, encoding="utf-8") as f:
+        return set(f.read().split())
+
+
+def mark_finished(puuid):
+    if PROGRESS_FILE:
+        with progress_lock, open(PROGRESS_FILE, "a", encoding="utf-8") as f:
+            f.write(puuid + "\n")
 
 
 def match_id_exists(match_id, puuid):
@@ -155,13 +189,14 @@ def store_match(match_data, timeline_data):
 def scan_region(players):
     """Fetch and store new matches for one routing region's players. Returns (stored, failed)."""
     # Smaller share than the consumer's: the scraper runs alongside it and the sign-up API.
-    rs = RiotSession(RIOT_API_KEY, rps=REQUESTS_PER_SECOND, share=0.2)
+    rs = RiotSession(RIOT_API_KEY, rps=REQUESTS_PER_SECOND, share=RATE_SHARE)
     num_processed = 0
     failed_matches = 0
 
     for user_puuid, region in players:
         offset = 0
         count = 100
+        failed_before = failed_matches
 
         while True:
             try:
@@ -174,6 +209,8 @@ def scan_region(players):
                 break
             if not match_ids:
                 logger.info("No more matches found for %s.", user_puuid)
+                if failed_matches == failed_before:
+                    mark_finished(user_puuid)
                 break
 
             # One query per page instead of one per match: a catch-up window can
@@ -188,7 +225,8 @@ def scan_region(players):
 
                 try:
                     match_data = get_match_data(rs, match_id, region)
-                    timeline_data = get_timeline_data(rs, match_id, region) if needs_timeline(match_data) else {}
+                    wants_timeline = needs_timeline(match_data) and not SKIP_TIMELINES
+                    timeline_data = get_timeline_data(rs, match_id, region) if wants_timeline else {}
                     store_match(match_data, timeline_data)
                     num_processed += 1
                 except Exception as e:
@@ -198,6 +236,21 @@ def scan_region(players):
             offset += count
 
     return num_processed, failed_matches
+
+
+def group_by_routing(puuids):
+    """{routing region: [(puuid, platform)]} for the players this run scans."""
+    by_routing = {}
+    for user_puuid in puuids:
+        region = (puuid_region.get(user_puuid) or "NA1").upper()
+        if region not in PLATFORMS:
+            logger.warning("Skipping %s: unknown region %r", user_puuid, region)
+            continue
+        routing = get_routing_region(region)
+        if SCAN_ROUTINGS and routing not in SCAN_ROUTINGS:
+            continue
+        by_routing.setdefault(routing, []).append((user_puuid, region))
+    return by_routing
 
 
 if __name__ == "__main__":
@@ -226,13 +279,11 @@ if __name__ == "__main__":
 
     # Riot rate-limits each routing region separately, so each region's
     # players are scanned by their own thread with their own request budget.
-    by_routing = {}
-    for user_puuid in scan_puuids:
-        region = (puuid_region.get(user_puuid) or "NA1").upper()
-        if region not in PLATFORMS:
-            logger.warning("Skipping %s: unknown region %r", user_puuid, region)
-            continue
-        by_routing.setdefault(get_routing_region(region), []).append((user_puuid, region))
+    done = finished_players()
+    if done:
+        logger.info("Skipping %d players already finished (%s)", len(done), PROGRESS_FILE)
+    by_routing = group_by_routing([p for p in scan_puuids if p not in done])
+    logger.info("Players per region this run: %s", {r: len(p) for r, p in by_routing.items()})
 
     results = {}   # routing -> (stored, failed)
 
@@ -262,6 +313,8 @@ if __name__ == "__main__":
     # page); skip such matches by ID if that ever gets slow.
     if failed_matches:
         logger.warning("%d match(es) failed; not recording this run so the next one retries them", failed_matches)
+    elif SCAN_ROUTINGS:
+        logger.info("Only scanned %s; not recording this run", sorted(SCAN_ROUTINGS))
     else:
         scraper_runs.insert_one({
             "year": WRAP_YEAR,

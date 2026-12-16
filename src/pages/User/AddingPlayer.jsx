@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import UserIntro from '../../components/slides/UserIntro.jsx';
 import UserIntroFallback from '../../components/slides/UserIntroFallback.jsx';
 import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
+import AdSlot from '../../components/common/AdSlot.jsx';
 
 import { UserResourceProvider } from "../../resources/UserResourceContext.jsx";
 import { trackEvent } from '../../resources/analytics.js';
@@ -256,6 +257,9 @@ export default function AddingPlayer() {
                     </button>
                 </div>
             }
+
+            {/* Under the things a waiting player can act on, and only for someone actually waiting. */}
+            {status && !isFinished && <AdSlot slot={import.meta.env.REACT_APP_ADSENSE_SLOT_WAITING} />}
         </div>
     );
 }

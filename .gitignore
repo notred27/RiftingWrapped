@@ -47,3 +47,4 @@ __pycache__/
 /backend/migrations
 # private maintainer notes
 /docs/private/
+backend/actions/catchup-progress.txt

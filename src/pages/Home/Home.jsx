@@ -14,6 +14,7 @@ import PlayerMarquee from '../../components/common/PlayerMarquee';
 import GenericSearch from '../../components/common/GenericSearch';
 import ErrorBoundary from '../../components/error/ErrorBoundary';
 import JsonLd from '../../components/common/JsonLd.jsx';
+import AdSlot from '../../components/common/AdSlot.jsx';
 import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
 import KofiBadge from './KofiBadge.jsx';
 
@@ -205,6 +206,9 @@ export default function Home() {
             <section className="home-lb-section">
                 <WeeklyTopPlayers />
             </section>
+
+            {/* Below the search and the leaderboard, so it never competes with signing up. */}
+            <AdSlot slot={import.meta.env.REACT_APP_ADSENSE_SLOT_HOME} />
 
             <KofiBadge />
         </>

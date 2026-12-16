@@ -1,8 +1,9 @@
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 
-// Consent Mode v2. These must run before any config. We show no ads, so ad
-// storage stays denied everywhere. Analytics cookies are off by default in the
+// Consent Mode v2. These must run before any config. Analytics never needs the
+// advertising signals, so they stay denied everywhere; the AdSense ads on the
+// home and waiting pages get their consent from Google's own message, not from here. Analytics cookies are off by default in the
 // EEA, UK and Switzerland until the visitor accepts in the consent banner
 // (src/components/common/ConsentBanner.jsx), and on by default elsewhere.
 var NO_ADS = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };

@@ -25,8 +25,8 @@ const PAGES = {
 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
     '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
-// Analytics would count the build as a visit.
-const BLOCKED = /googletagmanager\.com|google-analytics\.com|analytics\.google\.com/;
+// Analytics would count the build as a visit, and ad requests would be wasted impressions.
+const BLOCKED = /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|fundingchoicesmessages\.google\.com|adtrafficquality\.google/;
 
 async function main() {
     const shell = await readFile(join(BUILD, 'index.html'));
