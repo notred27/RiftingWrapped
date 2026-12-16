@@ -53,6 +53,27 @@ def test_signup_starts_the_producer_and_the_consumer():
     assert "inputs" not in gh.call_args_list[1].kwargs["json"]
 
 
+def test_merged_ph2_and_th2_sign_up_on_sg2():
+    for old in ("PH2", "th2"):
+        players = mock.Mock(find_one=mock.Mock(return_value=None),
+                            update_one=mock.Mock(return_value=mock.Mock(upserted_id="new", matched_count=0, modified_count=0)))
+        with mock.patch.object(api, "player_collection", players), \
+             mock.patch.object(api.requests, "get", side_effect=[ACCOUNT, SUMMONER]) as get, \
+             mock.patch.object(api.requests, "post", return_value=resp(204)), \
+             mock.patch.dict(os.environ, {"RIOT_API_KEY": "k"}):
+            r = api.app.test_client().post("/users", data={"displayName": "faker", "tag": "kr1", "region": old})
+        assert r.status_code == 201
+        assert get.call_args_list[1].args[0].startswith("https://sg2.api.riotgames.com/")
+        assert players.update_one.call_args.args[1]["$set"]["region"] == "SG2"
+
+
+def test_lookup_on_a_merged_region_finds_the_sg2_player():
+    players = mock.Mock(find_one=mock.Mock(return_value={"puuid": "P1", "region": "SG2"}))
+    with mock.patch.object(api, "player_collection", players):
+        assert api.app.test_client().get("/users/by-riot-id/Faker/KR1/PH2").status_code == 200
+    assert players.find_one.call_args.args[0]["region"]["$regex"] == "^SG2$"
+
+
 def test_riot_rate_limit_is_waited_out_across_several_retries():
     # The account lookup is throttled twice (waits Riot's 1s and 2s), then succeeds.
     r, get, _ = post([resp(429, headers={"Retry-After": "1"}), resp(429, headers={"Retry-After": "2"}), ACCOUNT, SUMMONER])
