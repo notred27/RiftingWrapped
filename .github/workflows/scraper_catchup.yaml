@@ -1,0 +1,67 @@
+name: Catch-up Match Scraper
+
+# Run by hand to fetch games missed while the hourly scraper was off, for some
+# routing regions only. It has no schedule, and it doesn't count as a scraper run,
+# so the hourly scraper still catches up the other regions later.
+# A run stops at GitHub's 6 hour limit. Run it again to carry on: matches already
+# stored are skipped.
+on:
+  workflow_dispatch:
+    inputs:
+      regions:
+        description: "Routing regions to scan (americas, asia, sea, europe)"
+        required: true
+        default: "americas,asia,sea"
+      lookback_days:
+        description: "Days back to fetch (blank = since the last successful hourly run, at most 14 days)"
+        required: false
+        default: ""
+      rate_share:
+        description: "Share of the Riot rate limit to use (0.05 to 1)"
+        required: true
+        default: "0.5"
+      timelines:
+        description: "Also fetch kill/death map data (about twice as slow)"
+        type: boolean
+        default: false
+
+# Never alongside the hourly scraper: both would fetch the same matches.
+concurrency:
+  group: hourly-scraper
+  cancel-in-progress: false
+
+jobs:
+  run-catchup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+
+    environment: Prod
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/actions/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r backend/actions/requirements.txt
+
+      - name: Run catch-up
+        env:
+            RIOT_API_KEY: ${{ secrets.RIOT_API_KEY || secrets.REACT_APP_API_KEY }}
+            MONGO_URI: ${{ secrets.MONGO_URI }}
+            WRAP_YEAR: ${{ vars.WRAP_YEAR }}
+            SCAN_ROUTINGS: ${{ inputs.regions }}
+            SCRAPER_RATE_SHARE: ${{ inputs.rate_share }}
+            SKIP_TIMELINES: ${{ !inputs.timelines }}
+            LOOKBACK_DAYS: ${{ inputs.lookback_days }}
+        run: |
+          if [ -n "$LOOKBACK_DAYS" ]; then export LOOKBACK_SECONDS=$((LOOKBACK_DAYS * 86400)); fi
+          exec python backend/actions/fetch-and-store.py
