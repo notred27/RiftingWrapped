@@ -157,6 +157,12 @@ except Exception:
     print("Warning: couldn't fetch ddragon version at startup.")
 
 
+# Riot merged the Philippines and Thailand servers into SG2: ph2/th2.api.riotgames.com
+# no longer resolve, so every sign-up on them failed with a 502. Old links and
+# saved region choices may still send them; treat them as SG2.
+MERGED_REGIONS = {"PH2": "SG2", "TH2": "SG2"}
+
+
 # Helper translation for regions
 def get_routing_region(region: str) -> str:
     region = (region or "").upper()
@@ -416,6 +422,7 @@ def get_user_info(puuid):
 
 @app.route('/users/by-riot-id/<displayName>/<tag>/<region>', methods=['GET'])
 def get_user_info_by_name(displayName, tag, region):
+    region = MERGED_REGIONS.get(region.strip().upper(), region)
     query = {
         "displayName": {"$regex": f"^{re.escape(displayName)}$", "$options": "i"},
         "tag": {"$regex": f"^{re.escape(tag)}$", "$options": "i"},
@@ -511,6 +518,7 @@ def add_by_display_name():
     displayName = displayName.strip()
     tag = tag.strip()
     region = region.strip().upper()
+    region = MERGED_REGIONS.get(region, region)
 
     # Reject garbage regions before spending a Riot API call on them.
     VALID_REGIONS = {
