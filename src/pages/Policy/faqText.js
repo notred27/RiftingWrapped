@@ -62,7 +62,7 @@ export const FAQ_TEXT = {
         ],
     },
     ko: {
-        title: '자주 묻는 질문: 롤 연말결산은 어떻게 만들어지나요 | Rifting Wrapped',
+        title: '롤 연말결산 자주 묻는 질문 | Rifting Wrapped',
         description: 'Rifting Wrapped가 롤 연말결산을 만드는 방법: 통계 출처, 걸리는 시간, 개인정보, 공유 방법을 알려드려요.',
         heading: '자주 묻는 질문',
         subtitle: 'Rifting Wrapped가 어떻게 작동하는지, 통계는 어디서 오는지, 무엇을 저장하는지 알려드려요.',

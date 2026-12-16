@@ -82,8 +82,9 @@ export const HOME_TEXT = {
         join: (c) => `Hơn ${c} người chơi đã theo dõi thống kê của mình`,
     },
     ko: {
-        title: (y) => `Rifting Wrapped ${y} | 롤 연말결산 · 리그 오브 레전드 Wrapped`,
-        description: (y) => `${y} 롤 연말결산: 가장 많이 한 챔피언, 최고와 최악의 게임, 플레이 시간까지 한눈에 보고 공유하세요. 무료 롤 전적 통계, 매일 업데이트.`,
+        // Naver shows at most 40 characters of a title and 80 of a description.
+        title: (y) => `롤 연말결산 ${y} | Rifting Wrapped`,
+        description: (y) => `${y} 롤 연말결산: 모스트 챔피언, 최고와 최악의 게임, 플레이 시간을 한눈에. 무료 롤 전적 통계, 매일 업데이트.`,
         ogDescription: (y) => `나의 ${y}년 롤: 모스트 챔피언, 최고(와 최악)의 게임, 그리고 소환사의 협곡에서 보낸 시간.`,
         noticeLabel: '접속자 많음:',
         notice: '현재 새로 만드는 Wrapped는 최근 50게임부터 시작합니다. KR 서버는 보통 유럽 서버보다 훨씬 빨리 준비됩니다.',
