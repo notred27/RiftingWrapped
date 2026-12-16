@@ -15,6 +15,10 @@ Anything it turns away stays saved and is tried again later. Needs:
                      (the domain must be verified in Resend)
 Without RESEND_API_KEY nothing is sent; sign-ups wait (and expire after 14
 days via the collection's TTL index).
+
+Each sent email adds 1 to a count in the email-stats collection, per UTC hour
+and match routing region, so the ops dashboard can chart emails sent. The
+counts hold no address or player.
 """
 
 import html
@@ -22,8 +26,11 @@ import logging
 import os
 import threading
 import time
+from datetime import datetime, timezone
 
 import requests
+
+from riot import get_routing_region
 
 logger = logging.getLogger("notify")
 
@@ -121,6 +128,20 @@ def _send(api_key: str, to: str, subject: str, text: str, body: str) -> bool:
     return False
 
 
+def _count_sent(db, region):
+    """Add one to this hour's sent-email count for the player's routing region. Never raises."""
+    try:
+        hour = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+        routing = get_routing_region(region or "NA1")
+        db["email-stats"].update_one(
+            {"_id": f"{hour.strftime('%Y-%m-%dT%H')}|{routing}"},
+            {"$inc": {"sent": 1}, "$setOnInsert": {"hour": hour, "routing": routing}},
+            upsert=True,
+        )
+    except Exception:
+        logger.exception("Couldn't count a sent ready email")
+
+
 def send_ready_emails(db, puuid=None):
     """
     Email everyone waiting on a player whose Wrapped is now ready (just
@@ -142,7 +163,7 @@ def send_ready_emails(db, puuid=None):
 
         players = db["tracked-players"]
         for sub in pending:
-            player = players.find_one({"puuid": sub["puuid"]}, {"status": 1, "displayName": 1})
+            player = players.find_one({"puuid": sub["puuid"]}, {"status": 1, "displayName": 1, "region": 1})
             if not player:
                 notifications.delete_one({"_id": sub["_id"]})   # player was removed
                 continue
@@ -169,6 +190,7 @@ def send_ready_emails(db, puuid=None):
                     sent = False
                 if sent:
                     notifications.delete_one({"_id": sub["_id"]})
+                    _count_sent(db, player.get("region"))
                     logger.info("Sent ready email for player %s", sub["puuid"])
             finally:
                 with _lock:

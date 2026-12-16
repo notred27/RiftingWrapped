@@ -9,7 +9,7 @@ def fake_db(subs, players):
     notifications, tracked = mock.Mock(), mock.Mock()
     notifications.find.return_value = subs
     tracked.find_one.side_effect = lambda q, proj=None: players.get(q["puuid"])
-    return {"ready-notifications": notifications, "tracked-players": tracked}, notifications
+    return {"ready-notifications": notifications, "tracked-players": tracked, "email-stats": mock.Mock()}, notifications
 
 
 SUBS = [
@@ -32,6 +32,27 @@ def test_ready_player_is_emailed_once_and_the_address_deleted():
     send, deleted = run(send_result=True)
     assert [c.args[1] for c in send.call_args_list] == ["a@x.com"]   # not the player still waiting
     assert deleted == {1, 3}                                          # sent, and the removed player's sign-up
+
+
+def test_each_sent_email_is_counted_by_hour_and_routing_region_without_the_address():
+    players = {"ready": {"status": "done", "displayName": "Faker", "region": "EUW1"}, "waiting": {"status": "pending"}}
+    db, _ = fake_db(SUBS, players)
+    with mock.patch.dict(os.environ, {"RESEND_API_KEY": "k"}), mock.patch.object(notify, "_send", return_value=True):
+        notify.send_ready_emails(db)
+    stats = db["email-stats"].update_one
+    assert stats.call_count == 1                                      # only the one actually sent
+    key, update = stats.call_args.args
+    assert key["_id"].endswith("|europe") and update["$inc"] == {"sent": 1}
+    assert update["$setOnInsert"]["routing"] == "europe" and stats.call_args.kwargs["upsert"]
+    assert "@" not in str(stats.call_args) and "ready" not in str(stats.call_args)
+
+
+def test_a_failed_count_still_deletes_the_sent_address():
+    db, notifications = fake_db(SUBS, PLAYERS)
+    db["email-stats"].update_one.side_effect = Exception("db down")
+    with mock.patch.dict(os.environ, {"RESEND_API_KEY": "k"}), mock.patch.object(notify, "_send", return_value=True):
+        notify.send_ready_emails(db)
+    assert {c.args[0]["_id"] for c in notifications.delete_one.call_args_list} == {1, 3}
 
 
 def test_failed_send_keeps_the_address_for_the_next_run():
