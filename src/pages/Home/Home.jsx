@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { Helmet } from 'react-helmet-async';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { fetchCached } from '../../resources/fetchCached';
 import { trackEvent } from '../../resources/analytics';
@@ -17,6 +17,8 @@ import JsonLd from '../../components/common/JsonLd.jsx';
 import AdSlot from '../../components/common/AdSlot.jsx';
 import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
 import KofiBadge from './KofiBadge.jsx';
+import { HOME_TEXT } from './homeText.js';
+import { LOCALES, LanguageLinks, alternateLinks, localePath } from '../../resources/locales.jsx';
 
 
 import bg_image from '../../images/Jax_0.webp';
@@ -54,7 +56,12 @@ const HOME_JSON_LD = {
 };
 
 
-export default function Home() {
+const HOME_FAQ_LINK = { es: 'Preguntas frecuentes', pt: 'Perguntas frequentes', vi: 'Câu hỏi thường gặp', ko: '자주 묻는 질문' };
+
+
+/** The home page, in English or one of the translated landing pages (`lang`, see resources/locales.jsx). */
+export default function Home({ lang = 'en' }) {
+    const t = HOME_TEXT[lang];
     const [numUsers, setNumUsers] = useState(Number(import.meta.env.REACT_APP_USER_COUNT) || 920);
     const [selectedPlayer, setSelectedPlayer] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -83,17 +90,17 @@ export default function Home() {
             const riotId = parseRiotId(document.getElementById("nameInput").value);
 
             if (!riotId) {
-                setSelectedPlayer("Enter your Riot ID as Game Name#Tag (e.g. Faker#KR1).");
+                setSelectedPlayer(t.idHelp);
                 setIsLoading(false);
                 return;
             }
 
             const [displayName, tag] = riotId;
             setSelectedPlayer(displayName);
-            trackEvent('search_submit', { region });
+            trackEvent('search_submit', { region, lang });
 
             const { puuid, status } = await findOrRegisterPlayer(displayName, tag, region,
-                () => setSelectedPlayer(`Registering ${displayName}... this can take a minute.`));
+                () => setSelectedPlayer(t.registering(displayName)));
 
             trackEvent('search_success', { region, ready: isWrapReady(status), mode });
             rememberMyPlayer(puuid);
@@ -112,13 +119,14 @@ export default function Home() {
     return (
         <>
             <Helmet defer={false}>
-                <link rel="canonical" href={`https://www.riftingwrapped.com/`} />
-                <title>{`Rifting Wrapped ${WRAP_YEAR} | League of Legends Wrapped & LoL Stats`}</title>
-                <meta name="description" content={`Your League of Legends Wrapped and ${WRAP_YEAR} recap: top champions, best and worst games, hours played and a shareable year in review. Free LoL stats, updated daily.`} />
+                <html lang={LOCALES[lang].hreflang} />
+                {alternateLinks(lang)}
+                <title>{t.title(WRAP_YEAR)}</title>
+                <meta name="description" content={t.description(WRAP_YEAR)} />
 
-                <meta property="og:title" content={`Rifting Wrapped ${WRAP_YEAR} | League of Legends Wrapped & LoL Stats`} />
-                <meta property="og:description" content={`Your LoL year in review: top champions, best (and worst) games, and exactly how many hours you've spent on the Rift in ${WRAP_YEAR}.`} />
-                <meta property="og:url" content="https://www.riftingwrapped.com/" />
+                <meta property="og:title" content={t.title(WRAP_YEAR)} />
+                <meta property="og:description" content={t.ogDescription(WRAP_YEAR)} />
+                <meta property="og:url" content={`https://www.riftingwrapped.com${localePath(lang)}`} />
 
                 <link
                     rel="preload"
@@ -128,11 +136,11 @@ export default function Home() {
                     fetchpriority="high"
                 />
             </Helmet>
-            <JsonLd data={HOME_JSON_LD} />
+            {lang === 'en' && <JsonLd data={HOME_JSON_LD} />}
 
             {/* Temporary: remove once new players get their whole year again. */}
             <p className="home-notice">
-                <strong>High traffic:</strong> new Wrappeds currently start from your newest 50 games. On European servers they may take two to three days to be ready; other regions are usually much quicker. We hope to add older games once traffic settles.
+                <strong>{t.noticeLabel}</strong> {t.notice}
             </p>
 
             <div className="heroContainer">
@@ -140,9 +148,9 @@ export default function Home() {
                 <div className="hero-main">
                 <div className="heroText">
                     <div className="hero-copy">
-                        <h1>Your Stats on the Rift, <span className="hero-title-accent">Unwrapped</span></h1>
+                        <h1>{t.heading}<span className="hero-title-accent">{t.headingAccent}</span></h1>
                         <p style={{textWrap:"pretty"}}>
-                            How many hours have you really spent on League? Enter your Riot ID for a LoL recap of your champs, best and worst games, and time on the Rift: your {WRAP_YEAR} year in review, or just this week. Updated daily.
+                            {t.intro(WRAP_YEAR)}
                         </p>
                     </div>
 
@@ -150,9 +158,9 @@ export default function Home() {
                     <div className="hero-form-wrap">
 
                         <form onSubmit={fetchPlayer} className="searchForm">
-                            <div className="hero-mode" role="group" aria-label="Recap length">
-                                <button type="button" aria-pressed={mode === 'year'} onClick={() => setMode('year')}>{WRAP_YEAR} Wrapped</button>
-                                <button type="button" aria-pressed={mode === 'week'} onClick={() => setMode('week')}>This week</button>
+                            <div className="hero-mode" role="group" aria-label={t.modeLabel}>
+                                <button type="button" aria-pressed={mode === 'year'} onClick={() => setMode('year')}>{t.modeYear(WRAP_YEAR)}</button>
+                                <button type="button" aria-pressed={mode === 'week'} onClick={() => setMode('week')}>{t.modeWeek}</button>
                             </div>
                             <div className="hero-search-row">
                                 <span className="hero-search-box">
@@ -161,15 +169,15 @@ export default function Home() {
                                     <span className="hero-search-corner hero-search-corner--bl" />
                                     <span className="hero-search-corner hero-search-corner--br" /> */}
                                     <ErrorBoundary fallback={(err) => <GenericSearch error={err} />}>
-                                        <UserSearchBar />
+                                        <UserSearchBar placeholder={t.placeholder} defaultRegion={LOCALES[lang].region()} />
                                     </ErrorBoundary>
                                 </span>
 
                                 <button type="submit" id="submitBtn" className="btn btn--primary btn--pill">
                                     {/* Both labels are laid out so the button keeps the wider one's size; only the current one shows. */}
                                     <span className="submit-labels">
-                                        <span className={mode === 'year' ? '' : 'is-hidden'}>Unwrap my stats</span>
-                                        <span className={mode === 'week' ? '' : 'is-hidden'}>Unwrap my week</span>
+                                        <span className={mode === 'year' ? '' : 'is-hidden'}>{t.submitYear}</span>
+                                        <span className={mode === 'week' ? '' : 'is-hidden'}>{t.submitWeek}</span>
                                     </span>
                                 </button>
                             </div>
@@ -181,7 +189,7 @@ export default function Home() {
                         {isLoading &&
 
                             <p className="loading-text">
-                                Loading {selectedPlayer}'s stats…
+                                {t.loading(selectedPlayer)}
                             </p>
 
                         }
@@ -193,7 +201,7 @@ export default function Home() {
                 <div className="marquee-section">
                     <div className="marquee-frame">
                         <h2 className="hero-join-line">
-                            Join over {numUsers >= 1000 ? `${(Math.floor(numUsers / 100) / 10).toFixed(1)}k` : numUsers} players already tracking their stats
+                            {t.join(numUsers >= 1000 ? `${(Math.floor(numUsers / 100) / 10).toFixed(1)}k` : numUsers)}
                         </h2>
                         <div className="marquee-clip">
                             <PlayerMarquee />
@@ -209,6 +217,11 @@ export default function Home() {
 
             {/* Below the search and the leaderboard, so it never competes with signing up. */}
             <AdSlot slot={import.meta.env.REACT_APP_ADSENSE_SLOT_HOME} />
+
+            <div className="home-lang">
+                <LanguageLinks current={lang} />
+                {lang !== 'en' && <Link to={localePath(lang, '/faq')}>{HOME_FAQ_LINK[lang]}</Link>}
+            </div>
 
             <KofiBadge />
         </>

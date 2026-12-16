@@ -7,6 +7,7 @@ import ConsentBanner from './components/common/ConsentBanner.jsx';
 import SiteFooter from './components/layout/SiteFooter.jsx';
 import SiteHeader from './components/layout/SiteHeader.jsx';
 import { usePageTracking } from './resources/usePageTracking.js';
+import { LOCALES, TRANSLATED } from './resources/locales.jsx';
 
 const Home = lazy(() => import('./pages/Home/Home.jsx'));
 const FAQ = lazy(() => import('./pages/Policy/FAQ.jsx'));
@@ -52,6 +53,8 @@ export default function App() {
         <>
             {/* Link-preview card for every page; pages with their own (player cards) override it. */}
             <Helmet>
+                {/* Pages in another language set their own. */}
+                <html lang="en" />
                 <meta property="og:image" content="https://www.riftingwrapped.com/og-home.jpg" />
                 <meta property="og:image:width" content="1200" />
                 <meta property="og:image:height" content="630" />
@@ -73,6 +76,11 @@ export default function App() {
                         <Route path="/leaderboards" element={<Leaderboards />} />
                         <Route path="/leaderboards/:boardId" element={<FriendBoard />} />
                         <Route path="/faq" element={<FAQ />} />
+                        {/* Translated landing pages; `key` remounts the page when switching language. */}
+                        {TRANSLATED.flatMap((lang) => [
+                            <Route key={lang} path={LOCALES[lang].prefix} element={<Home key={lang} lang={lang} />} />,
+                            <Route key={`${lang}-faq`} path={`${LOCALES[lang].prefix}/faq`} element={<FAQ key={lang} lang={lang} />} />,
+                        ])}
                         <Route path="/how-it-works" element={<HowItWorks />} />
                         <Route path="/about" element={<About />} />
                         <Route path="/terms" element={<TOS />} />

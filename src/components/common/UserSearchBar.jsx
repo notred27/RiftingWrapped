@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_LIMIT = 5;
 
-export default function UserSearchBar() {
+export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRegion = "NA1" }) {
     const [query, setQuery] = useState("");
     const [visible, setVisible] = useState(false);
     const [highlightIndex, setHighlightIndex] = useState(-1);
@@ -112,7 +112,7 @@ export default function UserSearchBar() {
                     name="summoner-search"
                     autoComplete="off"
                     value={query}
-                    placeholder={"Game Name#Tag"}
+                    placeholder={placeholder}
                     onFocus={() => setVisible(true)}
                     onBlur={() => setTimeout(() => setVisible(false), 120)}
                     onChange={(e) => {
@@ -170,7 +170,7 @@ export default function UserSearchBar() {
 
             <span className="region-picker">
                 <svg className="region-picker__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                <select defaultValue="NA1" aria-label="Region" id="regionSelect">
+                <select defaultValue={defaultRegion} aria-label="Region" id="regionSelect">
                     <option value="BR1">BR1</option>
                     <option value="EUN1">EUN1</option>
                     <option value="EUW1">EUW1</option>
