@@ -69,7 +69,7 @@ export default function About() {
                     <article className="policySection">
                         <h2>Running it as a side project</h2>
                         <p>
-                            I look after the site in my spare time. It's free to use and has no ads. How fast it can
+                            I look after the site in my spare time. It's free to use and supported by a few ads and donations. How fast it can
                             fetch matches is limited by Riot's API rate limits, so when many people sign up at once,
                             a new Wrapped can take a while to be ready. <Link to="/how-it-works">How it works</Link>{" "}
                             explains more.

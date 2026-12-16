@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import "./Policy.css";
 
-const LAST_UPDATED = "December 3, 2026";
+const LAST_UPDATED = "December 12, 2026";
 const CONTACT_EMAIL = "support@riftingwrapped.com";
 
 export default function PrivacyPolicy() {
@@ -55,6 +55,14 @@ export default function PrivacyPolicy() {
                             player's page or a friends board, that address contains the player's identifier or the
                             board's invite code.
                         </p>
+                        <p><strong>Advertising.</strong> The home page and the page you wait on while your
+                            Wrapped is built show ads served by Google AdSense. To choose and measure ads, Google
+                            may use cookies and similar technologies and receive your IP address and information
+                            about your browser and device. In the EEA, the UK and Switzerland, Google asks for
+                            your consent in its own message before ads use cookies. We don't pass Google your Riot ID
+                            or your searches, and we give it the page's address without the player's identifier.
+                            Google's ad code still runs in your browser on those pages, so we can't see or control
+                            everything it collects.</p>
                         <p><strong>Email address (optional).</strong> If you ask to be told when a Wrapped is
                             ready, we use your address only to send that one notification. We don't add you to a
                             mailing list.</p>
@@ -130,6 +138,7 @@ export default function PrivacyPolicy() {
                             <li><strong>MongoDB Atlas, on Amazon Web Services:</strong> stores our database</li>
                             <li><strong>GitHub:</strong> runs the jobs that fetch and process match data</li>
                             <li><strong>Google Analytics:</strong> usage statistics</li>
+                            <li><strong>Google AdSense:</strong> shows the ads on the home and waiting pages</li>
                             <li><strong>Resend:</strong> sends the "your Wrapped is ready" email</li>
                             <li><strong>ImprovMX and our email provider:</strong> deliver messages you send us</li>
                         </ul>
@@ -139,7 +148,8 @@ export default function PrivacyPolicy() {
                             sites, such as a match on Mobalytics, send you to services with their own privacy
                             policies.
                         </p>
-                        <p>We don't sell personal information, and we don't share it for targeted advertising.</p>
+                        <p>We don't sell personal information. The only advertising data involved is what Google
+                            collects from your browser to show ads on the pages that carry them; see section 6.</p>
                     </article>
 
                     <article className="policySection">
@@ -167,10 +177,17 @@ export default function PrivacyPolicy() {
                             analytics cookies off.
                         </p>
                         <p>
-                            <strong>Tracking across other sites.</strong> We show no ads and keep Google's
-                            advertising storage and ad personalization turned off. Google handles analytics data
-                            under its own privacy policy, and we don't control what it or other companies collect
-                            about you on other websites.
+                            <strong>Advertising cookies.</strong> Google AdSense, which serves the ads on our home
+                            and waiting pages, may set its own cookies. If you're in the EEA, the UK or Switzerland,
+                            Google's consent message appears on those pages and ads don't use cookies unless you
+                            agree. You can block cookies in your browser at any time, and manage ad personalization at
+                            {" "}<a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google's ad settings</a>.
+                        </p>
+                        <p>
+                            <strong>Tracking across other sites.</strong> We keep Google Analytics' advertising
+                            storage and ad personalization turned off. Google handles advertising and analytics
+                            data under its own privacy policy, and we don't control what it or other companies
+                            collect about you on other websites.
                         </p>
                     </article>
 
