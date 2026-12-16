@@ -43,3 +43,12 @@ describe('translated landing pages', () => {
         expect(zone('America/Bogota')).toBe('LA1');
     });
 });
+
+describe('Korean pages', () => {
+    // Naver Search Advisor flags titles over 40 characters and descriptions over 80.
+    it('fit Naver title and description limits', () => {
+        const ko = HOME_TEXT.ko, y = 2026;
+        for (const title of [ko.title(y), FAQ_TEXT.ko.title]) expect([...title].length, title).toBeLessThanOrEqual(40);
+        for (const desc of [ko.description(y), ko.ogDescription(y), FAQ_TEXT.ko.description]) expect([...desc].length, desc).toBeLessThanOrEqual(80);
+    });
+});
