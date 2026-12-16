@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://www.riftingwrapped.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/"/>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -13,6 +19,12 @@
   </url>
   <url>
     <loc>https://www.riftingwrapped.com/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt/faq"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi/faq"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/faq"/>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -35,5 +47,93 @@
     <loc>https://www.riftingwrapped.com/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://www.riftingwrapped.com/es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/"/>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.riftingwrapped.com/es/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt/faq"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi/faq"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/faq"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.riftingwrapped.com/pt</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/"/>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.riftingwrapped.com/pt/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt/faq"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi/faq"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/faq"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.riftingwrapped.com/vi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/"/>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.riftingwrapped.com/vi/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt/faq"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi/faq"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/faq"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.riftingwrapped.com/ko</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/"/>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.riftingwrapped.com/ko/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.riftingwrapped.com/pt/faq"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://www.riftingwrapped.com/vi/faq"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://www.riftingwrapped.com/ko/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.riftingwrapped.com/faq"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
 </urlset>

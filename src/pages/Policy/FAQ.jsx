@@ -1,6 +1,10 @@
 import { Helmet } from 'react-helmet-async';
 
+import { Link } from 'react-router-dom';
+
 import JsonLd from '../../components/common/JsonLd.jsx';
+import { LOCALES, LanguageLinks, alternateLinks, localePath } from '../../resources/locales.jsx';
+import { FAQ_TEXT } from './faqText.js';
 
 import "./Policy.css"
 
@@ -52,13 +56,25 @@ const DEFAULT_FAQ = [
 ];
 
 
-export default function FAQ({ items = DEFAULT_FAQ }) {
+const EN = {
+    title: 'FAQ: How League of Legends Wrapped Works | Rifting Wrapped',
+    description: 'How Rifting Wrapped builds your League of Legends Wrapped: where the stats come from, how long it takes, privacy, and sharing your LoL year in review.',
+    heading: 'Frequently asked questions',
+    subtitle: 'How Rifting Wrapped works, where the stats come from, and what we store.',
+};
+
+
+/** The FAQ, in English or one of the translated languages (`lang`, see resources/locales.jsx). */
+export default function FAQ({ lang = 'en', items }) {
+    const t = lang === 'en' ? EN : FAQ_TEXT[lang];
+    items = items ?? (lang === 'en' ? DEFAULT_FAQ : t.items);
     return (
         <>
             <Helmet defer={false}>
-                <title>FAQ: How League of Legends Wrapped Works | Rifting Wrapped</title>
-                <meta name="description" content="How Rifting Wrapped builds your League of Legends Wrapped: where the stats come from, how long it takes, privacy, and sharing your LoL year in review." />
-                <link rel="canonical" href={`https://www.riftingwrapped.com/faq`} />
+                <html lang={LOCALES[lang].hreflang} />
+                <title>{t.title}</title>
+                <meta name="description" content={t.description} />
+                {alternateLinks(lang, '/faq')}
             </Helmet>
             <JsonLd data={{
                 '@context': 'https://schema.org',
@@ -72,8 +88,8 @@ export default function FAQ({ items = DEFAULT_FAQ }) {
 
             <main className="policyContainer">
                 <header className="policyHeader">
-                    <h1>Frequently asked questions</h1>
-                    <p className="policySubtitle">How Rifting Wrapped works, where the stats come from, and what we store.</p>
+                    <h1>{t.heading}</h1>
+                    <p className="policySubtitle">{t.subtitle}</p>
                 </header>
 
                 <section className="policyBody">
@@ -85,6 +101,10 @@ export default function FAQ({ items = DEFAULT_FAQ }) {
                     ))}
                 </section>
 
+                <footer className="policyBody">
+                    {lang !== 'en' && <p><Link to={localePath(lang)}>{t.back}</Link></p>}
+                    <LanguageLinks current={lang} page="/faq" />
+                </footer>
             </main>
         </>
     );

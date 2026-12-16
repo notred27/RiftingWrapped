@@ -55,6 +55,46 @@
     "target": "/prerender/terms.html"
   },
   {
+    "source": "/es",
+    "status": "200",
+    "target": "/prerender/es.html"
+  },
+  {
+    "source": "/es/faq",
+    "status": "200",
+    "target": "/prerender/es-faq.html"
+  },
+  {
+    "source": "/pt",
+    "status": "200",
+    "target": "/prerender/pt.html"
+  },
+  {
+    "source": "/pt/faq",
+    "status": "200",
+    "target": "/prerender/pt-faq.html"
+  },
+  {
+    "source": "/vi",
+    "status": "200",
+    "target": "/prerender/vi.html"
+  },
+  {
+    "source": "/vi/faq",
+    "status": "200",
+    "target": "/prerender/vi-faq.html"
+  },
+  {
+    "source": "/ko",
+    "status": "200",
+    "target": "/prerender/ko.html"
+  },
+  {
+    "source": "/ko/faq",
+    "status": "200",
+    "target": "/prerender/ko-faq.html"
+  },
+  {
     "source": "/<*>",
     "status": "404-200",
     "target": "/index.html"
