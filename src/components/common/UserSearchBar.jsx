@@ -171,21 +171,21 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
             <span className="region-picker">
                 <svg className="region-picker__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 <select defaultValue={defaultRegion} aria-label="Region" id="regionSelect">
-                    <option value="BR1">BR1</option>
-                    <option value="EUN1">EUN1</option>
-                    <option value="EUW1">EUW1</option>
-                    <option value="JP1">JP1</option>
+                    <option value="BR1">BR</option>
+                    <option value="EUN1">EUNE</option>
+                    <option value="EUW1">EUW</option>
+                    <option value="JP1">JP</option>
                     <option value="KR">KR</option>
-                    <option value="LA1">LA1</option>
-                    <option value="LA2">LA2</option>
-                    <option value="ME1">ME1</option>
-                    <option value="NA1">NA1</option>
-                    <option value="OC1">OC1</option>
+                    <option value="LA1">LAN</option>
+                    <option value="LA2">LAS</option>
+                    <option value="ME1">ME</option>
+                    <option value="NA1">NA</option>
+                    <option value="OC1">OCE</option>
                     <option value="RU">RU</option>
-                    <option value="SG2">SG2</option>
-                    <option value="TR1">TR1</option>
-                    <option value="TW2">TW2</option>
-                    <option value="VN2">VN2</option>
+                    <option value="SG2">SEA</option>
+                    <option value="TR1">TR</option>
+                    <option value="TW2">TW</option>
+                    <option value="VN2">VN</option>
                 </select>
             </span>
 

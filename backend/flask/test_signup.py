@@ -19,7 +19,7 @@ ACCOUNT = resp(200, {"puuid": "P1", "gameName": "Faker", "tagLine": "KR1"})
 SUMMONER = resp(200, {"summonerLevel": 512, "profileIconId": 29})
 
 
-def post(riot_responses, existing=None, gh_status=204):
+def post(riot_responses, existing=None, gh_status=204, region="KR"):
     players = mock.Mock()
     players.find_one.return_value = existing
     players.update_one.return_value = mock.Mock(upserted_id=None if existing else "new", matched_count=0, modified_count=0)
@@ -28,7 +28,7 @@ def post(riot_responses, existing=None, gh_status=204):
          mock.patch.object(api.requests, "post", return_value=resp(gh_status)), \
          mock.patch.object(api.time, "sleep"), \
          mock.patch.dict(os.environ, {"RIOT_API_KEY": "k"}):
-        r = api.app.test_client().post("/users", data={"displayName": "faker", "tag": "kr1", "region": "KR"})
+        r = api.app.test_client().post("/users", data={"displayName": "faker", "tag": "kr1", "region": region})
     return r, get, players
 
 
@@ -94,6 +94,41 @@ def test_a_long_retry_after_gives_up_at_once_instead_of_holding_the_worker():
 def test_riot_404_is_not_retried():
     r, get, _ = post([resp(404)])
     assert r.status_code == 404 and get.call_count == 1
+
+
+def test_wrong_region_signs_up_on_the_server_the_account_is_on():
+    # Picked LA1 (LAN), but the account plays on LA2 (LAS): NA1 is tried first, then LA2.
+    r, get, players = post([ACCOUNT, resp(404), resp(404), SUMMONER], region="LA1")
+    assert r.status_code == 201
+    assert r.get_json()["region"] == "LA2" and r.get_json()["corrected_from"] == "LA1"
+    assert [c.args[0].split(".")[0] for c in get.call_args_list[1:]] == ["https://la1", "https://na1", "https://la2"]
+    update = players.update_one.call_args.args[1]["$set"]
+    assert update["region"] == "LA2" and update["level"] == 512
+
+
+def test_region_search_stays_inside_the_routing_and_skips_busy_servers():
+    # EUW1 picked; EUN1 is rate limited (skipped, not retried); TR1 has the account.
+    r, get, _ = post([ACCOUNT, resp(404), resp(429), SUMMONER], region="EUW1")
+    assert r.status_code == 201 and r.get_json()["region"] == "TR1"
+    assert get.call_count == 4
+
+
+def test_no_nearby_server_has_the_account_is_still_a_404():
+    r, get, players = post([ACCOUNT, resp(404)] + [resp(404)] * 4, region="NA1")
+    assert r.status_code == 404 and "servers near it" in r.get_json()["message"]
+    assert get.call_count == 6 and not players.update_one.called
+
+
+def test_region_search_gives_up_when_its_time_is_spent():
+    clock = iter([0, 0, 11])   # start, first server, then past the budget
+    with mock.patch.object(api.time, "monotonic", side_effect=lambda: next(clock)):
+        r, get, _ = post([ACCOUNT, resp(404), resp(404)], region="KR")
+    assert r.status_code == 404 and get.call_count == 3
+
+
+def test_correct_region_is_not_reported_as_corrected():
+    r, _, _ = post([ACCOUNT, SUMMONER])
+    assert r.get_json()["region"] == "KR" and r.get_json()["corrected_from"] is None
 
 
 def test_existing_player_is_a_409():

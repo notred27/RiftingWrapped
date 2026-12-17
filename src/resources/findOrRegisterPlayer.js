@@ -29,8 +29,14 @@ export async function findOrRegisterPlayer(displayName, tag, region, onRegisteri
             trackEvent('register_fail', { region, status: addResponse.status, reason: addBody?.error || 'unknown' });
             throw new Error(addBody?.message || "Failed to find user. Please check that your name and region are correct.");
         }
+        if (addBody?.corrected_from) {
+            // Picked the wrong server (e.g. LA1 for a LAS account); the API signed them up on the right one.
+            trackEvent('region_corrected', { region: addBody.corrected_from, to: addBody.region });
+        }
 
-        response = await fetch(lookupUrl);
+        // By puuid: the player may be stored under another region than the one picked.
+        const puuid = addBody?.puuid || addBody?.user?.puuid;
+        response = await fetch(puuid ? `${apiUrl}/users/${encodeURIComponent(puuid)}` : lookupUrl);
     }
 
     if (!response.ok) throw new Error("User could not be fetched after creation.");
