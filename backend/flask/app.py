@@ -472,6 +472,40 @@ def riot_get(url, riot_key):
     return r
 
 
+# Where to look when an account isn't on the server the visitor picked: the other
+# servers sharing its Riot routing, most-played first.
+NEARBY_SERVERS = {
+    "americas": ["NA1", "LA2", "LA1", "BR1", "OC1"],
+    "europe": ["EUW1", "EUN1", "TR1", "ME1", "RU"],
+    "asia": ["SG2", "VN2", "TW2", "KR", "JP1"],
+}
+REGION_SEARCH_BUDGET = 10   # seconds: the sign-up must stay well inside gunicorn's 30s
+
+
+def _find_player_server(puuid, picked, riot_key):
+    """(server, summoner response) for the nearby server the account is on, or None.
+
+    One attempt per server and no retries: a busy or unreachable server is
+    skipped, and the search stops once its time budget is spent.
+    """
+    started = time.monotonic()
+    for server in NEARBY_SERVERS.get(get_routing_region(picked), []):
+        if server == picked:
+            continue
+        if time.monotonic() - started > REGION_SEARCH_BUDGET:
+            break
+        try:
+            r = requests.get(
+                f"https://{server.lower()}.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/{puuid}",
+                headers={"X-Riot-Token": riot_key}, timeout=RIOT_TIMEOUT,
+            )
+        except requests.RequestException:
+            continue
+        if r.status_code == 200:
+            return server, r
+    return None
+
+
 def riot_error(r, what):
     """Response for a Riot call that came back neither 200 nor 404."""
     logger.warning("Riot %s returned %s: %s", what, r.status_code, r.text[:200])
@@ -570,11 +604,20 @@ def add_by_display_name():
         logger.exception("Riot summoner check failed for %s (%s)", puuid, region)
         return jsonify({"error": "Bad Gateway", "message": "Failed to contact Riot API"}), 502
 
+    corrected_from = None
     if sr.status_code == 404:
-        return jsonify({
-            "error": "Not Found",
-            "message": f"{displayName}#{tag} was found, but has no account on region '{region}'. Double-check your region."
-        }), 404
+        # The Riot ID exists, so the region is wrong: most often LAS players
+        # picking LA1, or Latin American players leaving it on NA. Sign them up
+        # where they actually play instead of turning them away.
+        found = _find_player_server(puuid, region, riot_key)
+        if not found:
+            return jsonify({
+                "error": "Not Found",
+                "message": f"{displayName}#{tag} was found, but has no League account on '{region}' or the servers near it. Double-check your region."
+            }), 404
+        corrected_from = region
+        region, sr = found
+        logger.info("Region corrected for %s: %s -> %s", puuid, corrected_from, region)
 
     if sr.status_code != 200:
         return riot_error(sr, "summoner check")
@@ -644,6 +687,8 @@ def add_by_display_name():
 
     return jsonify({
         "puuid": puuid,
+        "region": region,
+        "corrected_from": corrected_from,
         "status": "starting",
         "matched_count": result.matched_count,
         "modified_count": result.modified_count,
