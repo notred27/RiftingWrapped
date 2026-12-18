@@ -96,6 +96,8 @@ These return HTML or images, not JSON. Amplify proxies the site's own short link
 |---|---|---|
 | `/share/{year}/{puuid}` (also `/share/{puuid}?year=`) | `/s/{year}/{puuid}` | A page with link-preview tags that sends visitors on to the Wrapped |
 | `/share/{puuid}/image.jpg?year=` | | The preview image. Limit 60/minute |
+| `/share/week/{puuid}/{monday}` | `/s/week/{puuid}/{monday}` | The same for one week's recap (`monday` is `YYYY-MM-DD`, a Monday no later than this week and at most 60 weeks back); sends visitors on to that week |
+| `/share/week/{puuid}/{monday}/image.jpg` | | That week's preview image (UTC week). Limit 60/minute |
 | `/get_card_preview/{puuid}?year=` | | `{"champName", "username", "hoursPlayed"}` for the in-app share card |
 | `/board-invite/{id}` | `/b/{id}` | An invite page with "Join X's board" preview tags that sends visitors to the board |
 | `/sitemap-players.xml` | | Every finished player's Wrapped page, for search engines |

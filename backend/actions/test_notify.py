@@ -128,8 +128,15 @@ def test_a_refused_send_does_not_log_the_address():
     assert warning.called and "@" not in str(warning.call_args_list)
 
 
+def test_email_links_to_the_weekly_recap_too():
+    text, body = notify._email_body("Faker", "https://x/player/p?year=2026", 2026, "https://x/player/p/week?utm_content=week")
+    assert "https://x/player/p/week?utm_content=week" in text
+    assert 'href="https://x/player/p/week?utm_content=week"' in body
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
             fn()
     print("notify tests passed")
+

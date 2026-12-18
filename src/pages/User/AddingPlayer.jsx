@@ -45,6 +45,8 @@ export default function AddingPlayer() {
     const { puuid } = useParams();
     const [searchParams] = useSearchParams();
     const year = searchParams.get('year') || String(WRAP_YEAR);
+    // Picked "This week" on the home page: open the weekly recap, not the year's Wrapped.
+    const wantsWeek = searchParams.get('recap') === 'week';
 
     const nav = useNavigate();
 
@@ -78,11 +80,11 @@ export default function AddingPlayer() {
                 if (cancelled) return;
 
                 if (isWrapReady(data.status)) {
-                    trackEvent('wrap_ready', { from: 'adding_player' });
+                    trackEvent('wrap_ready', { from: 'adding_player', mode: wantsWeek ? 'week' : 'year' });
                     // Stats seen before processing finished (e.g. an earlier visit to
                     // the player page) are stale now.
                     clearCached(puuid);
-                    nav(`/player/${puuid}?year=${year}`, { replace: true });
+                    nav(wantsWeek ? `/player/${puuid}/week` : `/player/${puuid}?year=${year}`, { replace: true });
                     return;
                 }
                 if (data.status === "failed") {
@@ -112,7 +114,7 @@ export default function AddingPlayer() {
             cancelled = true;
             clearTimeout(timeoutId);
         };
-    }, [isFinished, puuid, year, nav]);
+    }, [isFinished, puuid, year, nav, wantsWeek]);
 
     const requestEmail = async (e) => {
         e.preventDefault();

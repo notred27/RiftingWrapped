@@ -97,14 +97,15 @@ export default function Home({ lang = 'en' }) {
 
             const [displayName, tag] = riotId;
             setSelectedPlayer(displayName);
-            trackEvent('search_submit', { region, lang });
+            trackEvent('search_submit', { region, lang, mode });
 
             const { puuid, status } = await findOrRegisterPlayer(displayName, tag, region,
                 () => setSelectedPlayer(t.registering(displayName)));
 
             trackEvent('search_success', { region, ready: isWrapReady(status), mode });
             rememberMyPlayer(puuid);
-            if (!isWrapReady(status)) navigate(`/addPlayer/${puuid}?year=${WRAP_YEAR}`);
+            // A new player waits first; `recap=week` sends them on to the weekly recap once ready.
+            if (!isWrapReady(status)) navigate(`/addPlayer/${puuid}?year=${WRAP_YEAR}${mode === 'week' ? '&recap=week' : ''}`);
             else navigate(mode === 'week' ? `/player/${puuid}/week` : `/player/${puuid}?year=${WRAP_YEAR}`);
         } catch (err) {
             console.error(err);

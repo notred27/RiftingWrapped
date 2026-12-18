@@ -42,6 +42,42 @@ def test_totals_handle_zero_deaths_and_empty_week():
     assert api._week_totals([{"kills": 5, "assists": 3, "deaths": 0}])["kda"] == 8
 
 
+def test_week_share_link_only_takes_a_past_or_current_monday():
+    monday = api._week_start(0, timezone.utc)
+    client = api.app.test_client()
+    with mock.patch.object(api, "_week_share_stats", return_value=None):
+        for bad in ("2026-13-01", "not-a-date", (monday + timedelta(days=1)).strftime("%Y-%m-%d"),
+                    (monday + timedelta(weeks=1)).strftime("%Y-%m-%d")):
+            assert client.get(f"/share/week/P1/{bad}").status_code == 404, bad
+        # A real Monday but an unknown player goes to the home page.
+        assert client.get(f"/share/week/P1/{monday:%Y-%m-%d}").status_code == 302
+
+
+def test_week_share_page_previews_the_week_and_opens_it():
+    start = api._week_start(0, timezone.utc) - timedelta(weeks=2)
+    stats = {"name": "Faker", "tag": "KR1", "games": 9, "wins": 6, "kda": 4.2, "hours": 3,
+             "champion": "Ahri", "championGames": 4}
+    with mock.patch.object(api, "_week_share_stats", return_value=stats):
+        html = api.app.test_client().get(f"/share/week/P1/{start:%Y-%m-%d}").get_data(as_text=True)
+    assert "Faker played 9 games (6W 3L)" in html
+    assert f"/share/week/P1/{start:%Y-%m-%d}/image.jpg" in html
+    assert "/player/P1/week?week=2&amp;from=share" in html or "/player/P1/week?week=2\\u0026from=share" in html
+
+
+def test_week_label_spans_months():
+    assert api._week_label(datetime(2026, 11, 30, tzinfo=timezone.utc)) == "NOV 30 - DEC 6"
+    assert api._week_label(datetime(2026, 12, 14, tzinfo=timezone.utc)) == "DEC 14 - 20"
+
+
+def test_week_share_image_renders():
+    from share_image import render_week_image
+    with mock.patch("share_image._splash", return_value=None):
+        jpeg = render_week_image({"name": "Faker", "tag": "KR1", "games": 9, "wins": 6, "kda": 4.2,
+                                  "champion": "Ahri", "championGames": 4}, "DEC 14 - 20")
+        empty = render_week_image({"name": "페이커", "tag": "KR1", "games": 0}, "DEC 14 - 20")
+    assert jpeg[:2] == b"\xff\xd8" and empty[:2] == b"\xff\xd8"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

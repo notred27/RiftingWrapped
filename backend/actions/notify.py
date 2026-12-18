@@ -55,11 +55,13 @@ class QuotaExceeded(Exception):
     """Resend won't take any more emails until its quota resets."""
 
 
-def _email_body(name: str, url: str, year: int):
+def _email_body(name: str, url: str, year: int, week_url: str):
     safe_name, safe_url = html.escape(name), html.escape(url, quote=True)
+    safe_week_url = html.escape(week_url, quote=True)
     text = (
         f"Hi {name},\n\n"
         f"Your League of Legends year in review is ready:\n{url}\n\n"
+        f"Or see just this week's games:\n{week_url}\n\n"
         "You're getting this because you asked to be emailed when it finished. "
         "This is the only email we'll send, and we've now deleted your address.\n\n"
         "- Rifting Wrapped"
@@ -73,6 +75,9 @@ def _email_body(name: str, url: str, year: int):
       Your League of Legends year in review is done: top champions, hours played, your best and worst games, and more.
     </p>
     <a href="{safe_url}" style="display:inline-block;background:#c52184;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">See your Wrapped</a>
+    <p style="margin:16px 0 0;font-size:14px;line-height:1.5">
+      <a href="{safe_week_url}" style="color:#e0428f;text-decoration:underline">Or see just this week's games</a>
+    </p>
     <p style="margin:28px 0 0;color:#9DA3A6;font-size:12px;line-height:1.5">
       You asked to be emailed when this finished. This is the only email we'll send, and your address has now been deleted.
     </p>
@@ -172,9 +177,11 @@ def send_ready_emails(db, puuid=None):
 
             year = sub.get("year")
             site_url = os.getenv("SITE_URL") or DEFAULT_SITE_URL
-            url = f"{site_url}/player/{sub['puuid']}?year={year}&utm_source=ready_email&utm_medium=email&utm_campaign=wrap_ready"
+            utm = "utm_source=ready_email&utm_medium=email&utm_campaign=wrap_ready"
+            url = f"{site_url}/player/{sub['puuid']}?year={year}&{utm}"
+            week_url = f"{site_url}/player/{sub['puuid']}/week?{utm}&utm_content=week"
             name = player.get("displayName") or "Summoner"
-            text, body = _email_body(name, url, year)
+            text, body = _email_body(name, url, year, week_url)
             with _lock:
                 if sub["_id"] in _sending:
                     continue

@@ -209,11 +209,47 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 			<YearProgress recap={recap} matchCap={matchCap} />
 
 			<div className="btn-row wk-cta">
-				<Link className="btn btn--primary" to={`/player/${puuid}?year=${recap.year}`}>See your full {recap.year} Wrapped</Link>
+				{isOwner && w.games > 0 && <ShareWeekButton puuid={puuid} recap={recap} />}
+				<Link className={`btn ${isOwner && w.games > 0 ? 'btn--secondary' : 'btn--primary'}`} to={`/player/${puuid}?year=${recap.year}`}>See your full {recap.year} Wrapped</Link>
 				{!isOwner && <Link className="btn btn--secondary" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'weekly' })}>Make your own</Link>}
 			</div>
 			{recap.isCurrentWeek && <p className="wk-footnote">Updates hourly. Come back next week to see how you stack up against this one.</p>}
 		</>
+	);
+}
+
+/**
+ * Shares /s/week/<puuid>/<Monday>, which Amplify proxies to the API's share page:
+ * a link preview with this week's numbers, then this week's recap.
+ */
+function ShareWeekButton({ puuid, recap }) {
+	const [copied, setCopied] = useState(false);
+	// weekStart is the viewer's local Monday ("2026-12-14T00:00:00-05:00"): keep its date.
+	const url = `https://www.riftingwrapped.com/s/week/${puuid}/${recap.weekStart.slice(0, 10)}`;
+	const w = recap.thisWeek;
+	const text = `My week on the Rift: ${plural(w.games, 'game')}, ${winRate(w)}% win rate`;
+
+	const share = async () => {
+		if (navigator.share) {
+			try {
+				await navigator.share({ title: 'My week on the Rift', text, url });
+				trackEvent('share', { method: 'native', from: 'weekly' });
+			} catch { /* closed the share sheet */ }
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(url);
+			setCopied(true);
+			trackEvent('share', { method: 'copy', from: 'weekly' });
+		} catch {
+			setCopied(false);
+		}
+	};
+
+	return (
+		<button type="button" className="btn btn--primary" onClick={share} aria-live="polite">
+			{copied ? 'Link copied' : 'Share this week'}
+		</button>
 	);
 }
 

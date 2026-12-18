@@ -35,6 +35,16 @@ function ShareRedirect() {
     return <Navigate to={`/player/${puuid}?year=${year}&from=share`} replace />;
 }
 
+/** A weekly recap's share link (/s/week/<puuid>/<Monday>), when it reaches the app: open that week. */
+function WeekShareRedirect() {
+    const { puuid, start } = useParams();
+    const monday = new Date(`${start}T00:00:00`);
+    const now = new Date();
+    const thisMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    const weeksAgo = Math.max(0, Math.round((thisMonday - monday) / (7 * 24 * 3600 * 1000))) || 0;
+    return <Navigate to={`/player/${puuid}/week?${weeksAgo ? `week=${weeksAgo}&` : ''}from=share`} replace />;
+}
+
 /** Board invites (/b/<id>) work the same way, proxied to the API's invite page. */
 function InviteRedirect() {
     const { boardId } = useParams();
@@ -71,6 +81,7 @@ export default function App() {
                         <Route path="/player/:puuid" element={<PlayerStats />} />
                         <Route path="/player/:puuid/week" element={<WeeklyRecap />} />
                         <Route path="/addPlayer/:puuid" element={<AddingPlayer />} />
+                        <Route path="/s/week/:puuid/:start" element={<WeekShareRedirect />} />
                         <Route path="/s/:year/:puuid" element={<ShareRedirect />} />
                         <Route path="/b/:boardId" element={<InviteRedirect />} />
                         <Route path="/leaderboards" element={<Leaderboards />} />

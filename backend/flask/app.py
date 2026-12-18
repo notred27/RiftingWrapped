@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from math import ceil, floor
 from collections import OrderedDict
 
-from share_image import render_share_image
+from share_image import render_share_image, render_week_image
 from stat_fields import F, P, expand
 from leaderboards import BOARD_MIN_GAMES, LEADERBOARD_MIN_GAMES, build_leaderboards, cached_leaderboards
 
@@ -1362,6 +1362,98 @@ def share_page(puuid, year=None):
         player_url=player_url,
         redirect_url=f"{player_url}&from=share",
         image_url=f"{PUBLIC_API_URL}/share/{puuid}/image.jpg?year={year_param}",
+    )
+
+
+# A weekly recap's share link names its week by the Monday it starts:
+# /s/week/<puuid>/<YYYY-MM-DD>, proxied here like the year's /s/ links. The
+# preview counts that Monday to Sunday in UTC; the page it opens uses the
+# viewer's own time zone, so the two can differ by a few hours' games.
+def _share_week_start(start: str) -> datetime:
+    try:
+        day = datetime.strptime(start, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        abort(404)
+    this_monday = _week_start(0, timezone.utc)
+    if day.weekday() != 0 or day > this_monday or day < this_monday - timedelta(weeks=WEEKLY_MAX_WEEKS_AGO):
+        abort(404)
+    return day
+
+
+def _week_share_stats(puuid: str, start: datetime):
+    """Headline numbers for a weekly recap's link preview."""
+    user = player_collection.find_one({"puuid": puuid}, {"_id": 0, "displayName": 1, "tag": 1})
+    if not user:
+        return None
+    games = _games_between(puuid, start, start + timedelta(weeks=1))
+    totals = _week_totals(games)
+    top = _week_details(games, start, timezone.utc)["topChamps"]
+    return {
+        "name": user.get("displayName"),
+        "tag": user.get("tag"),
+        "games": totals["games"],
+        "wins": totals["wins"],
+        "kda": totals["kda"],
+        "hours": floor(totals["seconds"] / 3600),
+        "champion": top[0]["champion"] if top else None,
+        "championGames": top[0]["games"] if top else 0,
+    }
+
+
+def _week_label(start: datetime) -> str:
+    """"DEC 14 - 20" or "NOV 30 - DEC 6"."""
+    last = start + timedelta(days=6)
+    first = start.strftime("%b ") + str(start.day)
+    end = (last.strftime("%b ") if last.month != start.month else "") + str(last.day)
+    return f"{first} - {end}".upper()
+
+
+@app.route('/share/week/<puuid>/<start>/image.jpg')
+@limiter.limit("60 per minute")
+def share_week_image(puuid, start):
+    """The link-preview image (og:image) for a weekly recap's share link."""
+    day = _share_week_start(start)
+    key = ("week", puuid, start)
+    with _share_image_lock:
+        cached = _share_image_cache.get(key)
+    if cached and time.time() - cached[0] < SHARE_IMAGE_CACHE_SECONDS:
+        image = cached[1]
+    else:
+        stats = _week_share_stats(puuid, day)
+        if stats is None:
+            abort(404, description="User not found")
+        image = render_week_image(stats, _week_label(day))
+        with _share_image_lock:
+            _share_image_cache[key] = (time.time(), image)
+            _share_image_cache.move_to_end(key)
+            while len(_share_image_cache) > SHARE_IMAGE_CACHE_SIZE:
+                _share_image_cache.popitem(last=False)
+
+    resp = Response(image, mimetype="image/jpeg")
+    resp.headers["Cache-Control"] = f"public, max-age={SHARE_IMAGE_CACHE_SECONDS}"
+    return resp
+
+
+@app.route('/share/week/<puuid>/<start>')
+def share_week_page(puuid, start):
+    """A weekly recap's share link: link-preview tags, then a redirect to that week."""
+    day = _share_week_start(start)
+    weeks_ago = (_week_start(0, timezone.utc) - day).days // 7
+    page_url = f"{SITE_URL}/player/{puuid}/week" + (f"?week={weeks_ago}" if weeks_ago else "")
+    data = _week_share_stats(puuid, day)
+    if data is None:
+        return redirect(SITE_URL, code=302)
+
+    return render_template(
+        'share_week.html',
+        username=data["name"],
+        games=data["games"],
+        wins=data["wins"],
+        week_label=_week_label(day).title(),
+        share_url=f"{SITE_URL}/s/week/{puuid}/{start}",
+        page_url=page_url,
+        redirect_url=page_url + ("&" if weeks_ago else "?") + "from=share",
+        image_url=f"{PUBLIC_API_URL}/share/week/{puuid}/{start}/image.jpg",
     )
 
 

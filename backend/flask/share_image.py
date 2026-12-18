@@ -170,3 +170,52 @@ def render_share_image(stats: dict, year: int) -> bytes:
     out = io.BytesIO()
     canvas.save(out, "JPEG", quality=86, optimize=True)
     return out.getvalue()
+
+
+def render_week_image(stats: dict, label: str) -> bytes:
+    """
+    The link preview for a weekly recap. stats: {"name", "tag", "games", "wins",
+    "kda", "hours", "champion", "championGames"}; label: the week, e.g. "DEC 14 - 20".
+    Returns JPEG bytes.
+    """
+    canvas = _background(stats.get("champion"))
+    draw = ImageDraw.Draw(canvas)
+
+    draw.text((PAD, 58), f"MY WEEK ON THE RIFT  ·  {label}", font=_font(BOLD_FONT, 26), fill=ACCENT)
+
+    name, tag = stats.get("name") or "", stats.get("tag") or ""
+    if name and _renderable(name + tag):
+        name_font = _fit(draw, f"{name}#{tag}", DISPLAY_FONT, 700, 84, 40)
+        draw.text((PAD, 104), name, font=name_font, fill=TEXT)
+        draw.text((PAD + draw.textlength(name, font=name_font), 104), f"#{tag}", font=name_font, fill=MUTED)
+    else:
+        draw.text((PAD, 104), "Weekly Recap", font=_font(DISPLAY_FONT, 84), fill=TEXT)
+
+    games = stats.get("games") or 0
+    if games:
+        wins = stats.get("wins") or 0
+        tiles = [
+            (f"{games:,}", f"games  ·  {wins}W {games - wins}L"),
+            (f"{round(100 * wins / games)}%", "win rate"),
+            (f"{stats.get('kda') or 0:.2f}", "KDA"),
+        ]
+        champ = stats.get("champion")
+        if champ:
+            tiles.append((champion_display_name(champ), f"most played · {stats.get('championGames', 0):,} games"))
+        else:
+            tiles.append((f"{stats.get('hours') or 0:,}", "hours on the Rift"))
+
+        for i, (value, text) in enumerate(tiles):
+            col, row = i % 2, i // 2
+            x, y = PAD + col * 340, 262 + row * 130
+            value_font = _fit(draw, value, DISPLAY_FONT, 320, 58, 30)
+            draw.text((x, y), value, font=value_font, fill=TEXT)
+            draw.text((x, y + 70), text, font=_font(BODY_FONT, 22), fill=MUTED)
+    else:
+        draw.text((PAD, 270), "Their week in League of Legends,\nin stats.", font=_font(BOLD_FONT, 40), fill=TEXT, spacing=10)
+
+    draw.text((PAD, HEIGHT - 76), "riftingwrapped.com  ·  see your own week", font=_font(BODY_FONT, 24), fill=MUTED)
+
+    out = io.BytesIO()
+    canvas.save(out, "JPEG", quality=86, optimize=True)
+    return out.getvalue()

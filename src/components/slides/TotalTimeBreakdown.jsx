@@ -113,6 +113,21 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
                     ))}
                 </div>}
 
+                {/* The recap that keeps changing: a reason to come back after the year's Wrapped. */}
+                {isOwner &&
+                    <Link
+                        className="weekly-cta"
+                        to={`/player/${puuid}/week`}
+                        onClick={() => trackEvent('weekly_cta_click', { from: 'share_slide', owner: true })}
+                    >
+                        <span className="weekly-cta__text">
+                            <strong>Your week on the Rift</strong>
+                            <span>This week's games so far, with a new recap every Monday</span>
+                        </span>
+                        <span className="weekly-cta__arrow" aria-hidden="true">›</span>
+                    </Link>
+                }
+
                 {isOwner &&
                     <p className="slide-note">
                         Want to see a friend's recap? <Link className="text-link" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'share_slide' })}>Look them up</Link>

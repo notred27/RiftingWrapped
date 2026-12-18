@@ -672,6 +672,49 @@
     }
 }
 
+/* Weekly recap card on the share slide: a whole-row link, quieter than the share buttons. */
+.weekly-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-color);
+    text-align: left;
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.weekly-cta:hover {
+    border-color: var(--accent-color);
+}
+
+.weekly-cta:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.weekly-cta__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--fs-xs);
+    line-height: 1.3;
+}
+
+.weekly-cta__text span {
+    color: var(--text-muted-color);
+    font-size: var(--fs-2xs);
+}
+
+.weekly-cta__arrow {
+    color: var(--accent-text);
+    font-size: var(--fs-md);
+}
+
 .text-link {
     color: var(--accent-text);
     font-weight: var(--weight-semibold);
