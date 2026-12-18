@@ -14,6 +14,7 @@ import { isWrapReady } from '../../resources/playerStatus.js';
 import { clearCached } from '../../resources/fetchCached.js';
 import './PlayerStats.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
+import { KOFI_URL } from '../../resources/kofi.js';
 
 const POLL_INTERVAL_MS = 2000;
 // Once a user has been queued, their wrap can take hours or even days. Hammering
@@ -255,6 +256,25 @@ export default function AddingPlayer() {
                     <button type="button" className="btn btn--secondary" onClick={copyReturnLink}>
                         {copied ? "Link copied" : "Copy link to this page"}
                     </button>
+                </div>
+            }
+
+            {/* After everything a waiting player needs, so it never competes with the email form. */}
+            {status && !isFinished && status !== "failed" &&
+                <div className="adding-player__support">
+                    <p className="adding-player__note">
+                        Rifting Wrapped is free and built by one person. If you're
+                        enjoying it, you can help cover server and email costs on Ko-fi.
+                    </p>
+                    <a
+                        className="btn btn--secondary"
+                        href={KOFI_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackEvent('kofi_click', { placement: 'waiting' })}
+                    >
+                        Support the project on Ko-fi
+                    </a>
                 </div>
             }
 

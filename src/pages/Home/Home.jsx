@@ -16,7 +16,8 @@ import ErrorBoundary from '../../components/error/ErrorBoundary';
 import JsonLd from '../../components/common/JsonLd.jsx';
 import AdSlot from '../../components/common/AdSlot.jsx';
 import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
-import KofiBadge, { KOFI_URL } from './KofiBadge.jsx';
+import KofiBadge from './KofiBadge.jsx';
+import { KOFI_URL } from '../../resources/kofi.js';
 import { HOME_TEXT } from './homeText.js';
 import { LOCALES, LanguageLinks, alternateLinks, localePath } from '../../resources/locales.jsx';
 

@@ -528,6 +528,18 @@ main > .intro-fallback {
     border-top: 1px solid var(--border-subtle);
 }
 
+/* Ko-fi ask: quieter than the return options above it. */
+.adding-player__support {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: 520px;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-subtle);
+}
+
 .adding-player .queue-status {
     margin: 0;
 }
