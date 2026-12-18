@@ -67,6 +67,10 @@ if not MONGO_URI:
     sys.exit(1)
  
 # DB collections
+# Listing a player's matches takes only a few calls, while the consumer needs
+# one or two per match, so most of the limit goes to the consumer.
+PRODUCER_RATE_SHARE = float(os.getenv("PRODUCER_RATE_SHARE") or 0.1)
+
 client = MongoClient(MONGO_URI)
 db = client[DB_NAME]
 yy = WRAP_YEAR % 100
@@ -76,9 +80,10 @@ player_collection = db["tracked-players"]
  
 class Producer:
     def __init__(self, riot_api_key: str):
-        # Only one producer runs per sign-up group (player_init.yaml), so with the
-        # consumer's 70% this leaves 10% of that region's limit for the sign-up API.
-        self.rs = RiotSession(riot_api_key, rps=REQUESTS_PER_SECOND, share=0.2)
+        # Only one producer runs per sign-up group (player_init.yaml). With the
+        # consumer's share (match_consumer.yaml) this must leave about 10% of
+        # that region's limit for the sign-up API.
+        self.rs = RiotSession(riot_api_key, rps=REQUESTS_PER_SECOND, share=PRODUCER_RATE_SHARE)
         self._ensure_indexes()
  
     def _ensure_indexes(self):

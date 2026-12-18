@@ -16,7 +16,7 @@ import ErrorBoundary from '../../components/error/ErrorBoundary';
 import JsonLd from '../../components/common/JsonLd.jsx';
 import AdSlot from '../../components/common/AdSlot.jsx';
 import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
-import KofiBadge from './KofiBadge.jsx';
+import KofiBadge, { KOFI_URL } from './KofiBadge.jsx';
 import { HOME_TEXT } from './homeText.js';
 import { LOCALES, LanguageLinks, alternateLinks, localePath } from '../../resources/locales.jsx';
 
@@ -140,7 +140,15 @@ export default function Home({ lang = 'en' }) {
 
             {/* Temporary: remove once new players get their whole year again. */}
             <p className="home-notice">
-                <strong>{t.noticeLabel}</strong> {t.notice}
+                <strong>{t.noticeLabel}</strong> {t.notice}{' '}
+                <a
+                    href={KOFI_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent('kofi_click', { placement: 'notice' })}
+                >
+                    {t.noticeKofi}
+                </a>
             </p>
 
             <div className="heroContainer">

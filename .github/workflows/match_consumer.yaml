@@ -43,8 +43,11 @@ jobs:
             WRAP_YEAR: ${{ vars.WRAP_YEAR }}
             MAX_RUN_SECONDS: '14100'
             # Share of the Riot key's rate limit the consumer may use (backend/actions/riot.py);
-            # the rest is left for the sign-up API. The producer and scraper set their own.
-            RIOT_RATE_SHARE: '0.7'
+            # the producer takes 0.1 and the rest is left for the sign-up API.
+            RIOT_RATE_SHARE: '0.8'
+            # Leave out kill/death-map timelines while the queue is backed up
+            # (marked timelineSkipped to fetch later). Set to 'false' to fetch them again.
+            SKIP_TIMELINES: 'true'
             # "Your Wrapped is ready" emails (backend/actions/notify.py). Optional:
             # without RESEND_API_KEY, sign-ups wait and nothing is sent.
             RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

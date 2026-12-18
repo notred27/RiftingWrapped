@@ -1,6 +1,6 @@
 import './KofiBadge.css';
 
-const KOFI_URL = "https://ko-fi.com/notred27";
+export const KOFI_URL = "https://ko-fi.com/notred27";
 
 // A plain link rather than Ko-fi's overlay script: nothing is requested from Ko-fi
 // until someone clicks, and the Content-Security-Policy doesn't need to allow it.

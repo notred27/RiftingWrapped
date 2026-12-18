@@ -30,6 +30,12 @@ body,
     color: var(--accent-text);
 }
 
+.home-notice a {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 /* Links to the page in other languages, under the leaderboard. */
 .home-lang {
     display: flex;

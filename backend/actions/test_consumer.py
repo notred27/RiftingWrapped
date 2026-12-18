@@ -100,6 +100,23 @@ def test_timeline_is_only_fetched_for_rift_games():
         assert matches.update_one.call_args.args[1]["$set"]["status"] == "done"
 
 
+def test_skip_timelines_leaves_out_the_timeline_and_marks_the_match():
+    match = {"info": {"queueId": 420, "gameCreation": 1, "gameDuration": 1, "teams": [],
+                      "participants": [{"puuid": "p", "participantId": 1, "teamId": 100}]}}
+    c = match_consumer.Consumer("key", "americas")
+    matches = mock.Mock()
+    matches.count_documents.return_value = 1
+    matches.update_one.return_value = mock.Mock(matched_count=0)
+    with mock.patch.object(match_consumer, "SKIP_TIMELINES", True), \
+         mock.patch.object(match_consumer, "matches_collection", matches), \
+         mock.patch.object(match_consumer, "player_collection", mock.Mock()), \
+         mock.patch.object(c.rs, "safe_request", return_value=match) as riot:
+        c.process_match({"_id": 1, "matchId": "NA1_1", "puuid": "p", "region": "NA1", "timeline": True})
+    assert riot.call_count == 1
+    done = matches.update_one.call_args.args[1]["$set"]
+    assert done["status"] == "done" and done["timelineSkipped"] is True
+
+
 def handle_empty_match(priority, still_saved, finishes_player):
     """Process one match of a player who has nothing left to wait for. Returns (players, matches, send_ready_emails)."""
     c = match_consumer.Consumer("key", "americas")

@@ -30,6 +30,10 @@ WRAP_YEAR = int(os.getenv("WRAP_YEAR", "2026"))
 DB_NAME = os.getenv("DB_NAME", f"rifting-wrapped")
 
 REQUESTS_PER_SECOND = float(os.getenv("REQUESTS_PER_SECOND", "10.0"))
+# Timelines only feed the kill/death map and cost a second Riot call per match.
+# While the queue is backed up, SKIP_TIMELINES=true leaves them out; skipped
+# matches are marked timelineSkipped so their timelines can be fetched later.
+SKIP_TIMELINES = os.getenv("SKIP_TIMELINES", "").lower() == "true"
 
 MAX_RUN_SECONDS = int(os.getenv("MAX_RUN_SECONDS", str(20 * 60)))  # default 20 min
 POLL_INTERVAL = float(os.getenv("POLL_INTERVAL", "10.0"))          # seconds to wait when queue empty
@@ -320,8 +324,12 @@ class Consumer:
                 self._count_handled(match_doc)
                 return
             timeline_data = {}
+            timeline_skipped = False
             if needs_timeline(match_data) and match_doc.get("timeline", True):   # queued before the cap: fetch it
-                timeline_data = self.rs.safe_request("GET", f"https://{R}.api.riotgames.com/lol/match/v5/matches/{match_id}/timeline")
+                if SKIP_TIMELINES:
+                    timeline_skipped = True
+                else:
+                    timeline_data = self.rs.safe_request("GET", f"https://{R}.api.riotgames.com/lol/match/v5/matches/{match_id}/timeline")
 
             # Same document shape as the hourly scraper writes (match_doc.py);
             # drops the queue-only fields now that the match is done.
@@ -329,9 +337,12 @@ class Consumer:
             # if another run already finished it, nothing matches and its
             # positions must not be added to the player's grid a second time.
             fields = build_match_fields(match_data, timeline_data, puuid)
+            update = build_match_update(fields)
+            if timeline_skipped:
+                update["$set"]["timelineSkipped"] = True
             result = matches_collection.update_one(
                 {"_id": match_doc["_id"], "status": {"$ne": "done"}},
-                build_match_update(fields),
+                update,
             )
             if result.matched_count == 1:
                 add_to_player_grid(player_locations_collection, puuid, fields["locations"])
