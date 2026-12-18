@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+import time
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,7 +15,7 @@ from dotenv import load_dotenv
 from match_doc import (
     PRIORITY_NEW_PLAYER, PRIORITY_RESCAN, PRIORITY_BACKFILL, TIMELINE_GAMES, QUEUE_INDEX, QUEUE_INDEX_KEYS,
 )
-from riot import RiotSession, get_routing_region, PLATFORMS
+from riot import RiotSession, get_routing_region, PLATFORMS, MATCH_ROUTING
 from pymongo import MongoClient, ASCENDING, UpdateOne
 from pymongo.errors import BulkWriteError
  
@@ -40,6 +41,18 @@ MATCH_CAP = int(os.getenv("MATCH_CAP") or 100)
 REQUESTS_PER_SECOND = float(os.getenv("REQUESTS_PER_SECOND", "10.0"))
 BULK_OP_SIZE = 200
 PUUID_RE = re.compile(r"[A-Za-z0-9_-]{40,100}")   # Riot puuids are 78 URL-safe characters
+
+# One producer run at a time per group (player_init.yaml) works through every
+# sign-up waiting in it. The groups follow account-v1's routing, which has no
+# "sea": those platforms share asia's limit there.
+SIGNUP_GROUPS = {
+    "americas": MATCH_ROUTING["americas"],
+    "europe": MATCH_ROUTING["europe"],
+    "asia": MATCH_ROUTING["asia"] | MATCH_ROUTING["sea"],
+}
+# Stop taking new sign-ups after this long, inside the job's timeout; the next
+# run (a dispatch or the schedule) carries on with whoever is left.
+DRAIN_SECONDS = int(os.getenv("DRAIN_SECONDS", str(5 * 60 * 60)))
  
 # logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -63,7 +76,7 @@ player_collection = db["tracked-players"]
  
 class Producer:
     def __init__(self, riot_api_key: str):
-        # Only one producer runs per routing region (player_init.yaml), so with the
+        # Only one producer runs per sign-up group (player_init.yaml), so with the
         # consumer's 70% this leaves 10% of that region's limit for the sign-up API.
         self.rs = RiotSession(riot_api_key, rps=REQUESTS_PER_SECOND, share=0.2)
         self._ensure_indexes()
@@ -303,6 +316,46 @@ class Producer:
         except Exception:
             logger.exception("Failed to mark player failed in DB.")
  
+def claim_next_signup(platforms) -> Optional[dict]:
+    """Move the longest-waiting sign-up in these platforms to "counting" and return it.
+
+    Atomic, so two runs can never take the same player.
+    """
+    return player_collection.find_one_and_update(
+        {"status": "starting", "region": {"$in": sorted(platforms)}},
+        {"$set": {"status": "counting", "updated_at": datetime.now(timezone.utc)}},
+        sort=[("updated_at", ASCENDING)],
+        projection={"_id": 0, "puuid": 1, "displayName": 1, "tag": 1, "region": 1},
+    )
+
+
+def drain(group: str, producer: "Producer", clock=time.monotonic) -> int:
+    """Queue the matches of every sign-up waiting in `group`, oldest first.
+
+    One player's failure is recorded on that player and the run moves on.
+    Returns how many players were queued.
+    """
+    platforms = SIGNUP_GROUPS[group]
+    started = clock()
+    queued = failed = 0
+    while clock() - started < DRAIN_SECONDS:
+        player = claim_next_signup(platforms)
+        if not player:
+            break
+        puuid, region = player["puuid"], player["region"]
+        try:
+            producer.register_player(player.get("displayName") or "", player.get("tag") or "", region, puuid)
+            producer.create_pending_matches(puuid, region)
+            queued += 1
+        except Exception as e:
+            # No Riot ID here: the repository, and so this log, is public.
+            logger.exception("Couldn't queue a sign-up on %s", region)
+            producer.mark_player_failed(puuid, str(e))
+            failed += 1
+    logger.info("Sign-ups in %s: %d queued, %d failed", group, queued, failed)
+    return queued
+
+
 def event_inputs() -> List[str]:
     """The sign-up a workflow run was started with, as command-line arguments."""
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
@@ -312,10 +365,16 @@ def event_inputs() -> List[str]:
 
 def main():
     args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "--drain":
+        if args[1] not in SIGNUP_GROUPS:
+            logger.error("Unknown group %r", args[1])
+            sys.exit(2)
+        drain(args[1], Producer(RIOT_API_KEY))
+        return
     if args == ["--from-event"]:
         args = event_inputs()
     if len(args) < 3:
-        logger.error("Usage: python user_producer.py <displayName> <tag> <region> [puuid]")
+        logger.error("Usage: python user_producer.py --drain <americas|europe|asia>  or  <displayName> <tag> <region> [puuid]")
         sys.exit(2)
  
     # Uppercase like the API does: the consumer's per-region threads match platform codes exactly.

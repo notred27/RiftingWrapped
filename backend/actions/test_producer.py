@@ -141,6 +141,47 @@ def test_a_workflow_run_takes_the_sign_up_from_its_event_file_and_never_logs_the
     assert "Secret Name" not in str(info.call_args_list)
 
 
+def run_drain(waiting, fail_on=(), clock=None):
+    """Drain a group holding `waiting` players. Returns (queued, producer mock)."""
+    queue = list(waiting)
+    players = mock.Mock()
+    players.find_one_and_update.side_effect = lambda *a, **kw: queue.pop(0) if queue else None
+    producer = mock.Mock()
+    producer.create_pending_matches.side_effect = lambda puuid, region: (_ for _ in ()).throw(RuntimeError("riot")) if puuid in fail_on else None
+    with mock.patch.object(user_producer, "player_collection", players):
+        queued = user_producer.drain("asia", producer, **({"clock": clock} if clock else {}))
+    return queued, producer, players
+
+
+def test_a_drain_run_queues_every_waiting_sign_up_oldest_first():
+    waiting = [{"puuid": f"p{i}", "displayName": "N", "tag": "T", "region": "KR"} for i in range(3)]
+    queued, producer, players = run_drain(waiting)
+    assert queued == 3
+    assert [c.args[0] for c in producer.create_pending_matches.call_args_list] == ["p0", "p1", "p2"]
+    query = players.find_one_and_update.call_args.args[0]
+    assert query["status"] == "starting" and "OC1" in query["region"]["$in"] and "EUW1" not in query["region"]["$in"]
+    assert players.find_one_and_update.call_args.kwargs["sort"] == [("updated_at", 1)]
+
+
+def test_one_failed_sign_up_does_not_stop_the_rest():
+    waiting = [{"puuid": p, "region": "KR"} for p in ("bad", "good")]
+    queued, producer, _ = run_drain(waiting, fail_on={"bad"})
+    assert queued == 1
+    producer.mark_player_failed.assert_called_once_with("bad", "riot")
+
+
+def test_a_drain_run_stops_taking_sign_ups_when_its_time_is_up():
+    ticks = iter([0, 0, user_producer.DRAIN_SECONDS + 1])
+    queued, _, players = run_drain([{"puuid": "a", "region": "KR"}, {"puuid": "b", "region": "KR"}], clock=lambda: next(ticks))
+    assert queued == 1 and players.find_one_and_update.call_count == 1
+
+
+def test_sign_up_groups_cover_every_platform_once():
+    groups = list(user_producer.SIGNUP_GROUPS.values())
+    assert set().union(*groups) == user_producer.PLATFORMS
+    assert sum(len(g) for g in groups) == len(user_producer.PLATFORMS)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

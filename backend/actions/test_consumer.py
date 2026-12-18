@@ -210,7 +210,10 @@ def test_housekeeping_retries_real_failures_once_and_rescues_counting_players():
     assert retry_filter["retried"] == {"$ne": True}                                     # only once
     assert matches.update_one.call_args.args[1] == {"$set": {"status": "pending", "retried": True}}
     assert players.update_one.call_args.args[1] == {"$inc": {"processedMatches": -1}}
-    assert players.update_many.call_args.args[0]["status"] == {"$in": ["starting", "counting"]}
+    stale = players.update_many.call_args.args[0]["$or"]
+    assert stale[0]["status"] == "counting" and stale[1]["status"] == "starting"
+    # Waiting for the producer is normal for hours; a dead "counting" run is not.
+    assert stale[1]["updated_at"]["$lt"] < stale[0]["updated_at"]["$lt"]
 
 
 def test_a_cancelled_run_hands_back_the_matches_it_cannot_finish():

@@ -25,11 +25,11 @@ The Flask app in [`app.py`](app.py), served by gunicorn on Render.
 | `DELETE` | `/users/{puuid}?scope=year\|all` | Y | Admin only. See below |
 
 **`POST /users`** takes a form body with `displayName`, `tag` and `region` (a platform code such as `NA1`, `EUW1` or `KR`).
-- **New player:** returns `201`. The API checks the Riot ID with Riot, saves the player as `starting`, and dispatches the `player_init` and `match_consumer` workflows.
+- **New player:** returns `201`. The API checks the Riot ID with Riot, saves the player as `starting`, and dispatches the `player_init` run for the player's routing group and the `match_consumer` workflow, each at most once every 15 seconds. If GitHub refuses a dispatch, the player stays `starting`: the next run for that group, or the workflow's schedule, picks them up.
 - **Wrong region:** if the Riot ID exists but has no League account on `region`, the API tries the other servers on the same Riot routing (for example LA1 → NA1, LA2, BR1, OC1), one attempt each, within 10 seconds. If the account is found, the player is registered there. The response's `region` is that server and `corrected_from` is the server that was picked; `corrected_from` is `null` when no correction was needed. If no nearby server has the account, the response is `404`.
 - **Already tracked:** returns `409` with the existing record. If Riot reports a new name for the same account, the stored name is updated.
 - **Previously failed:** registers again and returns `200`.
-- **Errors:** `404` if Riot doesn't know the Riot ID, `503` if Riot keeps rate-limiting, and `502` if the workflow dispatch fails.
+- **Errors:** `404` if Riot doesn't know the Riot ID, `503` if Riot keeps rate-limiting, and `502` if Riot can't be reached.
 - **Limit:** `SIGNUP_RATE_LIMIT`, by default 5 a minute, 20 an hour and 50 a day.
 
 **`DELETE /users/{puuid}`** needs the admin key in an `X-API-Key` header and is limited to 20 an hour. Add `confirm=true` to actually delete; without it the response only reports what would be removed.

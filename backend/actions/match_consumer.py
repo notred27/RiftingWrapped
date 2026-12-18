@@ -43,9 +43,12 @@ STALE_CHECK_SECONDS = 5 * 60
 # How long a cancelled run lets each region finish its match before handing it
 # back. GitHub kills the job about 10 seconds after asking it to stop.
 SHUTDOWN_GRACE_SECONDS = 5
-# The producer moves a sign-up out of "starting" within a minute or two of the
-# API dispatching it; one still there after this never got a working run.
+# A producer run lists one player's matches in seconds: a player left in
+# "counting" this long belongs to a run that died.
 STALE_STARTING_SECONDS = int(os.getenv("STALE_STARTING_SECONDS", str(60 * 60)))
+# Sign-ups wait in "starting" until their group's producer run reaches them,
+# which in a rush can take hours. Only one never reached in this long is failed.
+STALE_QUEUED_SECONDS = int(os.getenv("STALE_QUEUED_SECONDS", str(24 * 60 * 60)))
 # The precompute workflow's hourly schedule really runs every 6-11 hours, so
 # the consumer (running ~4 hours at a time) refreshes the leaderboard cache too.
 LEADERBOARD_REFRESH_SECONDS = 60 * 60
@@ -195,10 +198,10 @@ class Consumer:
         3. Matches that failed with a real error get one retry.
         4. Queued matches no lane could claim are fixed or failed
            (settle_unclaimable_matches), and replaced queue indexes are dropped.
-        5. Players stuck in "starting" or "counting" (the dispatched producer
-           run never started, or died before it finished queuing their
-           matches) become "failed", so the waiting page stops spinning and
-           searching again retries them.
+        5. Players stuck in "counting" for an hour (the producer run died
+           while queuing their matches), or in "starting" for a day (no run
+           ever reached them), become "failed", so the waiting page stops
+           spinning and searching again retries them.
         """
         release_stale_matches()
 
@@ -235,15 +238,18 @@ class Consumer:
         for player in player_collection.find({"savedForLater": True}, {"puuid": 1, "_id": 0}):
             self._drop_note_if_caught_up(player["puuid"])
 
-        starting_cutoff = datetime.fromtimestamp(time.time() - STALE_STARTING_SECONDS, tz=timezone.utc)
+        now = time.time()
+        counting_cutoff = datetime.fromtimestamp(now - STALE_STARTING_SECONDS, tz=timezone.utc)
+        queued_cutoff = datetime.fromtimestamp(now - STALE_QUEUED_SECONDS, tz=timezone.utc)
         stuck = player_collection.update_many(
             {
-                # "counting": the producer's run died while listing their matches.
-                "status": {"$in": ["starting", "counting"]},
                 "$or": [
-                    {"updated_at": {"$lt": starting_cutoff}},
+                    # "counting": the producer's run died while listing their matches.
+                    {"status": "counting", "updated_at": {"$lt": counting_cutoff}},
+                    {"status": "starting", "updated_at": {"$lt": queued_cutoff}},
                     # Sign-ups from before the API stamped updated_at: use the insert time.
-                    {"updated_at": {"$exists": False}, "_id": {"$lt": ObjectId.from_datetime(starting_cutoff)}},
+                    {"status": {"$in": ["starting", "counting"]}, "updated_at": {"$exists": False},
+                     "_id": {"$lt": ObjectId.from_datetime(queued_cutoff)}},
                 ],
             },
             {"$set": {"status": "failed", "error": "Processing never finished starting", "updated_at": datetime.now(timezone.utc)}},

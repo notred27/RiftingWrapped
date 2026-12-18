@@ -513,6 +513,35 @@ def riot_error(r, what):
         return jsonify({"error": "Service Unavailable", "message": "Riot's servers are busy right now. Please try again in a minute."}), 503
     return jsonify({"error": "Bad Gateway", "message": "Riot API encountered an error"}), 502
 
+# user_producer.py's sign-up groups: each has one producer run at a time.
+SIGNUP_GROUPS = {
+    **dict.fromkeys(["NA1", "BR1", "LA1", "LA2"], "americas"),
+    **dict.fromkeys(["EUN1", "EUW1", "TR1", "RU", "ME1"], "europe"),
+    **dict.fromkeys(["KR", "JP1", "SG2", "OC1", "TW2", "VN2", "PH2", "TH2"], "asia"),
+}
+
+# A run takes at least this long to start working, so a sign-up within this
+# window of the last dispatch is still picked up by it. Spares GitHub one
+# dispatch per sign-up when thousands arrive at once.
+DISPATCH_GAP_SECONDS = 15
+_last_dispatch = {}
+_dispatch_lock = threading.Lock()
+
+
+def _dispatch_soon(key: str, workflow: str, inputs=None) -> bool:
+    """Dispatch `workflow` unless `key` was dispatched in the last few seconds."""
+    now = time.monotonic()
+    with _dispatch_lock:
+        if now - _last_dispatch.get(key, float("-inf")) < DISPATCH_GAP_SECONDS:
+            return False
+        _last_dispatch[key] = now
+    if _dispatch_workflow(workflow, inputs):
+        return True
+    with _dispatch_lock:
+        _last_dispatch.pop(key, None)    # failed: let the next sign-up try again at once
+    return False
+
+
 def _dispatch_workflow(workflow: str, inputs=None) -> bool:
     """Start a GitHub Actions workflow on master. True if GitHub accepted it."""
     try:
@@ -665,22 +694,16 @@ def add_by_display_name():
 
     result = player_collection.update_one({"puuid": puuid}, user_doc, upsert=True)
 
-    triggered = _dispatch_workflow("player_init.yaml", {"displayName": displayName, "tag": tag, "region": region, "puuid": puuid})
-    if triggered:
-        logger.info("GitHub Action triggered for %s#%s in %s", displayName, tag, region)
-        # GitHub runs the consumer's */10 schedule only every few hours, leaving
-        # gaps where nothing processes the queue. Start one now; if a run is
-        # already going, its concurrency group just queues one more behind it.
-        _dispatch_workflow("match_consumer.yaml")
-
-    if not triggered:
-        # Nothing ever picks up a "starting" player, so keeping the record would
-        # leave them on the waiting page forever and make a retry return 409.
-        if result.upserted_id:
-            player_collection.delete_one({"puuid": puuid, "status": "starting"})
-        else:
-            player_collection.update_one({"puuid": puuid, "status": "starting"}, {"$set": {"status": "failed"}})
-        return jsonify({"error": "Bad Gateway", "message": "Couldn't start processing your account. Please try again in a few minutes."}), 502
+    # The producer run for this player's group takes every "starting" player in
+    # it, so a refused or skipped dispatch loses no one: the next sign-up's run,
+    # or player_init.yaml's schedule, picks them up.
+    group = SIGNUP_GROUPS.get(region, "asia")
+    if _dispatch_soon(f"player_init:{group}", "player_init.yaml", {"group": group}):
+        logger.info("Sign-up run started for %s", group)
+    # GitHub runs the consumer's */10 schedule only every few hours, leaving
+    # gaps where nothing processes the queue. Start one now; if a run is
+    # already going, its concurrency group just queues one more behind it.
+    _dispatch_soon("match_consumer", "match_consumer.yaml")
 
     status_code = 201 if result.upserted_id else 200
     message = "User created successfully" if result.upserted_id else "User updated successfully"

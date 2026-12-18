@@ -3,38 +3,37 @@ name: Player Initialization
 on:
   workflow_dispatch:
     inputs:
-      displayName:
-        description: 'The display name of the player'
+      group:
+        description: 'The Riot routing group whose waiting sign-ups to process'
         required: true
-        default: ''
-      tag:
-        description: 'The tag of the player'
-        required: true
-        default: ''
-      region:
-        description: 'The region of the player'
-        required: true
-        default: ''
-      puuid:
-        description: "The player's puuid, when the API already looked it up (skips Riot calls)"
-        required: false
-        default: ''
+        type: choice
+        options: [americas, europe, asia]
+  # Safety net: picks up sign-ups whose dispatch GitHub refused or dropped.
+  schedule:
+    - cron: '7,37 * * * *'
 
 # This repository is public, and so are run names and logs: no Riot IDs in either.
-run-name: "New sign-up (${{ inputs.region }})"
+run-name: "Sign-ups (${{ inputs.group || 'all groups' }})"
 
-# Each run takes its own share of the Riot rate limit (user_producer.py), and
-# Riot limits each routing region separately: one run per region at a time, so
-# a burst of sign-ups can't use up the limit the sign-up API needs.
-# "queue: max" keeps up to 100 runs waiting; without it GitHub cancels all but
-# one waiting run, stranding those sign-ups.
-concurrency:
-  group: player-init-${{ contains(fromJSON('["EUW1","EUN1","TR1","RU","ME1"]'), inputs.region) && 'europe' || contains(fromJSON('["NA1","BR1","LA1","LA2"]'), inputs.region) && 'americas' || 'asia' }}
-  queue: max
+# The API saves each sign-up as "starting" and starts a run for its group. Each
+# run works through every sign-up waiting in its group (user_producer.py --drain),
+# so one run per group at a time is enough. GitHub keeps one more waiting and
+# cancels older waiting ones, which is fine: the waiting run picks up everyone.
+# (One run per sign-up used to queue up to 100 per group; past that GitHub
+# refused new runs and those players were failed. 3,886 on Dec 18.)
 
 jobs:
   init_player:
     runs-on: ubuntu-latest
+    timeout-minutes: 330      # the producer stops taking sign-ups after 5 hours (DRAIN_SECONDS)
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(github.event_name == 'schedule' && '["americas","europe","asia"]' || format('["{0}"]', inputs.group)) }}
+    # Each run takes its own share of the Riot rate limit (user_producer.py), and
+    # Riot limits each routing region separately.
+    concurrency:
+      group: player-init-${{ matrix.group }}
 
     environment: Prod
     permissions:
@@ -60,7 +59,5 @@ jobs:
             MONGO_URI: ${{ secrets.MONGO_URI }}
             WRAP_YEAR: ${{ vars.WRAP_YEAR }}
             MATCH_CAP: ${{ vars.MATCH_CAP }}   # newest games queued for a new player; unset = 100, 0 = whole year
-        # The script reads the inputs from the run's event file. Env vars and
-        # arguments are printed in the log, and pasting ${{ }} into the shell
-        # would run a crafted name as a command.
-        run: python backend/actions/user_producer.py --from-event
+            GROUP: ${{ matrix.group }}   # a choice input, so always one of the three
+        run: python backend/actions/user_producer.py --drain "$GROUP"
