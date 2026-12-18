@@ -1,56 +1,61 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 import { openConsentSettings } from '../../resources/consent.js';
+import { KOFI_URL } from '../../resources/kofi.js';
+import { LanguageLinks, langFromPath, localePath } from '../../resources/locales.jsx';
+import { CHROME_TEXT } from './chromeText.js';
 import './SiteFooter.css';
 
 export default function SiteFooter() {
+    const { pathname } = useLocation();
+    const lang = langFromPath(pathname);
+    const t = CHROME_TEXT[lang];
+    // Home and the FAQ exist in every language; from any other page, offer each language's home.
+    const langPage = pathname.endsWith('/faq') ? '/faq' : '';
+
     return (
         <footer className="site-footer">
             <div className="site-footer__brand">
-                <Link className="site-footer__brand-row" to={"/"}>
-                    <img src='/favicon-32x32.png' alt='Rifting Wrapped logo' className="site-footer__logo" />
+                <Link className="site-footer__brand-row" to={localePath(lang)}>
+                    <img src='/favicon-32x32.png' alt={t.logoAlt} className="site-footer__logo" />
                     <span className="site-footer__wordmark">Rifting Wrapped</span>
                 </Link>
-                <span className="site-footer__tagline">LoL stats in review</span>
-                <span className="site-footer__copyright">
-                    &copy; {new Date().getFullYear()} Rifting Wrapped. All rights reserved.
-                </span>
+                <span className="site-footer__tagline">{t.tagline}</span>
+                <span className="site-footer__copyright">{t.copyright(new Date().getFullYear())}</span>
             </div>
 
             <div className="site-footer__cols">
                 <div className="site-footer__col">
-                    <span className="site-footer__col-title">For players</span>
-                    <Link to="/">Yearly review</Link>
-                    <Link to="/how-it-works">How it works</Link>
-                    <Link to="/faq">FAQ</Link>
+                    <span className="site-footer__col-title">{t.forPlayers}</span>
+                    <Link to={localePath(lang)}>{t.yearlyReview}</Link>
+                    <Link to="/how-it-works">{t.howItWorks}</Link>
+                    <Link to={localePath(lang, '/faq')}>{t.faq}</Link>
                 </div>
                 <div className="site-footer__col">
-                    <span className="site-footer__col-title">Explore</span>
-                    <Link to="/leaderboards">Leaderboards</Link>
+                    <span className="site-footer__col-title">{t.explore}</span>
+                    <Link to="/leaderboards">{t.leaderboards}</Link>
                     {/* Pages coming soon: swap these back to <Link>s when they exist. */}
-                    <span className="site-footer__soon" aria-disabled="true" title="Coming soon">Champ stats</span>
-                    <span className="site-footer__soon" aria-disabled="true" title="Coming soon">Player stats</span>
+                    <span className="site-footer__soon" aria-disabled="true" title={t.comingSoon}>{t.champStats}</span>
+                    <span className="site-footer__soon" aria-disabled="true" title={t.comingSoon}>{t.playerStats}</span>
                 </div>
                 <div className="site-footer__col">
-                    <span className="site-footer__col-title">Legal</span>
-                    <Link to="/privacy">Privacy policy</Link>
-                    <Link to="/terms">Terms of service</Link>
-                    <button type="button" className="site-footer__link-btn" onClick={openConsentSettings}>Cookie settings</button>
+                    <span className="site-footer__col-title">{t.legal}</span>
+                    <Link to="/privacy">{t.privacy}</Link>
+                    <Link to="/terms">{t.terms}</Link>
+                    <button type="button" className="site-footer__link-btn" onClick={openConsentSettings}>{t.cookies}</button>
                 </div>
                 <div className="site-footer__col">
-                    <span className="site-footer__col-title">Support us</span>
-                    <a href="https://ko-fi.com/notred27" target="_blank" rel="noopener noreferrer">Buy us a Ko-fi</a>
-                    <Link to="/about">About me and this project</Link>
+                    <span className="site-footer__col-title">{t.supportUs}</span>
+                    <a href={KOFI_URL} target="_blank" rel="noopener noreferrer">{t.kofi}</a>
+                    <Link to="/about">{t.about}</Link>
                 </div>
             </div>
 
-            <p className="site-footer__desc">
-                All data used in Rifting Wrapped comes from public League of Legends match data.
-                Rifting Wrapped isn't endorsed by Riot Games and doesn't reflect the views or
-                opinions of Riot Games or anyone officially involved in producing or managing
-                Riot Games properties. Riot Games, and all associated properties are trademarks
-                or registered trademarks of Riot Games, Inc.
-            </p>
+            <p className="site-footer__desc">{t.disclaimer}</p>
+
+            <div className="site-footer__lang">
+                <LanguageLinks current={lang} page={langPage} label={t.language} />
+            </div>
         </footer>
     );
 }

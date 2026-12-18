@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
+import { langFromPath, localePath } from '../../resources/locales.jsx';
+import { CHROME_TEXT } from './chromeText.js';
 import './SiteHeader.css';
 
 export default function SiteHeader() {
     const headerRef = useRef(null);
+    const lang = langFromPath(useLocation().pathname);
+    const t = CHROME_TEXT[lang];
 
     // Publish the header's real height as a custom property. The slide deck sizes
     // itself against the viewport minus this, and previously had to hardcode an
@@ -28,14 +32,14 @@ export default function SiteHeader() {
 
     return (
         <header className="site-header" ref={headerRef}>
-            <Link className="site-header__brand" to="/">
-                <img src='/favicon-32x32.png' alt='Rifting Wrapped logo' className="site-header__logo" />
+            <Link className="site-header__brand" to={localePath(lang)}>
+                <img src='/favicon-32x32.png' alt={t.logoAlt} className="site-header__logo" />
                 <span className="site-header__wordmark">Rifting Wrapped</span>
             </Link>
 
             <nav className="site-header__nav">
-                <Link to="/leaderboards">Leaderboards</Link>
-                <Link to="/faq">FAQ</Link>
+                <Link to="/leaderboards">{t.leaderboards}</Link>
+                <Link to={localePath(lang, '/faq')}>{t.faqShort}</Link>
             </nav>
         </header>
     );

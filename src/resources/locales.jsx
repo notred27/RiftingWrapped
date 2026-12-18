@@ -48,10 +48,16 @@ export function alternateLinks(lang, page = '') {
     ];
 }
 
+/** The language of the page at `pathname`: a translated prefix (/ko, /ko/faq), else English. */
+export function langFromPath(pathname) {
+    const first = '/' + (pathname.split('/')[1] || '');
+    return TRANSLATED.find((l) => LOCALES[l].prefix === first) || 'en';
+}
+
 /** A row of links to the same page in every language. */
-export function LanguageLinks({ current, page = '' }) {
+export function LanguageLinks({ current, page = '', label = 'Language' }) {
     return (
-        <nav className="lang-links" aria-label="Language">
+        <nav className="lang-links" aria-label={label}>
             {Object.entries(LOCALES).map(([l, { name, hreflang }]) => (
                 l === current
                     ? <span key={l} aria-current="page">{name}</span>

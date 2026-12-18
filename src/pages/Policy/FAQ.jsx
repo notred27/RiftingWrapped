@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 
 import JsonLd from '../../components/common/JsonLd.jsx';
-import { LOCALES, LanguageLinks, alternateLinks, localePath } from '../../resources/locales.jsx';
+import { LOCALES, alternateLinks, localePath } from '../../resources/locales.jsx';
 import { FAQ_TEXT } from './faqText.js';
 
 import "./Policy.css"
@@ -103,7 +103,6 @@ export default function FAQ({ lang = 'en', items }) {
 
                 <footer className="policyBody">
                     {lang !== 'en' && <p><Link to={localePath(lang)}>{t.back}</Link></p>}
-                    <LanguageLinks current={lang} page="/faq" />
                 </footer>
             </main>
         </>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { Helmet } from 'react-helmet-async';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import { fetchCached } from '../../resources/fetchCached';
 import { trackEvent } from '../../resources/analytics';
@@ -19,7 +19,7 @@ import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
 import KofiBadge from './KofiBadge.jsx';
 import { KOFI_URL } from '../../resources/kofi.js';
 import { HOME_TEXT } from './homeText.js';
-import { LOCALES, LanguageLinks, alternateLinks, localePath } from '../../resources/locales.jsx';
+import { LOCALES, alternateLinks, localePath } from '../../resources/locales.jsx';
 
 
 import bg_image from '../../images/Jax_0.webp';
@@ -57,7 +57,6 @@ const HOME_JSON_LD = {
 };
 
 
-const HOME_FAQ_LINK = { es: 'Preguntas frecuentes', pt: 'Perguntas frequentes', vi: 'Câu hỏi thường gặp', ko: '자주 묻는 질문' };
 
 
 /** The home page, in English or one of the translated landing pages (`lang`, see resources/locales.jsx). */
@@ -226,11 +225,6 @@ export default function Home({ lang = 'en' }) {
 
             {/* Below the search and the leaderboard, so it never competes with signing up. */}
             <AdSlot slot={import.meta.env.REACT_APP_ADSENSE_SLOT_HOME} />
-
-            <div className="home-lang">
-                <LanguageLinks current={lang} />
-                {lang !== 'en' && <Link to={localePath(lang, '/faq')}>{HOME_FAQ_LINK[lang]}</Link>}
-            </div>
 
             <KofiBadge />
         </>
