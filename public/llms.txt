@@ -1,0 +1,36 @@
+# Rifting Wrapped
+
+> Rifting Wrapped is a free League of Legends year-in-review ("LoL Wrapped") site. Enter a Riot ID (Game Name#Tag) and region, and it builds a recap of that player's year from their public match history: hours played, most played champions, best and worst games, and kill and death heatmaps. It also has a weekly recap and friend leaderboards. No sign-up or account linking is needed.
+
+Rifting Wrapped is an independent fan project built and run by one person. It is not endorsed by Riot Games.
+
+Key facts:
+
+- Cost: free for everyone, supported by donations on Ko-fi and some ads.
+- Regions: BR, EUNE, EUW, JP, KR, LAN, LAS, ME, NA, OCE, RU, SEA, TR, TW and VN.
+- Languages: English, Spanish, Portuguese, Vietnamese and Korean.
+- Data: only public match data from Riot's API. Private custom games and account details are not used.
+- Updates: new matches are added hourly. The yearly recap covers the current season.
+- First visit: a new player is added to a queue, and the recap can take from minutes to several hours to be ready during busy periods. The waiting page shows the player's place in line and can email them when it's done.
+- Sharing: every recap has a share link with a preview image, and players can compare recaps with friends.
+
+## Main pages
+
+- [Home](https://www.riftingwrapped.com/): search a Riot ID to get a yearly or weekly recap
+- [How it works](https://www.riftingwrapped.com/how-it-works): where the stats come from and how a recap is built
+- [FAQ](https://www.riftingwrapped.com/faq): common questions about loading times, data and sharing
+- [Leaderboards](https://www.riftingwrapped.com/leaderboards): public and friend leaderboards for hours played, games, kills, KDA and win rate
+- [About](https://www.riftingwrapped.com/about): who makes the site and why
+
+## Other languages
+
+- [Español](https://www.riftingwrapped.com/es): resumen anual de League of Legends
+- [Português](https://www.riftingwrapped.com/pt): retrospectiva anual de League of Legends
+- [Tiếng Việt](https://www.riftingwrapped.com/vi): tổng kết năm Liên Minh Huyền Thoại
+- [한국어](https://www.riftingwrapped.com/ko): 롤 연말결산
+
+## Optional
+
+- [Privacy policy](https://www.riftingwrapped.com/privacy)
+- [Terms of service](https://www.riftingwrapped.com/terms)
+- [Support the project on Ko-fi](https://ko-fi.com/notred27)

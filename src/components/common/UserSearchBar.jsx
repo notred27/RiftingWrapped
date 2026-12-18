@@ -100,6 +100,10 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
         );
     }
 
+    // A combobox: aria-controls may only name the suggestion list while it is
+    // on the page, or the accessibility tree points at nothing.
+    const listOpen = visible && results.length > 0;
+
     return (
         <>
 
@@ -120,13 +124,14 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
                         setVisible(true);
                     }}
                     onKeyDown={onKeyDown}
+                    role="combobox"
                     aria-autocomplete="list"
-                    aria-controls="player-listbox"
+                    aria-expanded={listOpen}
+                    aria-controls={listOpen ? "player-listbox" : undefined}
+                    aria-activedescendant={listOpen && highlightIndex >= 0 ? `player-option-${highlightIndex}` : undefined}
                 />
 
-                {visible &&
-
-                    (results.length > 0 ? (
+                {listOpen && (
                         <ul
                             id="player-listbox"
                             role="listbox"
@@ -149,6 +154,7 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
                             {results.map((user, i) => (
                                 <li
                                     key={`${user.displayName}#${user.tag}-${user.region}`}
+                                    id={`player-option-${i}`}
                                     className="dropdownItem"
                                     role="option"
                                     aria-selected={highlightIndex === i}
@@ -164,8 +170,7 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
                                 </li>
                             ))}
                         </ul>
-
-                    ) : null)}
+                )}
             </div>
 
             <span className="region-picker">
