@@ -16,6 +16,7 @@ const Privacy = lazy(() => import('./pages/Policy/Privacy.jsx'));
 const HowItWorks = lazy(() => import('./pages/Policy/HowItWorks.jsx'));
 const About = lazy(() => import('./pages/Policy/About.jsx'));
 const AddingPlayer = lazy(() => import('./pages/User/AddingPlayer.jsx'));
+const RiotCallback = lazy(() => import('./pages/User/RiotCallback.jsx'));
 const PlayerStats = lazy(() => import('./pages/User/PlayerStats.jsx'));
 const WeeklyRecap = lazy(() => import('./pages/Weekly/WeeklyRecap.jsx'));
 const Leaderboards = lazy(() => import('./pages/Leaderboards/Leaderboards.jsx'));
@@ -81,6 +82,7 @@ export default function App() {
                         <Route path="/player/:puuid" element={<PlayerStats />} />
                         <Route path="/player/:puuid/week" element={<WeeklyRecap />} />
                         <Route path="/addPlayer/:puuid" element={<AddingPlayer />} />
+                        <Route path="/auth/riot/callback" element={<RiotCallback />} />
                         <Route path="/s/week/:puuid/:start" element={<WeekShareRedirect />} />
                         <Route path="/s/:year/:puuid" element={<ShareRedirect />} />
                         <Route path="/b/:boardId" element={<InviteRedirect />} />

@@ -625,6 +625,11 @@ def add_by_display_name():
         logger.exception("Unexpected Riot account response for %s#%s (%s)", displayName, tag, region)
         return jsonify({"error": "Bad Gateway", "message": "Riot API returned an unexpected response"}), 502
 
+    return _register_player(puuid, displayName, tag, region, riot_key)
+
+
+def _register_player(puuid, displayName, tag, region, riot_key):
+    """Sign up a Riot account we already know the puuid of: by Riot ID (above) or Riot sign-in."""
     # Confirm the account actually lives on the region the user selected.
     summoner_check_url = f'https://{region.lower()}.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/{puuid}'
     try:
@@ -718,6 +723,112 @@ def add_by_display_name():
         "upserted_id": str(result.upserted_id) if result.upserted_id else None,
         "message": message
     }), status_code
+
+
+### ===================== RIOT SIGN-IN (RSO) ===================== ###
+#
+# "Sign in with Riot" is another way to sign up: Riot tells us which account is
+# signing in, so there's no Riot ID to type. The browser sends us the one-time
+# code from Riot's redirect; we trade it for an access token, ask Riot whose
+# account it is, register that account and forget the token. Nothing is kept
+# in a session or a cookie: there is no "logged in" state on the site.
+
+RSO_CLIENT_ID = os.getenv("RSO_CLIENT_ID", "")
+RSO_CLIENT_SECRET = os.getenv("RSO_CLIENT_SECRET", "")
+# Redirect URIs registered for the RSO client, comma-separated. The browser says
+# which one it used (the token request must repeat it exactly); only these pass.
+RSO_REDIRECT_URIS = {u.strip() for u in os.getenv(
+    "RSO_REDIRECT_URIS", "https://www.riftingwrapped.com/auth/riot/callback").split(",") if u.strip()}
+RSO_TOKEN_URL = "https://auth.riotgames.com/token"
+MAX_RSO_CODE_LEN = 2048
+
+
+@app.route('/auth/riot', methods=['POST'])
+@limiter.limit(
+    SIGNUP_RATE_LIMIT,
+    error_message="Too many sign-up attempts from your network. Please wait a few minutes and try again.",
+)
+def sign_in_with_riot():
+    body = request.get_json(silent=True) or {}
+    code = body.get("code")
+    redirect_uri = body.get("redirect_uri")
+    region_hint = MERGED_REGIONS.get(str(body.get("region") or "").upper(), str(body.get("region") or "").upper())
+
+    if not isinstance(code, str) or not code or len(code) > MAX_RSO_CODE_LEN:
+        return jsonify({"error": "Bad Request", "message": "Missing sign-in code"}), 400
+    if redirect_uri not in RSO_REDIRECT_URIS:
+        return jsonify({"error": "Bad Request", "message": "Unknown redirect URI"}), 400
+
+    riot_key = os.getenv("RIOT_API_KEY")
+    if not (RSO_CLIENT_ID and RSO_CLIENT_SECRET and riot_key):
+        logger.error("Riot sign-in is missing RSO_CLIENT_ID, RSO_CLIENT_SECRET or RIOT_API_KEY")
+        return jsonify({"error": "Server Misconfiguration", "message": "Riot sign-in isn't set up"}), 500
+
+    try:
+        tr = requests.post(
+            RSO_TOKEN_URL,
+            auth=(RSO_CLIENT_ID, RSO_CLIENT_SECRET),
+            data={"grant_type": "authorization_code", "code": code, "redirect_uri": redirect_uri},
+            timeout=RIOT_TIMEOUT,
+        )
+    except requests.RequestException:
+        logger.exception("Riot sign-in token request failed")
+        return jsonify({"error": "Bad Gateway", "message": "Failed to contact Riot sign-in"}), 502
+    if tr.status_code in (400, 401):
+        # Used, expired or forged codes. Don't log the body: it may echo the code.
+        logger.info("Riot sign-in code refused: %s", tr.status_code)
+        return jsonify({"error": "Unauthorized", "message": "Riot sign-in expired. Please try again."}), 401
+    if tr.status_code != 200:
+        logger.warning("Riot sign-in token request returned %s", tr.status_code)
+        return jsonify({"error": "Bad Gateway", "message": "Riot sign-in encountered an error"}), 502
+    try:
+        access_token = tr.json()["access_token"]
+    except (ValueError, KeyError, TypeError):
+        return jsonify({"error": "Bad Gateway", "message": "Riot sign-in returned an unexpected response"}), 502
+
+    # Whose account signed in. Any routing host serves account-v1.
+    try:
+        ar = requests.get(
+            "https://americas.api.riotgames.com/riot/account/v1/accounts/me",
+            headers={"Authorization": f"Bearer {access_token}"}, timeout=RIOT_TIMEOUT,
+        )
+    except requests.RequestException:
+        logger.exception("Riot sign-in account lookup failed")
+        return jsonify({"error": "Bad Gateway", "message": "Failed to contact Riot API"}), 502
+    if ar.status_code != 200:
+        return riot_error(ar, "sign-in account lookup")
+    try:
+        account = ar.json()
+        puuid = account["puuid"]
+        displayName = account.get("gameName") or ""
+        tag = account.get("tagLine") or ""
+    except (ValueError, KeyError, TypeError):
+        return jsonify({"error": "Bad Gateway", "message": "Riot API returned an unexpected response"}), 502
+    if not (displayName and tag):
+        return jsonify({"error": "Not Found", "message": "This Riot account has no Riot ID yet."}), 404
+
+    # Which League server the account plays on. If Riot can't say, fall back to
+    # the region picked on the page; _register_player corrects it within its
+    # routing region anyway.
+    region = None
+    try:
+        rr = riot_get(f"https://americas.api.riotgames.com/riot/account/v1/region/by-game/lol/by-puuid/{puuid}", riot_key)
+        if rr.status_code == 200:
+            raw = str(rr.json().get("region") or "").upper()   # e.g. "na1"
+            region = MERGED_REGIONS.get(raw, raw) or None
+    except (requests.RequestException, ValueError, AttributeError):
+        logger.warning("Riot sign-in region lookup failed for %s", puuid)
+    if region not in SIGNUP_GROUPS:
+        region = region_hint if region_hint in SIGNUP_GROUPS else None
+    if not region:
+        return jsonify({"error": "Not Found", "message": "We couldn't tell which League server you play on. Please pick your region and search by Riot ID."}), 404
+
+    res, status = _register_player(puuid, displayName, tag, region, riot_key)
+    if status in (200, 201, 409):
+        res_body = res.get_json() or {}
+        res_body.update({"puuid": puuid, "displayName": displayName, "tag": tag})
+        return jsonify(res_body), status
+    return res, status
 
 
 ADMIN_API_KEY = os.getenv("RIFTING_WRAPPED_ADMIN_KEY")
