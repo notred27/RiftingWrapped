@@ -11,6 +11,7 @@ import requests
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 from werkzeug.exceptions import HTTPException
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 import os
 import re
 import threading
@@ -742,6 +743,32 @@ RSO_REDIRECT_URIS = {u.strip() for u in os.getenv(
 RSO_TOKEN_URL = "https://auth.riotgames.com/token"
 MAX_RSO_CODE_LEN = 2048
 
+# A Riot sign-in also starts a Rifting Wrapped session: a token signed with
+# SESSION_SECRET that names the signed-in player, which the site keeps in local
+# storage and sends back as "Authorization: Bearer <token>". It's not a cookie
+# because the API and the site are on different domains, where browsers block
+# cookies. Friends boards need one: you create and join them as yourself.
+SESSION_SECRET = os.getenv("SESSION_SECRET", "")
+SESSION_DAYS = 90
+_session_signer = URLSafeTimedSerializer(SESSION_SECRET, salt="rw-session") if SESSION_SECRET else None
+
+
+def _session_token(puuid: str):
+    return _session_signer.dumps({"p": puuid}) if _session_signer else None
+
+
+def signed_in_puuid() -> str:
+    """The puuid of the player whose session token came with the request; 401 without a valid one."""
+    header = request.headers.get("Authorization", "")
+    token = header[7:].strip() if header.startswith("Bearer ") else ""
+    if not (token and _session_signer):
+        abort(401, description="Sign in with Riot first.")
+    try:
+        data = _session_signer.loads(token, max_age=SESSION_DAYS * 24 * 3600)
+        return str(data["p"])
+    except (BadSignature, KeyError, TypeError):
+        abort(401, description="Your sign-in has expired. Please sign in with Riot again.")
+
 
 @app.route('/auth/riot', methods=['POST'])
 @limiter.limit(
@@ -826,7 +853,9 @@ def sign_in_with_riot():
     res, status = _register_player(puuid, displayName, tag, region, riot_key)
     if status in (200, 201, 409):
         res_body = res.get_json() or {}
-        res_body.update({"puuid": puuid, "displayName": displayName, "tag": tag})
+        saved = player_collection.find_one({"puuid": puuid}, {"_id": 0, "icon": 1}) or {}
+        res_body.update({"puuid": puuid, "displayName": displayName, "tag": tag, "icon": saved.get("icon"),
+                         "session": _session_token(puuid)})
         return jsonify(res_body), status
     return res, status
 
@@ -1657,9 +1686,10 @@ def get_leaderboards():
 # ----------------------------------------------------------------------------
 # Friends boards
 # ----------------------------------------------------------------------------
-# A board is just a list of members: {_id, members: [puuid], created_at,
-# last_viewed_at}. The id is the invite link, and anyone who has it can join
-# as any tracked player (no accounts yet, so no removing or moderation).
+# A board is a list of members: {_id, owner, members: [puuid], created_at,
+# last_viewed_at}. The id is the invite link: anyone who has it can view the
+# board, and signed-in players (Riot sign-in) can join it as themselves.
+# Boards made before sign-in existed have no owner.
 # Stats are worked out from the members' matches, cached a few minutes per board.
 board_collection = db["boards"]
 BOARD_MAX_MEMBERS = 50
@@ -1675,6 +1705,7 @@ def _ensure_board_indexes():
     if _board_indexes_ready:
         return
     board_collection.create_index("last_viewed_at", expireAfterSeconds=int(BOARD_RETENTION.total_seconds()), name="expire")
+    board_collection.create_index("members", name="members")      # a signed-in player's boards (/me)
     _board_indexes_ready = True
 
 
@@ -1685,25 +1716,28 @@ def _board_or_404(board_id: str) -> dict:
     return board
 
 
-def _tracked_puuid_from_body() -> str:
-    """The `puuid` in a JSON body, if it belongs to a tracked player; 400/404 otherwise."""
-    puuid = str((request.get_json(silent=True) or {}).get("puuid") or "")
-    if not puuid or len(puuid) > 100:
-        abort(400, description="`puuid` is required")
+def _signed_in_tracked_puuid() -> str:
+    """The signed-in player's puuid, if they're still tracked; 401/404 otherwise."""
+    puuid = signed_in_puuid()
     if not player_collection.find_one({"puuid": puuid}, {"_id": 1}):
-        abort(404, description="Player not found. Look yourself up on the home page first.")
+        abort(404, description="We don't track your account anymore. Please sign in with Riot again.")
     return puuid
+
+
+def _drop_board_cache(board_id: str):
+    for key in [k for k in list(_board_cache) if k[0] == board_id]:     # list(): other threads may add keys
+        _board_cache.pop(key, None)
 
 
 @app.route('/boards', methods=['POST'])
 @limiter.limit("10 per hour;30 per day", error_message="Too many boards created. Try again later.")
 def create_board():
-    """New board, with the player in the body (if any) as its first member. Returns its id."""
-    members = [_tracked_puuid_from_body()] if (request.get_json(silent=True) or {}).get("puuid") else []
+    """New board, owned by the signed-in player and with them as its first member. Returns its id."""
+    puuid = _signed_in_tracked_puuid()
     _ensure_board_indexes()
     now = datetime.now(timezone.utc)
     board_id = secrets.token_urlsafe(6)          # 8 URL-safe characters
-    board_collection.insert_one({"_id": board_id, "members": members, "created_at": now, "last_viewed_at": now})
+    board_collection.insert_one({"_id": board_id, "owner": puuid, "members": [puuid], "created_at": now, "last_viewed_at": now})
     return jsonify({"id": board_id}), 201
 
 
@@ -1740,8 +1774,8 @@ def get_board(board_id):
 @app.route('/boards/<board_id>/join', methods=['POST'])
 @limiter.limit("20 per hour", error_message="Too many requests. Try again later.")
 def join_board(board_id):
-    """Add the tracked player in the body to the board. Joining twice is a no-op."""
-    puuid = _tracked_puuid_from_body()
+    """Add the signed-in player to the board. Joining twice is a no-op."""
+    puuid = _signed_in_tracked_puuid()
     board = _board_or_404(board_id)
     if puuid in board["members"]:
         return jsonify({"joined": True}), 200
@@ -1752,9 +1786,48 @@ def join_board(board_id):
     )
     if result.matched_count == 0:
         return jsonify({"error": "Conflict", "message": f"This board is full ({BOARD_MAX_MEMBERS} players)."}), 409
-    for key in [k for k in list(_board_cache) if k[0] == board_id]:     # list(): other threads may add keys
-        _board_cache.pop(key, None)
+    _drop_board_cache(board_id)
     return jsonify({"joined": True}), 200
+
+
+@app.route('/boards/<board_id>/leave', methods=['POST'])
+@limiter.limit("20 per hour", error_message="Too many requests. Try again later.")
+def leave_board(board_id):
+    """Take the signed-in player off the board. The board stays, even if it's left empty."""
+    puuid = signed_in_puuid()
+    _board_or_404(board_id)
+    board_collection.update_one({"_id": board_id}, {"$pull": {"members": puuid}})
+    _drop_board_cache(board_id)
+    return jsonify({"joined": False}), 200
+
+
+ME_BOARDS_LIMIT = 50
+
+
+@app.route('/me', methods=['GET'])
+def get_me():
+    """The signed-in player, and the friends boards they're on (newest first)."""
+    puuid = signed_in_puuid()
+    player = player_collection.find_one(
+        {"puuid": puuid}, {"_id": 0, "puuid": 1, "displayName": 1, "tag": 1, "region": 1, "icon": 1, "status": 1})
+    if not player:
+        abort(404, description="We don't track your account anymore. Please sign in with Riot again.")
+
+    boards = list(board_collection.find({"members": puuid}, {"owner": 1, "members": 1})
+                  .sort("created_at", -1).limit(ME_BOARDS_LIMIT))
+    # Label each board by its first few members, in one lookup for all boards.
+    shown = {m for b in boards for m in b["members"][:3]}
+    names = {p["puuid"]: p.get("displayName") for p in player_collection.find(
+        {"puuid": {"$in": list(shown)}}, {"_id": 0, "puuid": 1, "displayName": 1})}
+    return jsonify({
+        "player": player,
+        "boards": [{
+            "id": b["_id"],
+            "owner": b.get("owner") == puuid,
+            "count": len(b["members"]),
+            "names": [names[m] for m in b["members"][:3] if names.get(m)],
+        } for b in boards],
+    })
 
 
 @app.route('/board-invite/<board_id>')

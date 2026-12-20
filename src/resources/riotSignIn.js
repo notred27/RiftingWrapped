@@ -1,7 +1,8 @@
-// "Sign in with Riot" (Riot Sign On). Another way to find or sign up a player:
-// Riot tells us which account signed in, so nothing needs typing. There's no
-// login session afterwards: the API registers the account and forgets Riot's
-// token, and this browser keeps nothing but the usual "my players" list.
+// "Sign in with Riot" (Riot Sign On). Riot tells us which account signed in,
+// so nothing needs typing: the API registers the account, forgets Riot's
+// token and returns a Rifting Wrapped session (see session.js), which friends
+// boards need.
+import { saveSession } from './session.js';
 
 const CLIENT_ID = import.meta.env.REACT_APP_RSO_CLIENT_ID;
 const AUTHORIZE_URL = 'https://auth.riotgames.com/authorize';
@@ -51,8 +52,8 @@ export function takePendingSignIn(state) {
 
 /**
  * Trade Riot's one-time code for the signed-in player (the API signs them up
- * if needed). Resolves to {puuid, status, displayName, tag}; rejects with an
- * Error whose message is ready to show.
+ * if needed) and save their session. Resolves to {puuid, status, displayName,
+ * tag}; rejects with an Error whose message is ready to show.
  */
 export async function finishRiotSignIn(code, region) {
     const apiUrl = import.meta.env.REACT_APP_API_ENDPOINT;
@@ -69,6 +70,7 @@ export async function finishRiotSignIn(code, region) {
     }
     const puuid = body?.puuid || body?.user?.puuid;
     if (!puuid) throw new Error('Riot sign-in failed. Please try again.');
+    if (body?.session) saveSession({ token: body.session, puuid, displayName: body.displayName, tag: body.tag, icon: body.icon });
     return {
         puuid,
         // A new sign-up is "starting"; for a known player the 409 carries their status.

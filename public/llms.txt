@@ -1,6 +1,6 @@
 # Rifting Wrapped
 
-> Rifting Wrapped is a free League of Legends year-in-review ("LoL Wrapped") site. Enter a Riot ID (Game Name#Tag) and region, and it builds a recap of that player's year from their public match history: hours played, most played champions, best and worst games, and kill and death heatmaps. It also has a weekly recap and friend leaderboards. No sign-up or account linking is needed.
+> Rifting Wrapped is a free League of Legends year-in-review ("LoL Wrapped") site. Enter a Riot ID (Game Name#Tag) and region, and it builds a recap of that player's year from their public match history: hours played, most played champions, best and worst games, and kill and death heatmaps. It also has a weekly recap and friend leaderboards. Recaps need no sign-up; creating or joining a friends board needs an optional "Sign in with Riot".
 
 Rifting Wrapped is an independent fan project built and run by one person. It is not endorsed by Riot Games.
 

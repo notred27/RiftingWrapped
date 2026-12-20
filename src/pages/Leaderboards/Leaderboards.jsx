@@ -6,8 +6,11 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { trackEvent } from '../../resources/analytics.js';
 import { fetchCached } from '../../resources/fetchCached.js';
-import { myBoards } from '../../resources/myBoards.js';
-import { isMyPlayer, lastMyPlayer } from '../../resources/myPlayers.js';
+import { isMyPlayer } from '../../resources/myPlayers.js';
+import { riotSignInEnabled } from '../../resources/riotSignIn.js';
+import { authFetch, clearSession } from '../../resources/session.js';
+import { useSession } from '../../resources/useSession.js';
+import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 const CACHE_MS = 10 * 60 * 1000;      // the API rebuilds boards every 10 minutes
@@ -115,9 +118,32 @@ export function BoardGrid({ data, period }) {
     );
 }
 
+/** The signed-in player's friends boards, from the API (/me). null while loading. */
+function useMyBoards(session) {
+    const [state, setState] = useState({ token: null, boards: null, error: null });
+    const token = session?.token ?? null;
+
+    useEffect(() => {
+        if (!token) return undefined;
+        let cancelled = false;
+        authFetch('/me')
+            .then(async (res) => {
+                const body = await res.json().catch(() => null);
+                if (cancelled) return;
+                if (res.ok) setState({ token, boards: body.boards, error: null });
+                else setState({ token, boards: null, error: body?.message || "Couldn't load your boards." });
+            })
+            .catch(() => { if (!cancelled) setState({ token, boards: null, error: "Couldn't load your boards." }); });
+        return () => { cancelled = true; };
+    }, [token]);
+
+    return state.token === token ? state : { boards: null, error: null };
+}
+
 function FriendsBoards() {
     const navigate = useNavigate();
-    const [boards] = useState(myBoards);
+    const session = useSession();
+    const { boards, error: loadError } = useMyBoards(session);
     const [creating, setCreating] = useState(false);
     const [error, setError] = useState(null);
 
@@ -125,16 +151,11 @@ function FriendsBoards() {
         setCreating(true);
         setError(null);
         try {
-            // The player this browser last looked up starts as the first member.
-            const puuid = lastMyPlayer();
-            const res = await fetch(`${import.meta.env.REACT_APP_API_ENDPOINT}/boards`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(puuid ? { puuid } : {}),
-            });
+            // You're its owner and first member: the API takes both from your sign-in.
+            const res = await authFetch('/boards', { method: 'POST' });
             const body = await res.json().catch(() => null);
             if (!res.ok) throw new Error(body?.message || "Couldn't create a board. Please try again.");
-            trackEvent('board_create', { with_player: Boolean(puuid) });
+            trackEvent('board_create', { with_player: true });
             navigate(`/leaderboards/${body.id}`);
         } catch (err) {
             setError(err.message);
@@ -147,20 +168,28 @@ function FriendsBoards() {
             <div className="lb-friends__head">
                 <div>
                     <h2>Friends boards</h2>
-                    <p>Rank yourself against your friends. Share the invite link and anyone can join.</p>
+                    {session
+                        ? <p>Signed in as <strong>{session.displayName}#{session.tag}</strong>. Boards you're on show up here. <button type="button" className="text-link lb-signout" onClick={clearSession}>Sign out</button></p>
+                        : <p>Rank yourself against your friends. Sign in with Riot to create a board, and the boards you join show up here.</p>}
                 </div>
-                <button type="button" className="btn btn--primary btn--pill" onClick={createBoard} disabled={creating}>
-                    {creating ? 'Creating…' : 'Create a board'}
-                </button>
+                {session
+                    ? (
+                        <button type="button" className="btn btn--primary btn--pill" onClick={createBoard} disabled={creating}>
+                            {creating ? 'Creating…' : 'Create a board'}
+                        </button>
+                    )
+                    : riotSignInEnabled && <RiotSignInButton placement="leaderboards" options={{ returnTo: '/leaderboards' }} />}
             </div>
-            {error && <p className="lb-friends__error" role="alert">{error}</p>}
-            {boards.length > 0 && (
+            {(error || loadError) && <p className="lb-friends__error" role="alert">{error || loadError}</p>}
+            {session && boards === null && !loadError && <p className="lb-friends__note">Loading your boards…</p>}
+            {session && boards?.length === 0 && <p className="lb-friends__note">You're not on any boards yet. Create one, or open a friend's invite link.</p>}
+            {boards?.length > 0 && (
                 <ul className="lb-friends__list">
                     {boards.map((b) => (
                         <li key={b.id}>
                             <Link className="lb-friends__board" to={`/leaderboards/${b.id}`}>
                                 <span className="lb-name">{b.names.length ? b.names.join(', ') : 'No members yet'}</span>
-                                <span className="lb-friends__count">{b.count} {b.count === 1 ? 'player' : 'players'}</span>
+                                <span className="lb-friends__count">{b.count} {b.count === 1 ? 'player' : 'players'}{b.owner ? ' · yours' : ''}</span>
                             </Link>
                         </li>
                     ))}

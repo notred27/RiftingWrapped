@@ -32,8 +32,8 @@ export default function PrivacyPolicy() {
                         {/* If you appoint EU and UK representatives (GDPR Article 27), name them and their contact details here. */}
                         <p>
                             You don't need an account or a login to use the Site, and we never ask for your Riot
-                            password. You can sign in with Riot instead of typing your Riot ID, but the Site doesn't
-                            keep you logged in.
+                            password. You can sign in with Riot instead of typing your Riot ID. Signing in keeps you
+                            signed in on that browser, which you need to create or join a friends board.
                         </p>
                     </article>
 
@@ -49,9 +49,10 @@ export default function PrivacyPolicy() {
                         <p><strong>Sign in with Riot (optional).</strong> If you choose "Sign in with Riot", you
                             log in on Riot's own page, never on ours. Riot then tells us which account signed in:
                             its Riot ID and Riot's player identifier. We use that once to find or add your account,
-                            the same as a Riot ID search, and then discard Riot's sign-in token. We don't store the
-                            token, don't keep you logged in, and get no access to your Riot account's settings,
-                            email or password.</p>
+                            the same as a Riot ID search, and then discard Riot's sign-in token. We don't store
+                            Riot's token and get no access to your Riot account's settings, email or password.
+                            Instead, we give your browser our own sign-in token, which names your account and
+                            keeps you signed in for up to 90 days.</p>
                         <p><strong>Usage analytics.</strong> We use Google Analytics (GA4) to see how the Site is
                             used. It collects information such as the pages you view, what you click or share, the
                             region you pick when searching, your approximate location (derived from your IP
@@ -73,9 +74,10 @@ export default function PrivacyPolicy() {
                         <p><strong>Email address (optional).</strong> If you ask to be told when a Wrapped is
                             ready, we use your address only to send that one notification. We don't add you to a
                             mailing list.</p>
-                        <p><strong>Friends boards.</strong> We store each board's ID, the tracked accounts that are
-                            on it, and when it was created and last opened. We don't store who created it or who
-                            added each member.</p>
+                        <p><strong>Friends boards.</strong> We store each board's ID, the account that created it,
+                            the tracked accounts that are on it, and when it was created and last opened. Only
+                            signed-in players can create a board or join one, and they can only join as
+                            themselves. Boards made before sign-in existed have no recorded creator.</p>
                         <p><strong>Messages you send us.</strong> If you email us, we receive your address and
                             whatever you write.</p>
                         <p><strong>Technical data.</strong> We use your IP address to limit how often requests can
@@ -173,7 +175,7 @@ export default function PrivacyPolicy() {
                         </p>
                         <p>
                             The Site also saves data in your browser's local storage: cached stats, the players
-                            you've looked up, the friends boards you've created or joined, a snapshot of totals
+                            you've looked up, your sign-in token and Riot ID if you've signed in with Riot, a snapshot of totals
                             from your last visit, your cookie choice and, if analytics is allowed, when you last
                             visited. It stays on your device, except that the number of days since your last visit
                             is sent to Google Analytics. You can clear it in your browser settings.
@@ -182,7 +184,8 @@ export default function PrivacyPolicy() {
                             When you sign in with Riot, the Site keeps a random one-time code in your browser's
                             session storage while you're on Riot's page, to check that the sign-in you return from
                             is the one you started. It's deleted as soon as you come back. Signing in sets no
-                            cookies of ours.
+                            cookies of ours. "Sign out" on the leaderboards page deletes your sign-in token from
+                            the browser, and it stops working after 90 days anyway.
                         </p>
                         <p>
                             <strong>Do Not Track.</strong> The Site doesn't currently respond to "Do Not Track" or

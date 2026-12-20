@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
-import GenericSearch from '../../components/common/GenericSearch.jsx';
+import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
 import { trackEvent } from '../../resources/analytics.js';
-import { findOrRegisterPlayer, parseRiotId } from '../../resources/findOrRegisterPlayer.js';
-import { rememberBoard } from '../../resources/myBoards.js';
-import { isMyPlayer, rememberMyPlayer } from '../../resources/myPlayers.js';
+import { riotSignInEnabled } from '../../resources/riotSignIn.js';
+import { authFetch } from '../../resources/session.js';
+import { useSession } from '../../resources/useSession.js';
 import { BoardGrid, PeriodToggle, periodQuery, usePeriod } from './Leaderboards.jsx';
 
 const API = import.meta.env.REACT_APP_API_ENDPOINT;
@@ -57,35 +57,20 @@ function InviteLink({ id }) {
     );
 }
 
-function JoinForm({ id, fromInvite, onJoined }) {
+/** Join as the signed-in player, or sign in with Riot first (and come back here). */
+function JoinBoard({ id, session, fromInvite, onChange }) {
     const [message, setMessage] = useState(null);
     const [busy, setBusy] = useState(false);
 
-    async function join(e) {
-        e.preventDefault();
-        const region = document.getElementById('regionSelect').value;
-        const riotId = parseRiotId(document.getElementById('nameInput').value);
-        if (!riotId) {
-            setMessage('Enter your Riot ID as Game Name#Tag (e.g. Faker#KR1).');
-            return;
-        }
+    async function join() {
         setBusy(true);
         setMessage(null);
         try {
-            const [displayName, tag] = riotId;
-            const player = await findOrRegisterPlayer(displayName, tag, region,
-                () => setMessage(`Registering ${displayName}... this can take a minute.`));
-            const res = await fetch(`${API}/boards/${encodeURIComponent(id)}/join`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ puuid: player.puuid }),
-            });
+            const res = await authFetch(`/boards/${encodeURIComponent(id)}/join`, { method: 'POST' });
             const body = await res.json().catch(() => null);
             if (!res.ok) throw new Error(body?.message || "Couldn't join this board. Please try again.");
-            rememberMyPlayer(player.puuid);
             trackEvent('board_join', { from_invite: fromInvite });
-            setMessage(null);
-            onJoined();
+            onChange();
         } catch (err) {
             setMessage(err.message || 'Unexpected error. Please try again later.');
         } finally {
@@ -94,18 +79,42 @@ function JoinForm({ id, fromInvite, onJoined }) {
     }
 
     return (
-        // Never navigates; the action keeps the board code out of Analytics' form events.
-        <form className="bd-join" action="/leaderboards" onSubmit={join}>
+        <div className="bd-join">
             <h2>Join this board</h2>
-            <div className="bd-join__row">
-                <span className="bd-join__search"><GenericSearch /></span>
-                <button type="submit" className="btn btn--primary btn--pill" disabled={busy}>
-                    {busy ? 'Joining…' : 'Join'}
-                </button>
-            </div>
+            {session ? (
+                <div className="bd-join__row">
+                    <button type="button" className="btn btn--primary btn--pill" onClick={join} disabled={busy}>
+                        {busy ? 'Joining…' : `Join as ${session.displayName}#${session.tag}`}
+                    </button>
+                </div>
+            ) : (
+                <>
+                    <p className="bd-join__message">Sign in with Riot to join. The board then shows up on your leaderboards page.</p>
+                    {riotSignInEnabled && (
+                        <div className="bd-join__row">
+                            <RiotSignInButton placement="board" options={{ returnTo: `/leaderboards/${id}${fromInvite ? '?ref=invite' : ''}` }} />
+                        </div>
+                    )}
+                </>
+            )}
             {message && <p className="bd-join__message" role="status">{message}</p>}
-        </form>
+        </div>
     );
+}
+
+function LeaveBoard({ id, onChange }) {
+    const [busy, setBusy] = useState(false);
+    async function leave() {
+        if (!window.confirm('Leave this board? You can rejoin with the invite link.')) return;
+        setBusy(true);
+        const res = await authFetch(`/boards/${encodeURIComponent(id)}/leave`, { method: 'POST' }).catch(() => null);
+        setBusy(false);
+        if (res?.ok) {
+            trackEvent('board_leave');
+            onChange();
+        }
+    }
+    return <button type="button" className="text-link lb-signout" onClick={leave} disabled={busy}>Leave board</button>;
 }
 
 export default function FriendBoard() {
@@ -117,10 +126,8 @@ export default function FriendBoard() {
     const [searchParams] = useSearchParams();
     const [fromInvite] = useState(() => searchParams.get('ref') === 'invite');
 
-    const me = board?.members.find((m) => isMyPlayer(m.puuid));
-    useEffect(() => {
-        if (board && me) rememberBoard(board.id, board.members);
-    }, [board, me]);
+    const session = useSession();
+    const me = session && board?.members.find((m) => m.puuid === session.puuid);
 
     // Non-member board_view vs board_join = how many visitors join. Once per
     // board: period toggles and joins reload it and would double count.
@@ -157,9 +164,9 @@ export default function FriendBoard() {
                         <InviteLink id={board.id} />
 
                         {me
-                            ? <p className="bd-you">You're on this board as <strong>{me.displayName}#{me.tag}</strong>.</p>
+                            ? <p className="bd-you">You're on this board as <strong>{me.displayName}#{me.tag}</strong>. <LeaveBoard id={board.id} onChange={() => setVersion((v) => v + 1)} /></p>
                             : board.members.length < board.maxMembers
-                                ? <JoinForm id={board.id} fromInvite={fromInvite} onJoined={() => setVersion((v) => v + 1)} />
+                                ? <JoinBoard id={board.id} session={session} fromInvite={fromInvite} onChange={() => setVersion((v) => v + 1)} />
                                 : <p className="bd-you">This board is full.</p>}
 
                         {board.members.length === 0

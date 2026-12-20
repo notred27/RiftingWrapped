@@ -46,7 +46,7 @@ const STEPS = [
 const DETAILS = [
     {
         title: "What data we use",
-        body: <p>Only public match data from Riot's API. No passwords, no account linking, and no private info. See the <Link to="/privacy">Privacy Policy</Link> for the full details.</p>
+        body: <p>Only public match data from Riot's API. We never see your password: the optional "Sign in with Riot" happens on Riot's own page and only tells us which account is yours. See the <Link to="/privacy">Privacy Policy</Link> for the full details.</p>
     },
     {
         title: "Under the hood",
