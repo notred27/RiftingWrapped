@@ -3,7 +3,7 @@ import { useStatsResources } from "../../resources/UserResourceContext.jsx";
 import HorizontalBarChart from '../graphs/ChampGraph.jsx';
 import StatCard from '../layout/StatCard.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
-import { useStatText } from '../../resources/statText.jsx';
+import { championId, useStatText } from '../../resources/statText.jsx';
 
 
 
@@ -12,7 +12,8 @@ export function calcTopChamps(champData) {
 	let totalGames = 0
 
 	champData.forEach(({ champion, count }) => {
-		champDict[champion] = count
+		const id = championId(champion)
+		champDict[id] = (champDict[id] || 0) + count
 		totalGames += count
 	})
 
@@ -48,17 +49,17 @@ export default function ChampSection() {
 			lead={
 				<img
 					className="champ-hero__splash"
-					alt={t.splashAlt(topChamp)}
+					alt={t.splashAlt(t.champ(topChamp))}
 					src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${topChamp}_0.jpg`}
 				/>
 			}
 			eyebrow={t.champEyebrow}
-			title={topChamp}
+			title={t.champ(topChamp)}
 			subtitle={t.champSubtitle(t.games(topCount), Math.round((topCount / totalGames) * 100))}
 			media={
 				<>
 					<p className="slide-label">{t.mostPlayed}</p>
-					<HorizontalBarChart champs={sortedNames} values={sortedCounts} />
+					<HorizontalBarChart champs={sortedNames.map(t.champ)} values={sortedCounts} />
 				</>
 			}
 		/>

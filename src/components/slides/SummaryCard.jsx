@@ -73,9 +73,9 @@ export default function SummaryCard({ year, visitor = false }) {
                     <div className="summary-splash">
                         <img
                             src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${topChampName}_0.jpg`}
-                            alt={t.splashAlt(topChampName)}
+                            alt={t.splashAlt(t.champ(topChampName))}
                         />
-                        <div className="overlay-badge">{topChampName} · {t.games(topChampCount)}</div>
+                        <div className="overlay-badge">{t.champ(topChampName)} · {t.games(topChampCount)}</div>
 
                     </div>
 

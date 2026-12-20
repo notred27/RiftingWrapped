@@ -3,7 +3,7 @@ import React, { useMemo } from "react";
 import { useStatsResources } from "../../resources/UserResourceContext.jsx";
 import "./TableEntry.css";
 import { formatOne } from '../../resources/format.js';
-import { useStatText } from '../../resources/statText.jsx';
+import { championId, useStatText } from '../../resources/statText.jsx';
 
 
 // Only used if the current Data Dragon version can't be loaded. Icons for
@@ -11,7 +11,7 @@ import { useStatText } from '../../resources/statText.jsx';
 const FALLBACK_DDRAGON_VERSION = "16.19.1";
 
 function championImgUrl(champion, version) {
-	return `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${champion}.png`;
+	return `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${championId(champion)}.png`;
 }
 
 function useDdragonVersion() {
@@ -91,7 +91,7 @@ function TableEntryInner({ match }) {
 		>
 
 
-			<img loading="lazy" src={champUrl} alt={stats.champion} className="champion-icon-table" />
+			<img loading="lazy" src={champUrl} alt={t.champ(stats.champion)} className="champion-icon-table" />
 			{/* {roleIconUrl && <span className="roleIcon"><img loading="lazy" src={roleIconUrl} alt={`${stats.position} icon`} /></span>} */}
 
 			<div className="compact-entry-meta">

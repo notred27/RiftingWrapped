@@ -14,7 +14,7 @@ import { isMyPlayer } from '../../resources/myPlayers.js';
 import { UserResourceProvider, useStatsResources } from '../../resources/UserResourceContext.jsx';
 import { weeklyAwards } from './weeklyAwards.js';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
-import { useStatText, weekdayNames } from '../../resources/statText.jsx';
+import { championId, useStatText, weekdayNames } from '../../resources/statText.jsx';
 
 const MAX_WEEKS_AGO = 60;             // keep in step with WEEKLY_MAX_WEEKS_AGO in backend/flask/app.py
 const RECAP_CACHE_MS = 10 * 60 * 1000;
@@ -205,7 +205,7 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 									return (
 										<li key={a.id} className="wk-award">
 											<span className="wk-award__title">{title}</span>
-											<span className="wk-award__detail">{detail(...a.args)}</span>
+											<span className="wk-award__detail">{detail(...(a.id === 'one-trick' ? [a.args[0], a.args[1], t.champ(a.args[2])] : a.args))}</span>
 										</li>
 									);
 								})}
@@ -303,7 +303,7 @@ function DayStrip({ days, isCurrentWeek }) {
 }
 
 function champIcon(version, champion) {
-	return version ? `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${champion}.png` : '';
+	return version ? `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${championId(champion)}.png` : '';
 }
 
 function TopChamps({ champs, games, version }) {
@@ -312,17 +312,17 @@ function TopChamps({ champs, games, version }) {
 	if (!top) return null;
 	return (
 		<section className="wk-card wk-champ">
-			<img className="wk-champ__splash" src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${top.champion}_0.jpg`} alt="" />
+			<img className="wk-champ__splash" src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${championId(top.champion)}_0.jpg`} alt="" />
 			<div className="wk-champ__body">
 				<h3 className="wk-card__title">{t.champOfWeek}</h3>
-				<p className="wk-champ__name">{top.champion}</p>
+				<p className="wk-champ__name">{t.champ(top.champion)}</p>
 				<p className="wk-champ__meta">{t.games(top.games)} · {t.winLoss(top.wins, top.games - top.wins)} · {t.pctOfWeek(Math.round((top.games / games) * 100))}</p>
 				{rest.length > 0 && (
 					<ul className="wk-champ__rest">
 						{rest.map((c) => (
 							<li key={c.champion}>
 								<img src={champIcon(version, c.champion)} alt="" />
-								<span>{c.champion}</span>
+								<span>{t.champ(c.champion)}</span>
 								<span className="wk-muted">{t.winLoss(c.wins, c.games - c.wins)}</span>
 							</li>
 						))}
@@ -343,7 +343,7 @@ function GameOfTheWeek({ game, version }) {
 				<img className="wk-game__icon" src={champIcon(version, game.champion)} alt="" />
 				<div>
 					<p className="wk-game__kda">{game.kills} / {game.deaths} / {game.assists}</p>
-					<p className="wk-muted">{game.champion} · {day} · {t.min(Math.floor(game.duration / 60))}</p>
+					<p className="wk-muted">{t.champ(game.champion)} · {day} · {t.min(Math.floor(game.duration / 60))}</p>
 				</div>
 				<span className={`wk-result wk-result--${game.win ? 'win' : 'loss'}`}>{game.win ? t.win : t.loss}</span>
 			</div>

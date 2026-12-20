@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect, useMemo } from 'react';
 import './ChampGrid.css';
-import { useStatText } from '../../resources/statText.jsx';
+import { championId, useStatText } from '../../resources/statText.jsx';
 
 export default function ChampGrid({
   allChampions = [],
@@ -20,7 +20,7 @@ export default function ChampGrid({
   const champCountMap = useMemo(
     () =>
       champData.reduce((acc, { champion, count }) => {
-        acc[champion] = count;
+        acc[championId(champion)] = (acc[championId(champion)] || 0) + count;
         return acc;
       }, {}),
     [champData]

@@ -12,7 +12,7 @@ const SharePreviewCard = ({ username, hoursPlayed, champName, shareUrl, matchCap
             className="share-preview__image"
             loading='lazy'
             src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${champName}_0.jpg`}
-            alt={t.splashAlt(champName)}
+            alt={t.splashAlt(t.champ(champName))}
           />
         )}
         <div className="share-preview__content">

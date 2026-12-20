@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 
 import { useStatsResources } from "../../resources/UserResourceContext.jsx";
 
@@ -6,7 +6,7 @@ import ChampGrid from '../graphs/ChampGrid.jsx';
 import StatCard from '../layout/StatCard.jsx';
 import { calcTopChamps } from './ChampSection.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
-import { useStatText } from '../../resources/statText.jsx';
+import { CHAMPION_IDS, useStatText } from '../../resources/statText.jsx';
 
 
 export default function ChampRosterSection() {
@@ -15,30 +15,16 @@ export default function ChampRosterSection() {
 	const champData = champ.read();
 	const t = useStatText();
 
-	const [allChampions, setAllChampions] = useState([]);
+	// Memoized: the grid resets its scroll whenever these lists change identity.
+	const playedChamps = useMemo(() => calcTopChamps(champData)[2], [champData]);
+	// Every champion, named in the page's language and in that order. A champion
+	// newer than championNames.json still counts once someone has played it.
+	const allChampions = useMemo(() => (
+		[...new Set([...CHAMPION_IDS, ...playedChamps])]
+			.map(id => ({ id, name: t.champ(id) }))
+			.sort((a, b) => a.name.localeCompare(b.name, t.locale))
+	), [playedChamps, t]);
 
-	useEffect(() => {
-		async function fetchChampionData() {
-			try {
-				const champRes = await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/en_US/champion.json`);
-				const champJson = await champRes.json();
-
-				const champList = Object.values(champJson.data).map(champ => ({
-					id: champ.id,
-					name: champ.name
-				}));
-
-				setAllChampions(champList);
-			} catch (error) {
-				console.error('Failed to fetch champion data:', error);
-			}
-		}
-
-		fetchChampionData();
-	}, [version]);
-
-
-	const [, , playedChamps] = calcTopChamps(champData)
 	const rosterPercent = allChampions.length
 		? Math.round((playedChamps.length / allChampions.length) * 100)
 		: 0;

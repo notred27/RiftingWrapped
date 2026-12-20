@@ -19,7 +19,7 @@
   },
   "scripts": {
     "start": "vite",
-    "prebuild": "node scripts/user-count.mjs",
+    "prebuild": "node scripts/user-count.mjs && node scripts/champion-names.mjs",
     "build": "vite build",
     "postbuild": "node scripts/prerender.mjs",
     "test": "vitest run"

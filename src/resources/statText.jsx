@@ -5,9 +5,11 @@
  * useStatText().
  *
  * Dates and numbers come from Intl with `locale`, so month and day names need
- * no translating. Champion names stay as Riot's IDs (same in every language
- * client's URLs and images).
+ * no translating. Champion names come from championNames.json (written by
+ * scripts/champion-names.mjs): `t.champ(id)` turns Riot's ID, which image URLs
+ * still use, into the name ("MonkeyKing" -> "Wukong", "오공").
  */
+import CHAMPION_NAMES from './championNames.json';
 import { usePageLang } from './locales.jsx';
 
 const n = (v) => Number(v).toLocaleString();
@@ -1528,6 +1530,28 @@ const KO = {
 };
 
 export const STAT_TEXT = { en: EN, es: ES, pt: PT, vi: VI, ko: KO };
+
+const CANONICAL_IDS = Object.fromEntries(Object.keys(CHAMPION_NAMES.en).map((id) => [id.toLowerCase(), id]));
+
+/**
+ * Data Dragon's ID for a champion ID from match data. They differ in case for
+ * a few ("FiddleSticks" in matches, "Fiddlesticks" in Data Dragon's names and
+ * images). Unknown IDs come back as they are.
+ */
+export function championId(id) {
+    return CANONICAL_IDS[String(id).toLowerCase()] || id;
+}
+
+// A champion newer than championNames.json shows its ID until the next build regenerates it.
+for (const [lang, t] of Object.entries(STAT_TEXT)) {
+    t.champ = (id) => {
+        const key = championId(id);
+        return CHAMPION_NAMES[lang]?.[key] || CHAMPION_NAMES.en[key] || id;
+    };
+}
+
+/** Every champion ID we have a name for, so the roster can count them without a download. */
+export const CHAMPION_IDS = Object.keys(CHAMPION_NAMES.en);
 
 /** The stat text for `lang`. */
 export function statText(lang) {

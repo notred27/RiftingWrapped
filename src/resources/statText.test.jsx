@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 
 import { LOCALES, isStatPage, pageLang, preferredLang } from './locales.jsx';
-import { STAT_TEXT, monthNames, weekdayNames } from './statText.jsx';
+import { CHAMPION_IDS, STAT_TEXT, championId, monthNames, weekdayNames } from './statText.jsx';
 
 /** Every key, nested ones too ("awards.kills", "roles.Top"). */
 function keys(obj, prefix = '') {
@@ -57,4 +57,20 @@ describe('stat page language', () => {
         delete navigator.languages;
         if (original) Object.defineProperty(Navigator.prototype, 'languages', original);
     });
+});
+
+describe('champion names', () => {
+    it('names champions in each language, falling back to the ID', () => {
+        expect(STAT_TEXT.en.champ('MonkeyKing')).toBe('Wukong');
+        expect(STAT_TEXT.ko.champ('MonkeyKing')).toBe('오공');
+        expect(STAT_TEXT.es.champ('Nunu')).toBe('Nunu y Willump');
+        expect(STAT_TEXT.en.champ('SomeFutureChamp')).toBe('SomeFutureChamp');
+        expect(CHAMPION_IDS.length).toBeGreaterThan(150);
+    });
+});
+
+test('match data champion IDs map to Data Dragon IDs', () => {
+    expect(championId('FiddleSticks')).toBe('Fiddlesticks');
+    expect(STAT_TEXT.ko.champ('FiddleSticks')).toBe('피들스틱');
+    expect(championId('SomeFutureChamp')).toBe('SomeFutureChamp');
 });
