@@ -75,7 +75,9 @@ export default function PrivacyPolicy() {
                             ready, we use your address only to send that one notification. We don't add you to a
                             mailing list.</p>
                         <p><strong>Friends boards.</strong> We store each board's ID, the account that created it,
-                            the tracked accounts that are on it, and when it was created and last opened. Only
+                            the name its creator gave it (if any), the tracked accounts that are on it, and when
+                            it was created and last opened. Anyone with a board's invite link can see its name.
+                            We check names automatically and reject slurs, profanity and links. Only
                             signed-in players can create a board or join one, and they can only join as
                             themselves. Boards made before sign-in existed have no recorded creator.</p>
                         <p><strong>Messages you send us.</strong> If you email us, we receive your address and

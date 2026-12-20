@@ -9,7 +9,7 @@ import { trackEvent } from '../../resources/analytics.js';
 import { riotSignInEnabled } from '../../resources/riotSignIn.js';
 import { authFetch } from '../../resources/session.js';
 import { useSession } from '../../resources/useSession.js';
-import { BoardGrid, PeriodToggle, periodQuery, usePeriod } from './Leaderboards.jsx';
+import { BOARD_NAME_MAX, BoardGrid, PeriodToggle, periodQuery, usePeriod } from './Leaderboards.jsx';
 
 const API = import.meta.env.REACT_APP_API_ENDPOINT;
 
@@ -102,6 +102,67 @@ function JoinBoard({ id, session, fromInvite, onChange }) {
     );
 }
 
+/** The board's name, with an inline rename form for its owner. Names are checked by the API. */
+function BoardName({ board, isOwner, onChange }) {
+    const [editing, setEditing] = useState(false);
+    const [value, setValue] = useState('');
+    const [message, setMessage] = useState(null);
+    const [busy, setBusy] = useState(false);
+
+    async function save(e) {
+        e.preventDefault();
+        setBusy(true);
+        setMessage(null);
+        try {
+            const res = await authFetch(`/boards/${encodeURIComponent(board.id)}/name`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: value }),
+            });
+            const body = await res.json().catch(() => null);
+            if (!res.ok) throw new Error(body?.message || "Couldn't rename this board. Please try again.");
+            trackEvent('board_rename', { named: Boolean(body?.name) });
+            setEditing(false);
+            onChange();
+        } catch (err) {
+            setMessage(err.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    if (editing) {
+        return (
+            // Never navigates; the action keeps the typed name out of Analytics' form events.
+            <form className="bd-rename" action="/leaderboards" onSubmit={save}>
+                <input
+                    type="text"
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                    maxLength={BOARD_NAME_MAX}
+                    placeholder="Board name (leave blank for none)"
+                    aria-label="Board name"
+                    autoFocus
+                />
+                <button type="submit" className="btn btn--primary btn--pill" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+                <button type="button" className="btn btn--ghost btn--pill" onClick={() => { setEditing(false); setMessage(null); }}>Cancel</button>
+                {message && <p className="bd-join__message" role="alert">{message}</p>}
+            </form>
+        );
+    }
+
+    return (
+        <h1>
+            {board.name || 'Friends board'}
+            {isOwner && (
+                <button type="button" className="text-link lb-signout bd-rename__open" onClick={() => { setValue(board.name || ''); setEditing(true); }}>
+                    {board.name ? 'Rename' : 'Name this board'}
+                </button>
+            )}
+        </h1>
+    );
+}
+
 function LeaveBoard({ id, onChange }) {
     const [busy, setBusy] = useState(false);
     async function leave() {
@@ -148,7 +209,9 @@ export default function FriendBoard() {
 
             <div className="lb-page">
                 <header className="lb-header">
-                    <h1>Friends board</h1>
+                    {board
+                        ? <BoardName board={board} isOwner={Boolean(session && board.owner === session.puuid)} onChange={() => setVersion((v) => v + 1)} />
+                        : <h1>Friends board</h1>}
                     <p>
                         {board ? `${board.members.length} of ${board.maxMembers} players` : ' '}
                         {' · '}<Link className="text-link" to="/leaderboards">All leaderboards</Link>

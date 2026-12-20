@@ -263,3 +263,38 @@ li:nth-child(-n+3) .lb-rank { color: var(--accent-text); }
     font-size: var(--fs-xs);
     color: var(--text-muted-color);
 }
+
+/* "Board name (optional)  [Create a board]" and the owner's rename form. */
+.lb-create,
+.bd-rename {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.lb-create { margin-top: var(--space-3); }
+.bd-rename { margin: 0 0 var(--space-2); justify-content: center; }
+
+.lb-create__name,
+.bd-rename input {
+    flex: 1 1 220px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--bg-color, transparent);
+    color: var(--text-color);
+    font: inherit;
+    font-size: var(--fs-sm);
+}
+
+.bd-rename .bd-join__message { flex-basis: 100%; text-align: center; }
+
+.bd-rename__open {
+    margin-left: var(--space-3);
+    font-size: var(--fs-xs);
+    font-weight: var(--weight-semibold);
+    vertical-align: middle;
+}

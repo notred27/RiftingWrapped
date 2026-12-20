@@ -23,6 +23,7 @@ from collections import OrderedDict
 
 from share_image import render_share_image, render_week_image
 from stat_fields import F, P, expand
+from name_filter import has_link, is_offensive
 from leaderboards import BOARD_MIN_GAMES, LEADERBOARD_MIN_GAMES, build_leaderboards, cached_leaderboards
 
 app = Flask(__name__, template_folder='./templates')
@@ -1686,13 +1687,14 @@ def get_leaderboards():
 # ----------------------------------------------------------------------------
 # Friends boards
 # ----------------------------------------------------------------------------
-# A board is a list of members: {_id, owner, members: [puuid], created_at,
-# last_viewed_at}. The id is the invite link: anyone who has it can view the
+# A board is a list of members: {_id, owner, name, members: [puuid], created_at,
+# last_viewed_at}. Its owner can name it (name_filter.py checks the name). The id is the invite link: anyone who has it can view the
 # board, and signed-in players (Riot sign-in) can join it as themselves.
 # Boards made before sign-in existed have no owner.
 # Stats are worked out from the members' matches, cached a few minutes per board.
 board_collection = db["boards"]
 BOARD_MAX_MEMBERS = 50
+BOARD_NAME_MAX = 40
 BOARD_RETENTION = timedelta(days=180)         # boards nobody opens for this long are deleted
 BOARD_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8}$")
 BOARD_CACHE_SECONDS = int(os.getenv("BOARD_CACHE_SECONDS", "300"))
@@ -1724,6 +1726,27 @@ def _signed_in_tracked_puuid() -> str:
     return puuid
 
 
+def _board_name_from_body():
+    """The board name in a JSON body, tidied: None for none or blank; 400 if it's not allowed."""
+    raw = (request.get_json(silent=True) or {}).get("name")
+    if raw is None:
+        return None
+    if not isinstance(raw, str):
+        abort(400, description="`name` must be text")
+    # Control and zero-width characters out (they'd hide words from the filter), runs of spaces in one.
+    name = "".join(c for c in raw if c.isprintable() and c not in "\u200b\u200c\u200d\u2060\ufeff")
+    name = " ".join(name.split())
+    if not name:
+        return None
+    if len(name) > BOARD_NAME_MAX:
+        abort(400, description=f"Board names can be at most {BOARD_NAME_MAX} characters.")
+    if has_link(name):
+        abort(400, description="Board names can't contain links.")
+    if is_offensive(name):
+        abort(400, description="That name isn't allowed. Please pick another one.")
+    return name
+
+
 def _drop_board_cache(board_id: str):
     for key in [k for k in list(_board_cache) if k[0] == board_id]:     # list(): other threads may add keys
         _board_cache.pop(key, None)
@@ -1734,10 +1757,12 @@ def _drop_board_cache(board_id: str):
 def create_board():
     """New board, owned by the signed-in player and with them as its first member. Returns its id."""
     puuid = _signed_in_tracked_puuid()
+    name = _board_name_from_body()
     _ensure_board_indexes()
     now = datetime.now(timezone.utc)
     board_id = secrets.token_urlsafe(6)          # 8 URL-safe characters
-    board_collection.insert_one({"_id": board_id, "owner": puuid, "members": [puuid], "created_at": now, "last_viewed_at": now})
+    board_collection.insert_one({"_id": board_id, "owner": puuid, "members": [puuid], "created_at": now, "last_viewed_at": now,
+                                 **({"name": name} if name else {})})
     return jsonify({"id": board_id}), 201
 
 
@@ -1764,7 +1789,8 @@ def get_board(board_id):
         {"_id": 0, "puuid": 1, "displayName": 1, "tag": 1, "region": 1, "icon": 1},
     ))
     payload = build_leaderboards(db, period, year, [m["puuid"] for m in members])
-    response = {"id": board_id, "maxMembers": BOARD_MAX_MEMBERS, "members": members, **payload}
+    response = {"id": board_id, "name": board.get("name"), "owner": board.get("owner"),
+                "maxMembers": BOARD_MAX_MEMBERS, "members": members, **payload}
     if len(_board_cache) > 1000:      # shortcut: wholesale clear, fine at this traffic; use an LRU if boards grow
         _board_cache.clear()
     _board_cache[key] = (time.time(), response)
@@ -1801,6 +1827,20 @@ def leave_board(board_id):
     return jsonify({"joined": False}), 200
 
 
+@app.route('/boards/<board_id>/name', methods=['POST'])
+@limiter.limit("20 per hour", error_message="Too many renames. Try again later.")
+def rename_board(board_id):
+    """Set or clear (blank name) the board's name. Only its owner can."""
+    puuid = signed_in_puuid()
+    board = _board_or_404(board_id)
+    if board.get("owner") != puuid:
+        abort(403, description="Only the player who created this board can rename it.")
+    name = _board_name_from_body()
+    board_collection.update_one({"_id": board_id}, {"$set": {"name": name}} if name else {"$unset": {"name": ""}})
+    _drop_board_cache(board_id)
+    return jsonify({"name": name}), 200
+
+
 ME_BOARDS_LIMIT = 50
 
 
@@ -1813,7 +1853,7 @@ def get_me():
     if not player:
         abort(404, description="We don't track your account anymore. Please sign in with Riot again.")
 
-    boards = list(board_collection.find({"members": puuid}, {"owner": 1, "members": 1})
+    boards = list(board_collection.find({"members": puuid}, {"owner": 1, "name": 1, "members": 1})
                   .sort("created_at", -1).limit(ME_BOARDS_LIMIT))
     # Label each board by its first few members, in one lookup for all boards.
     shown = {m for b in boards for m in b["members"][:3]}
@@ -1823,6 +1863,7 @@ def get_me():
         "player": player,
         "boards": [{
             "id": b["_id"],
+            "name": b.get("name"),
             "owner": b.get("owner") == puuid,
             "count": len(b["members"]),
             "names": [names[m] for m in b["members"][:3] if names.get(m)],
@@ -1844,9 +1885,12 @@ def board_invite_page(board_id):
 
     first = player_collection.find_one({"puuid": board["members"][0]}, {"displayName": 1}) if board["members"] else None
     count = len(board["members"])
-    title = f"Join {first['displayName']}'s friends board" if first else "Join this friends board"
+    if board.get("name"):
+        title = f"Join {board['name']} on Rifting Wrapped"
+    else:
+        title = f"Join {first['displayName']}'s friends board" if first else "Join this friends board"
     players = f"{count} player{'' if count == 1 else 's'}" if count else "No one yet"
-    description = f"{players} ranked by games, hours, kills, win rate and KDA. Add yourself with your Riot ID."
+    description = f"{players} ranked by games, hours, kills, win rate and KDA. Sign in with Riot to join."
     return render_template(
         'board_invite.html',
         title=title,
