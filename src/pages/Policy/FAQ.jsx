@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async';
 
 import { Link } from 'react-router-dom';
 
-import JsonLd from '../../components/common/JsonLd.jsx';
+import JsonLd, { Breadcrumbs } from '../../components/common/JsonLd.jsx';
 import { LOCALES, alternateLinks, localePath } from '../../resources/locales.jsx';
 import { FAQ_TEXT } from './faqText.js';
 
@@ -76,6 +76,7 @@ export default function FAQ({ lang = 'en', items }) {
                 <meta name="description" content={t.description} />
                 {alternateLinks(lang, '/faq')}
             </Helmet>
+            <Breadcrumbs name={t.heading} path={localePath(lang, '/faq')} home={localePath(lang)} />
             <JsonLd data={{
                 '@context': 'https://schema.org',
                 '@type': 'FAQPage',

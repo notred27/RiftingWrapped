@@ -2,6 +2,7 @@ import './Leaderboards.css';
 
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { trackEvent } from '../../resources/analytics.js';
@@ -228,6 +229,7 @@ export default function Leaderboards() {
                 <meta name="description" content="The most active Rifting Wrapped players this week and this year: most games, hours played and kills, plus the best win rates and KDAs." />
                 <link rel="canonical" href="https://www.riftingwrapped.com/leaderboards" />
             </Helmet>
+            <Breadcrumbs name="Leaderboards" path="/leaderboards" />
 
             <div className="lb-page">
                 <header className="lb-header">

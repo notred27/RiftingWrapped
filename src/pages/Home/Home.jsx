@@ -15,7 +15,7 @@ import UserSearchBar from '../../components/common/UserSearchBar';
 import PlayerMarquee from '../../components/common/PlayerMarquee';
 import GenericSearch from '../../components/common/GenericSearch';
 import ErrorBoundary from '../../components/error/ErrorBoundary';
-import JsonLd from '../../components/common/JsonLd.jsx';
+import JsonLd, { ORGANIZATION } from '../../components/common/JsonLd.jsx';
 import AdSlot from '../../components/common/AdSlot.jsx';
 import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
 import KofiBadge from './KofiBadge.jsx';
@@ -30,7 +30,8 @@ import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 const SITE_URL = 'https://www.riftingwrapped.com/';
 
-// WebSite names the site in search results; WebApplication describes the tool.
+// WebSite names the site in search results; WebApplication describes the tool;
+// Organization gives Google the logo and the site's other profiles.
 const HOME_JSON_LD = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -41,7 +42,9 @@ const HOME_JSON_LD = {
             name: 'Rifting Wrapped',
             alternateName: ['RiftingWrapped', 'LoL Wrapped'],
             inLanguage: 'en',
+            publisher: { '@id': ORGANIZATION['@id'] },
         },
+        ORGANIZATION,
         {
             '@type': 'WebApplication',
             '@id': `${SITE_URL}#app`,

@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
 import "./Policy.css";
 
 const LAST_UPDATED = "November 28, 2026";
@@ -11,6 +12,7 @@ export default function TermsOfService() {
                 <title>Terms of Service | Rifting Wrapped</title>
                 <link rel="canonical" href={`https://www.riftingwrapped.com/terms`} />
             </Helmet>
+            <Breadcrumbs name="Terms of Service" path="/terms" />
 
             <main className="policyContainer">
                 <header className="policyHeader">

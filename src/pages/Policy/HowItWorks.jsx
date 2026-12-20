@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
 import { Link } from 'react-router-dom';
 
 import "./Policy.css"
@@ -70,6 +71,7 @@ export default function HowItWorks() {
                 <meta name="description" content="How Rifting Wrapped turns your public League of Legends match history into a year in review: from searching your Riot ID to charts, heatmaps and highlights." />
                 <link rel="canonical" href={`https://www.riftingwrapped.com/how-it-works`} />
             </Helmet>
+            <Breadcrumbs name="How It Works" path="/how-it-works" />
 
             <main className="policyContainer">
                 <header className="policyHeader">

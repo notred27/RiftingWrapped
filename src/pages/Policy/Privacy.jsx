@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
 import "./Policy.css";
 
 const LAST_UPDATED = "December 19, 2026";
@@ -13,6 +14,7 @@ export default function PrivacyPolicy() {
                 <title>Privacy Policy | Rifting Wrapped</title>
                 <link rel="canonical" href={`https://www.riftingwrapped.com/privacy`} />
             </Helmet>
+            <Breadcrumbs name="Privacy Policy" path="/privacy" />
 
             <main className="policyContainer">
                 <header className="policyHeader">

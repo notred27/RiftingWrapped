@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
 import { Link } from 'react-router-dom';
 
 import "./Policy.css";
@@ -20,6 +21,7 @@ export default function About() {
                 <meta name="description" content="Rifting Wrapped is a hobby project that turns your League of Legends year into a recap. Meet its maker and see how it started and how it's built." />
                 <link rel="canonical" href={`https://www.riftingwrapped.com/about`} />
             </Helmet>
+            <Breadcrumbs name="About" path="/about" />
 
             <main className="policyContainer">
                 <header className="policyHeader">
