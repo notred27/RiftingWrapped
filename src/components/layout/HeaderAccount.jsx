@@ -10,9 +10,9 @@ import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 /**
  * Top right of the header: the signed-in player with a menu of their pages, or
- * "Sign in" (not on home pages, whose search box has its own sign-in button).
+ * "Sign in" on every page (the home pages also have one by the search box).
  */
-export default function HeaderAccount({ t, lang, isHome }) {
+export default function HeaderAccount({ t, lang }) {
     const session = useSession();
     const { pathname, search } = useLocation();
     const [open, setOpen] = useState(false);
@@ -33,7 +33,7 @@ export default function HeaderAccount({ t, lang, isHome }) {
     }, [open]);
 
     if (!session) {
-        if (isHome || !riotSignInEnabled || pathname.startsWith('/auth/')) return null;
+        if (!riotSignInEnabled || pathname.startsWith('/auth/')) return null;
         return (
             <RiotSignInButton
                 className="header-signin"
