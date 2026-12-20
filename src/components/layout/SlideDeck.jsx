@@ -4,6 +4,7 @@ import ErrorBoundary from '../error/ErrorBoundary.jsx';
 import StatDisplayError from '../error/StatDisplayError.jsx';
 import { trackEvent } from '../../resources/analytics.js';
 import './SlideDeck.css';
+import { useStatText } from '../../resources/statText.jsx';
 
 // Fraction of the deck's width, on each side, that counts as a "tap to navigate" zone.
 const TAP_ZONE_FRACTION = 0.3;
@@ -38,6 +39,7 @@ const PRELOAD_RADIUS = 1;
 export const NextSlide = createContext(null);
 
 export default function SlideDeck({ children, renderFallback, note }) {
+    const t = useStatText();
     const slides = Children.toArray(children);
     const [index, setIndex] = useState(0);
     const drag = useRef(null);
@@ -196,7 +198,7 @@ export default function SlideDeck({ children, renderFallback, note }) {
             onTouchCancel={onTouchEnd}
             role="group"
             aria-roledescription="carousel"
-            aria-label="Your Rifting Wrapped"
+            aria-label={t.deckLabel}
         >
             <ProgressBar total={slides.length} current={index} />
             {note && <div className="slide-deck__note">{note}</div>}
@@ -210,7 +212,7 @@ export default function SlideDeck({ children, renderFallback, note }) {
                 className="slide-nav slide-nav--prev"
                 onClick={(e) => { stop(e); prev(); }}
                 disabled={index === 0}
-                aria-label="Previous slide"
+                aria-label={t.prevSlide}
             >
                 ‹
             </button>
@@ -219,7 +221,7 @@ export default function SlideDeck({ children, renderFallback, note }) {
                 className="slide-nav slide-nav--next"
                 onClick={(e) => { stop(e); next(); }}
                 disabled={index === lastIndex}
-                aria-label="Next slide"
+                aria-label={t.nextSlide}
             >
                 ›
             </button>
@@ -244,7 +246,7 @@ export default function SlideDeck({ children, renderFallback, note }) {
                             key={i}
                             role="group"
                             aria-roledescription="slide"
-                            aria-label={`${i + 1} of ${slides.length}`}
+                            aria-label={t.slideNumber(i + 1, slides.length)}
                             aria-hidden={!isCurrent}
                         >
                             {isMounted && (
@@ -263,7 +265,7 @@ export default function SlideDeck({ children, renderFallback, note }) {
             </div>
 
             <p className="sr-only" role="status" aria-live="polite">
-                Slide {index + 1} of {slides.length}
+                {t.slideOf(index + 1, slides.length)}
             </p>
         </div>
     );

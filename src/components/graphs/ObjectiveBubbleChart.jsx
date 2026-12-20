@@ -2,22 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 
 import { theme } from '../../resources/theme.js';
+import { useStatText } from '../../resources/statText.jsx';
 
-const OBJECTIVE_LABELS = {
-  voidGrubs: 'Void Grubs',
-  dragons: 'Dragons',
-  towers: 'Towers',
-  inhibitors: 'Inhibitors',
-  atakhan: 'Atakhans',
-  riftHeralds: 'Heralds',
-  barons: 'Barons',
-};
-
-// For bubbles too small to fit the full name (the summary card on phones).
-const SHORT_LABELS = {
-  'Void Grubs': 'Grubs', Dragons: 'Drakes', Towers: 'Towers', Inhibitors: 'Inhibs',
-  Atakhans: 'Atakhan', Heralds: 'Herald', Barons: 'Barons',
-};
+// Drawn in this order. Names come from statText (t.objNames, and t.objShort
+// for bubbles too small to fit the full name, like the summary card on phones).
+const OBJECTIVE_KEYS = ['voidGrubs', 'dragons', 'towers', 'inhibitors', 'atakhan', 'riftHeralds', 'barons'];
 // Bubbles at least this big get a name; full names from NAME_FULL_R up.
 const NAME_MIN_R = 16;
 const NAME_FULL_R = 24;
@@ -33,6 +22,7 @@ const HEIGHT = 320;
  */
 export default function ObjectiveBubbleChart({ objectives, fill = false }) {
   const containerRef = useRef(null);
+  const t = useStatText();
   const [box, setBox] = useState(null);   // fill mode: the container's size
 
   useEffect(() => {
@@ -59,8 +49,8 @@ export default function ObjectiveBubbleChart({ objectives, fill = false }) {
     const width = fill ? box.w : WIDTH;
     const height = fill ? box.h : HEIGHT;
 
-    const entries = Object.entries(OBJECTIVE_LABELS)
-      .map(([key, name]) => ({ name, value: objectives[key] || 0 }))
+    const entries = OBJECTIVE_KEYS
+      .map((key) => ({ key, name: t.objNames[key], value: objectives[key] || 0 }))
       .filter(d => d.value > 0);
 
     if (entries.length === 0) return;
@@ -84,7 +74,7 @@ export default function ObjectiveBubbleChart({ objectives, fill = false }) {
       .attr('width', '100%')
       .attr('height', '100%')
       .attr('role', 'img')
-      .attr('aria-label', 'Bubble chart of objectives secured, sized by count');
+      .attr('aria-label', t.objAria);
 
     // Out of flow, so the drawing can never change the box it was sized to.
     if (fill) svg.style('position', 'absolute').style('inset', 0);
@@ -115,7 +105,7 @@ export default function ObjectiveBubbleChart({ objectives, fill = false }) {
       .style('font-family', theme.fontBody)
       .style('font-size', d => `${Math.max(d.r >= NAME_FULL_R ? 10 : 9, Math.min(14, d.r / 3.2))}px`)
       .style('font-weight', 500)
-      .text(d => (d.r >= NAME_FULL_R ? d.data.name : SHORT_LABELS[d.data.name] || d.data.name));
+      .text(d => (d.r >= NAME_FULL_R ? d.data.name : t.objShort[d.data.key] || d.data.name));
 
     node
       .filter(d => d.r >= 9)   // too small to hold a number; the tooltip still has it
@@ -127,7 +117,7 @@ export default function ObjectiveBubbleChart({ objectives, fill = false }) {
       .style('font-size', d => `${Math.max(d.r >= NAME_FULL_R ? 10 : 9, Math.min(15, d.r / 2.8))}px`)
       .style('font-weight', 600)
       .text(d => d.data.value.toLocaleString());
-  }, [objectives, fill, box]);
+  }, [objectives, fill, box, t]);
 
   // The SVG scales via its viewBox, so the container only needs to hold the
   // chart's aspect ratio. A fixed HEIGHT here made this 320px tall even when

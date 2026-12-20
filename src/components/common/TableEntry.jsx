@@ -3,10 +3,8 @@ import React, { useMemo } from "react";
 import { useStatsResources } from "../../resources/UserResourceContext.jsx";
 import "./TableEntry.css";
 import { formatOne } from '../../resources/format.js';
+import { useStatText } from '../../resources/statText.jsx';
 
-function monthInt2String(m) {
-	return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m] || "";
-}
 
 // Only used if the current Data Dragon version can't be loaded. Icons for
 // champions released after this patch won't exist at this version.
@@ -28,31 +26,6 @@ function useDdragonVersion() {
 	}
 }
 
-
-const QUEUE_ID_MAP = {
-	400: "Normal Draft",
-	420: "Ranked Solo",
-	430: "Normal Blind",
-	440: "Ranked Flex",
-	450: "ARAM",
-	480: "Swift Play",
-	710:"Ranked 5s",
-	900: "URF",
-	950:"Doom Bots",
-	960:"Doom Bots",
-
-	1020: "One for All",
-	1700: "Arena",
-	1710: "Arena",
-	1750: "Arena",
-
-
-	1900: "URF (Special)",
-	2010: "Snow ARAM",
-	2020: "Pick URF",
-	2300:"Brawl",
-	2400:"ARAM: Mayhem"
-};
 
 
 /* Match ids are "<PLATFORM>_<number>" (e.g. "EUN1_1234567890"), so the platform
@@ -87,16 +60,17 @@ function TableEntryInner({ match }) {
 	const { user } = useStatsResources();
 	const player = user.read();
 	const ddragonVersion = useDdragonVersion();
+	const t = useStatText();
 
 	const { dateStr, durationMinutes, champUrl, kdaDisplay } = useMemo(() => {
 		const date = new Date(match.matchInfo.gameCreated);
-		const dateStr = `${monthInt2String(date.getMonth())} ${date.getDate()}`;
+		const dateStr = date.toLocaleDateString(t.locale, { month: 'short', day: 'numeric' });
 		const durationMinutes = Math.floor(match.matchInfo.gameDuration / 60);
 		const champUrl = championImgUrl(stats.champion, ddragonVersion);
 		const kdaDisplay = formatOne(stats.kda);
 
 		return { dateStr, durationMinutes, champUrl, kdaDisplay };
-	}, [match, stats, ddragonVersion]);
+	}, [match, stats, ddragonVersion, t]);
 
 	const openMatch = () => {
 		const [platform, matchNumber] = String(match.matchId).split("_");
@@ -121,14 +95,14 @@ function TableEntryInner({ match }) {
 			{/* {roleIconUrl && <span className="roleIcon"><img loading="lazy" src={roleIconUrl} alt={`${stats.position} icon`} /></span>} */}
 
 			<div className="compact-entry-meta">
-				<span className="compact-entry-date">{dateStr} · {durationMinutes}&nbsp;min</span>
+				<span className="compact-entry-date">{dateStr} · {t.min(durationMinutes)}</span>
 				<span className="compact-entry-kda">{stats.kills} / {stats.deaths} / {stats.assists}</span>
 			</div>
 
 
 			<div className="compact-entry-meta" style={{textAlign:"right"}}>
-				<span className="compact-entry-date">{QUEUE_ID_MAP[match.queueId]}</span>
-				<span className="compact-entry-kda">{kdaDisplay} KDA</span>
+				<span className="compact-entry-date">{t.queues[match.queueId]}</span>
+				<span className="compact-entry-kda">{t.kda(kdaDisplay)}</span>
 			</div>
 		
 		</div>

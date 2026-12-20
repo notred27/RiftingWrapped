@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 
 import { Helmet } from 'react-helmet-async';
+import { useStatText } from '../../resources/statText.jsx';
 
 import ErrorBoundary from '../error/ErrorBoundary.jsx';
 
 
 export default function PlayerSEO({ puuid, year }) {
+    const t = useStatText();
     const [playerData, setPlayerData] = useState(null);
 
     useEffect(() => {
@@ -27,6 +29,7 @@ export default function PlayerSEO({ puuid, year }) {
         <ErrorBoundary >
 
             <Helmet defer={false}>
+                <html lang={t.locale} />
                 <link rel="canonical" href={`https://www.riftingwrapped.com/player/${puuid}`} />
                 <link rel="preload" as="fetch" href={`${import.meta.env.REACT_APP_API_ENDPOINT}/users/${puuid}`} crossOrigin="anonymous" />
 

@@ -74,12 +74,23 @@
     justify-content: flex-start;
 }
 
-.site-footer__lang a {
+.site-footer__lang a,
+.site-footer__lang .lang-links__pick {
     color: var(--text-muted-color);
     text-decoration: none;
 }
 
-.site-footer__lang a:hover {
+/* On stat pages the language links are buttons (they switch in place). */
+.site-footer__lang .lang-links__pick {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.site-footer__lang a:hover,
+.site-footer__lang .lang-links__pick:hover {
     color: var(--text-color);
 }
 

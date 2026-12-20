@@ -1,4 +1,5 @@
 import './CoverageNote.css';
+import { useStatText } from '../../resources/statText.jsx';
 
 /**
  * Says so when a player's stats don't cover the whole year: while sign-ups are
@@ -6,10 +7,11 @@ import './CoverageNote.css';
  * player record when older games were left out.
  */
 export default function CoverageNote({ matchCap, year }) {
+    const t = useStatText();
     if (!matchCap) return null;
     return (
         <p className="coverage-note">
-            Starts from the newest {matchCap} games. Older {year} games aren't included yet.
+            {t.coverage(matchCap, year)}
         </p>
     );
 }

@@ -10,6 +10,7 @@ import {
 
 import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, ROLE_ORDER } from '../../resources/roles.js';
 import { theme } from './chartTheme.js';
+import { useStatText } from '../../resources/statText.jsx';
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale);
 
@@ -45,13 +46,14 @@ const centerLabelPlugin = {
 ChartJS.register(centerLabelPlugin);
 
 export default function RoleGraph({ roles, maxSize = 140 }) {
+  const t = useStatText();
   // Draw slices in fixed lane order (not sorted by games) so neighbouring
   // colours are always the pairs the palette was validated for.
   const ordered = ROLE_ORDER.map(label => roles.find(r => r.label === label)).filter(Boolean);
-  const labels = ordered.map(role => role.label);
+  const labels = ordered.map(role => t.roles[role.label]);
   const dataValues = ordered.map(role => role.games);
   const winCounts = ordered.map(role => role.wins);
-  const backgroundColors = labels.map(label => ROLE_COLORS[label] || ROLE_COLOR_UNPLAYED);
+  const backgroundColors = ordered.map(role => ROLE_COLORS[role.label] || ROLE_COLOR_UNPLAYED);
 
   const totalGames = dataValues.reduce((sum, g) => sum + g, 0);
   const topRole = ordered.reduce((max, r) => (r.games > (max?.games ?? -1) ? r : max), null);
@@ -77,7 +79,7 @@ export default function RoleGraph({ roles, maxSize = 140 }) {
     cutout: '72%',
     centerText: {
       percentLabel: totalGames > 0 ? `${topPercent}%` : '',
-      roleLabel: topRole?.label || '',
+      roleLabel: topRole ? t.roles[topRole.label] : '',
     },
     plugins: {
       legend: { display: false }, // custom legend rendered by PositionBreakdown instead
@@ -88,7 +90,7 @@ export default function RoleGraph({ roles, maxSize = 140 }) {
             const games = dataValues[index];
             const wins = winCounts[index];
             const losses = games - wins;
-            return ` ${games.toLocaleString()} ${games === 1 ? 'game' : 'games'} (${wins} wins | ${losses} losses)`;
+            return t.roleTooltip(t.games(games), wins, losses);
           },
         },
       },

@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import h337 from 'heatmap.js';
 import { useStatsResources } from "./../../resources/UserResourceContext.jsx";
+import { useStatText } from '../../resources/statText.jsx';
 
 const GAME_MAP_SIZE = 15000;
 
 const TYPE_CONFIG = {
     kills: {
-        label: "Kill Locations",
-        ariaLabel: "Heatmap of player's kill locations",
+        label: 'killMap',
+        ariaLabel: 'killMapAria',
         gradient: { '.4': '#F2A65A', '.6': '#D85A30', '.9': '#8C3210' },
     },
     deaths: {
-        label: "Death Locations",
-        ariaLabel: "Heatmap of player's death locations",
+        label: 'deathMap',
+        ariaLabel: 'deathMapAria',
         gradient: { '.4': '#8FB8E8', '.6': '#378ADD', '.9': '#1A4E85' },
     },
 };
@@ -54,6 +55,7 @@ function toHeatPoints(mapData, type, size) {
 export default function HeatmapOverlay({ type = 'kills' }) {
     const { mapEvents } = useStatsResources();
     const mapData = mapEvents.read();
+    const t = useStatText();
 
     const containerRef = useRef(null);
     const heatmapRef = useRef(null);
@@ -110,12 +112,12 @@ export default function HeatmapOverlay({ type = 'kills' }) {
 
                 <img
                     src="https://wiki.leagueoflegends.com/en-us/images/thumb/Summoner%27s_Rift_Minimap.png/300px-Summoner%27s_Rift_Minimap.png?332ac"
-                    alt="Map"
+                    alt={t.mapAlt}
                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 0, objectFit: 'cover' }}
                 />
                 <div
                     role="img"
-                    aria-label={config.ariaLabel}
+                    aria-label={t[config.ariaLabel]}
                     ref={containerRef}
                     style={{
                         position: 'absolute',
@@ -129,7 +131,7 @@ export default function HeatmapOverlay({ type = 'kills' }) {
                 >
                 </div>
             </div>
-            <p className="tableLabel">{config.label}</p>
+            <p className="tableLabel">{t[config.label]}</p>
         </div>
     );
 }

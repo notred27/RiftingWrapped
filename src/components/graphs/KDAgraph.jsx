@@ -2,12 +2,14 @@ import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
 
 import { theme } from './chartTheme.js';
+import { useStatText } from '../../resources/statText.jsx';
 
 ChartJS.register(Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
 /** How many games ended with N kills vs N deaths. Kills/deaths keep the same
  *  colours they have on the heatmaps and everywhere else. */
 function KDAgraph({ kills = [], deaths = [] }) {
+  const t = useStatText();
   const largest = Math.max(kills.length, deaths.length);
   const labels = Array.from({ length: largest }, (_, i) => i);
 
@@ -16,8 +18,8 @@ function KDAgraph({ kills = [], deaths = [] }) {
   const data = {
     labels,
     datasets: [
-      { label: 'Kills', data: kills, backgroundColor: theme.kills, ...bar },
-      { label: 'Deaths', data: deaths, backgroundColor: theme.deaths, ...bar },
+      { label: t.kills, data: kills, backgroundColor: theme.kills, ...bar },
+      { label: t.deaths, data: deaths, backgroundColor: theme.deaths, ...bar },
     ],
   };
 
@@ -30,13 +32,13 @@ function KDAgraph({ kills = [], deaths = [] }) {
         grid: { display: false },
         border: { color: theme.grid },
         ticks: { autoSkip: true, maxRotation: 0 },
-        title: { display: true, text: 'Kills / deaths in a game', color: theme.axis },
+        title: { display: true, text: t.kdaAxis, color: theme.axis },
       },
       y: {
         beginAtZero: true,
         border: { display: false },
         ticks: { precision: 0, maxTicksLimit: 5 },
-        title: { display: true, text: 'Games', color: theme.axis },
+        title: { display: true, text: t.gamesAxis, color: theme.axis },
       },
     },
     plugins: {
@@ -47,8 +49,8 @@ function KDAgraph({ kills = [], deaths = [] }) {
       },
       tooltip: {
         callbacks: {
-          title: (items) => `${items[0].label} kills / deaths`,
-          label: (item) => ` ${item.dataset.label}: ${item.raw.toLocaleString()} games`,
+          title: (items) => t.kdaTooltipTitle(items[0].label),
+          label: (item) => ` ${item.dataset.label}: ${t.games(item.raw)}`,
         },
       },
     },

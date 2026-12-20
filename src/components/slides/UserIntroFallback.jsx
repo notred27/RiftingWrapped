@@ -1,4 +1,6 @@
+import { useStatText } from '../../resources/statText.jsx';
 export default function UserIntroFallback({ year }) {
+    const t = useStatText();
     return (
         <div className="intro-fallback" style={{ textAlign: "center", opacity: "0.1", paddingTop: "var(--space-6)" }}>
             <div
@@ -27,7 +29,7 @@ export default function UserIntroFallback({ year }) {
 
             <div style={{ width: "100%", justifyContent: "center", display: "flex" }}>
                 <p className="loading-text" style={{ maxWidth: "80%" }}>
-                    Loading your League of Legends performance in&nbsp;<span className="emphasize" >{year}</span>
+                    {t.loadingYear(year)}
                 </p>
             </div>
 

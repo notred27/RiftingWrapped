@@ -4,15 +4,17 @@ import { useStatsResources } from "./../../resources/UserResourceContext.jsx";
 import StatCard from '../layout/StatCard.jsx';
 import StatGrid from '../layout/StatGrid.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
+import { useStatText } from '../../resources/statText.jsx';
 
 const StackedDamageChart = lazy(() => import('./../graphs/StackedDamageChart.jsx'));
 
 export default function DamageSection() {
     const { damage } = useStatsResources();
     const damageStats = damage.read()[0];
+    const t = useStatText();
 
     if (!damageStats) {
-        return <EmptySlide eyebrow="Damage dealt to champions" />;
+        return <EmptySlide eyebrow={t.damageEmpty} />;
     }
 
     const dealt = damageStats.physicalDamageDealt + damageStats.trueDamageDealt + damageStats.magicDamageDealt;
@@ -20,12 +22,12 @@ export default function DamageSection() {
 
     return (
         <StatCard
-            eyebrow="You dealt a total of"
-            title={dealt >= 1e6 ? `${(dealt / 1e6).toFixed(1)} million` : dealt.toLocaleString()}
-            subtitle={<>damage to champions · <strong>{Math.floor(damageStats.avgDealt || 0).toLocaleString()}</strong> per game</>}
+            eyebrow={t.damageEyebrow}
+            title={dealt >= 1e6 ? t.million(dealt) : dealt.toLocaleString()}
+            subtitle={t.damageSubtitle(Math.floor(damageStats.avgDealt || 0).toLocaleString())}
             media={
                 <Suspense fallback={<div style={{ width: "100%", height: "200px" }} />}>
-                    <p className="slide-label">Damage by type</p>
+                    <p className="slide-label">{t.damageByType}</p>
                     <StackedDamageChart
                         damageDealt={[damageStats.physicalDamageDealt, damageStats.trueDamageDealt, damageStats.magicDamageDealt]}
                         damageTaken={[damageStats.physicalDamageTaken, damageStats.trueDamageTaken, damageStats.magicDamageTaken]}
@@ -35,8 +37,8 @@ export default function DamageSection() {
         >
             <StatGrid
                 items={[
-                    { label: "Damage taken", value: taken.toLocaleString() },
-                    { label: "Time spent CC'ing enemies", value: `${Math.floor(damageStats.timeCC / 60).toLocaleString()} min` },
+                    { label: t.damageTaken, value: taken.toLocaleString() },
+                    { label: t.timeCC, value: t.min(Math.floor(damageStats.timeCC / 60)) },
                 ]}
             />
         </StatCard>

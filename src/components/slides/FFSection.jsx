@@ -8,13 +8,15 @@ import FFGraph from "../graphs/FFGraph.jsx";
 
 import './styles.css'
 import { formatHours } from '../../resources/format.js';
+import { useStatText } from '../../resources/statText.jsx';
 
 export default function FFSection() {
     const { forfeit } = useStatsResources();
     const ffData = forfeit.read()[0];
+    const t = useStatText();
 
     if (!ffData || !ffData.numSurrenders) {
-        return <EmptySlide eyebrow="Surrenders" title="No surrenders" message="Every game you played went the distance. Respect." />;
+        return <EmptySlide eyebrow={t.ffEmptyEyebrow} title={t.ffEmptyTitle} message={t.ffEmptyMessage} />;
     }
 
     const youFFd = ffData.numSurrenders - ffData.numSurrendersWon;
@@ -27,26 +29,25 @@ export default function FFSection() {
     const avgFullGame = fullGames > 0 ? ffData.totalNonSurrenderTime / fullGames : 0;
     const hoursSaved = (avgFullGame * ffData.numSurrenders - ffData.totalSurrenderTime) / 3600;
 
-    const times = (n) => (n === 1 ? "1 time" : `${n.toLocaleString()} times`);
-    const ratio = (a, b) => `${(a / b).toFixed(1)}×`;
+    const ratio = (a, b) => t.ratio((a / b).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
-    let eyebrow = "This year,";
-    let title = `${ffData.numSurrenders} surrenders`;
-    let subtitle = "decided your games early";
+    let eyebrow = t.ffThisYear;
+    let title = t.surrenders(ffData.numSurrenders);
+    let subtitle = t.ffDecided;
     if (youFFd > 0 && enemiesFFd > 0) {
         if (enemiesFFd >= youFFd) {
-            eyebrow = "Enemies surrendered to you";
-            title = times(enemiesFFd);
-            subtitle = `${ratio(enemiesFFd, youFFd)} as often as your team gave up (${youFFd})`;
+            eyebrow = t.enemiesFF;
+            title = t.times(enemiesFFd);
+            subtitle = t.ffMoreThanUs(ratio(enemiesFFd, youFFd), youFFd);
         } else {
-            eyebrow = "Your team surrendered";
-            title = times(youFFd);
-            subtitle = `${ratio(youFFd, enemiesFFd)} as often as enemies gave up on you (${enemiesFFd})`;
+            eyebrow = t.teamFF;
+            title = t.times(youFFd);
+            subtitle = t.ffMoreThanThem(ratio(youFFd, enemiesFFd), enemiesFFd);
         }
     }
 
-    const tiles = [{ label: "Ended at the 15-min vote", value: `${ffData.gamesEndingBefore16} games` }];
-    if (hoursSaved > 0) tiles.push({ label: "Saved vs. playing them out", value: formatHours(hoursSaved) });
+    const tiles = [{ label: t.ended15, value: t.games(ffData.gamesEndingBefore16) }];
+    if (hoursSaved > 0) tiles.push({ label: t.savedTime, value: formatHours(hoursSaved, t.hrs) });
 
     return (
         <StatCard

@@ -2,15 +2,16 @@ import { Link, useLocation } from 'react-router-dom';
 
 import { openConsentSettings } from '../../resources/consent.js';
 import { KOFI_URL } from '../../resources/kofi.js';
-import { LanguageLinks, langFromPath, localePath } from '../../resources/locales.jsx';
+import { LanguageLinks, isStatPage, localePath, usePageLang } from '../../resources/locales.jsx';
 import { CHROME_TEXT } from './chromeText.js';
 import './SiteFooter.css';
 
 export default function SiteFooter() {
     const { pathname } = useLocation();
-    const lang = langFromPath(pathname);
+    const lang = usePageLang();
     const t = CHROME_TEXT[lang];
-    // Home and the FAQ exist in every language; from any other page, offer each language's home.
+    // Home and the FAQ exist in every language; stat pages switch language in place;
+    // from any other page, offer each language's home.
     const langPage = pathname.endsWith('/faq') ? '/faq' : '';
 
     return (
@@ -54,7 +55,7 @@ export default function SiteFooter() {
             <p className="site-footer__desc">{t.disclaimer}</p>
 
             <div className="site-footer__lang">
-                <LanguageLinks current={lang} page={langPage} label={t.language} />
+                <LanguageLinks current={lang} page={langPage} label={t.language} inPlace={isStatPage(pathname)} />
             </div>
         </footer>
     );

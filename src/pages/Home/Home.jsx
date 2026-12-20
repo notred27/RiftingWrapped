@@ -21,7 +21,7 @@ import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
 import KofiBadge from './KofiBadge.jsx';
 import { KOFI_URL } from '../../resources/kofi.js';
 import { HOME_TEXT } from './homeText.js';
-import { LOCALES, alternateLinks, localePath } from '../../resources/locales.jsx';
+import { LOCALES, alternateLinks, localePath, rememberLang } from '../../resources/locales.jsx';
 
 
 import bg_image from '../../images/Jax_0.webp';
@@ -64,6 +64,9 @@ const HOME_JSON_LD = {
 /** The home page, in English or one of the translated landing pages (`lang`, see resources/locales.jsx). */
 export default function Home({ lang = 'en' }) {
     const t = HOME_TEXT[lang];
+
+    // Opening a landing page is a language choice: the stat pages it leads to follow it.
+    useEffect(() => { rememberLang(lang); }, [lang]);
     const [numUsers, setNumUsers] = useState(Number(import.meta.env.REACT_APP_USER_COUNT) || 920);
     const [selectedPlayer, setSelectedPlayer] = useState('');
     const [isLoading, setIsLoading] = useState(false);

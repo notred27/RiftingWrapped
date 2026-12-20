@@ -3,10 +3,12 @@ import { useStatsResources } from '../../resources/UserResourceContext.jsx';
 import PingGraph from '../graphs/PingGraph.jsx';
 import StatCard from '../layout/StatCard.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
+import { useStatText } from '../../resources/statText.jsx';
 
 
 export default function LaneSection() {
     const { pings } = useStatsResources();
+    const t = useStatText();
 
     // Copy rather than delete off the cached object - this data is shared with
     // every other slide that reads `pings`.
@@ -14,7 +16,7 @@ export default function LaneSection() {
 
     const totalPings = Object.values(pingArr).reduce((sum, count) => sum + (parseInt(count, 10) || 0), 0);
     if (totalPings === 0) {
-        return <EmptySlide eyebrow="Pings" title="The strong, silent type" message="No pings recorded this year. Your team must have loved you." />;
+        return <EmptySlide eyebrow={t.pingsEmpty} title={t.pingsEmptyTitle} message={t.pingsEmptyMessage} />;
     }
 
     const pingNames = Object.keys(pingArr);
@@ -23,13 +25,13 @@ export default function LaneSection() {
 
     return (
         <StatCard
-            eyebrow="You loved to alert your teammates, with a total of"
-            title={`${totalPings.toLocaleString()} pings`}
-            subtitle={<><strong>"{maxPing}"</strong> was your favorite, at {maxPingShare}% of all pings. Let's hope they listened.</>}
+            eyebrow={t.pingsEyebrow}
+            title={t.pings(totalPings)}
+            subtitle={t.pingsSubtitle(t.pingNames[maxPing] || maxPing, maxPingShare)}
             media={
                 <>
-                    <p className="slide-label">Pings by type</p>
-                    <PingGraph pings={Object.values(pingArr)} labels={pingNames} />
+                    <p className="slide-label">{t.pingsByType}</p>
+                    <PingGraph pings={Object.values(pingArr)} labels={pingNames.map(p => t.pingNames[p] || p)} />
                 </>
             }
         />

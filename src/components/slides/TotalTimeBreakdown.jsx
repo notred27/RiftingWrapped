@@ -6,6 +6,7 @@ import { trackEvent } from "../../resources/analytics.js";
 
 import SharePreviewCard from "../common/SharePreviewCard.jsx";
 import StatCard from "../layout/StatCard.jsx";
+import { useStatText } from '../../resources/statText.jsx';
 
 
 /**
@@ -17,6 +18,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
     const { cardPreview, timeBreakdownStats } = useStatsResources();
     const cardInfo = cardPreview.read();
     const timeArr = timeBreakdownStats.read()[0];
+    const t = useStatText();
 
     const totalTime = Math.floor((timeArr?.totalPlaytime ?? 0) / 3600);
 
@@ -26,8 +28,8 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
     // gives Discord/X/etc. a preview image of these stats, then redirects here.
     const shareUrl = `https://www.riftingwrapped.com/s/${year}/${puuid}`;
     const shareText = isOwner
-        ? `I spent over ${totalTime} hours on League of Legends this year! #LeagueOfLegends #RiftingWrapped`
-        : `${cardInfo["username"]} spent over ${totalTime} hours on League of Legends this year! #LeagueOfLegends #RiftingWrapped`;
+        ? t.shareTextOwner(totalTime)
+        : t.shareTextVisitor(cardInfo["username"], totalTime);
 
     const [copied, setCopied] = useState(false);
     const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
@@ -35,7 +37,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
     const nativeShare = async () => {
         trackEvent('share', { method: 'native' });
         try {
-            await navigator.share({ title: "My Rifting Wrapped", text: shareText, url: shareUrl });
+            await navigator.share({ title: t.myWrapped, text: shareText, url: shareUrl });
         } catch {
             // User dismissed the share sheet - nothing to do.
         }
@@ -48,7 +50,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            window.prompt("Copy your share link:", shareUrl);
+            window.prompt(t.copyPrompt, shareUrl);
         }
     };
 
@@ -64,11 +66,9 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
 
     return (
         <StatCard
-            eyebrow={isOwner ? "Worth bragging about?" : `Liked ${cardInfo["username"]}'s recap?`}
-            title={isOwner ? "Share your Wrapped" : "Your turn"}
-            subtitle={isOwner
-                ? "Send your recap to friends, or post it for the world to see."
-                : "Enter your Riot ID to see your own year on the Rift. It's free and takes a few seconds."}
+            eyebrow={isOwner ? t.shareEyebrow : t.shareEyebrowVisitor(cardInfo["username"])}
+            title={isOwner ? t.shareTitle : t.shareTitleVisitor}
+            subtitle={isOwner ? t.shareSubtitle : t.shareSubtitleVisitor}
             media={
                 <SharePreviewCard
                     username={cardInfo["username"]}
@@ -85,16 +85,16 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
                 <div className="share-actions__primary">
                     {!isOwner &&
                         <Link className="btn btn--primary" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'share_slide_visitor' })}>
-                            Make your own
+                            {t.makeYourOwn}
                         </Link>
                     }
                     {canNativeShare &&
                         <button type="button" className={`btn ${isOwner ? 'btn--primary' : 'btn--secondary'}`} onClick={nativeShare}>
-                            Share
+                            {t.share}
                         </button>
                     }
                     <button type="button" className={`btn ${canNativeShare || !isOwner ? 'btn--secondary' : 'btn--primary'}`} onClick={copyLink} aria-live="polite">
-                        {copied ? "Link copied" : "Copy link"}
+                        {copied ? t.linkCopied : t.copyLink}
                     </button>
                 </div>
 
@@ -121,8 +121,8 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
                         onClick={() => trackEvent('weekly_cta_click', { from: 'share_slide', owner: true })}
                     >
                         <span className="weekly-cta__text">
-                            <strong>Your week on the Rift</strong>
-                            <span>This week's games so far, with a new recap every Monday</span>
+                            <strong>{t.weeklyCtaTitle}</strong>
+                            <span>{t.weeklyCtaText}</span>
                         </span>
                         <span className="weekly-cta__arrow" aria-hidden="true">›</span>
                     </Link>
@@ -130,7 +130,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
 
                 {isOwner &&
                     <p className="slide-note">
-                        Want to see a friend's recap? <Link className="text-link" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'share_slide' })}>Look them up</Link>
+                        {t.friendLookup} <Link className="text-link" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'share_slide' })}>{t.lookThemUp}</Link>
                     </p>
                 }
             </div>
