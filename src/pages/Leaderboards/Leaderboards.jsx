@@ -13,7 +13,8 @@ import { useSession } from '../../resources/useSession.js';
 import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
-const CACHE_MS = 10 * 60 * 1000;      // the API rebuilds boards every 10 minutes
+const CACHE_MS = 10 * 60 * 1000;
+export const BOARD_NAME_MAX = 40;     // as the API's BOARD_NAME_MAX      // the API rebuilds boards every 10 minutes
 
 const PERIODS = [
     { id: 'week', label: 'This week' },
@@ -146,16 +147,22 @@ function FriendsBoards() {
     const { boards, error: loadError } = useMyBoards(session);
     const [creating, setCreating] = useState(false);
     const [error, setError] = useState(null);
+    const [name, setName] = useState('');
 
-    async function createBoard() {
+    async function createBoard(e) {
+        e.preventDefault();
         setCreating(true);
         setError(null);
         try {
             // You're its owner and first member: the API takes both from your sign-in.
-            const res = await authFetch('/boards', { method: 'POST' });
+            const res = await authFetch('/boards', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(name.trim() ? { name: name.trim() } : {}),
+            });
             const body = await res.json().catch(() => null);
             if (!res.ok) throw new Error(body?.message || "Couldn't create a board. Please try again.");
-            trackEvent('board_create', { with_player: true });
+            trackEvent('board_create', { with_player: true, named: Boolean(name.trim()) });
             navigate(`/leaderboards/${body.id}`);
         } catch (err) {
             setError(err.message);
@@ -172,14 +179,25 @@ function FriendsBoards() {
                         ? <p>Signed in as <strong>{session.displayName}#{session.tag}</strong>. Boards you're on show up here. <button type="button" className="text-link lb-signout" onClick={clearSession}>Sign out</button></p>
                         : <p>Rank yourself against your friends. Sign in with Riot to create a board, and the boards you join show up here.</p>}
                 </div>
-                {session
-                    ? (
-                        <button type="button" className="btn btn--primary btn--pill" onClick={createBoard} disabled={creating}>
-                            {creating ? 'Creating…' : 'Create a board'}
-                        </button>
-                    )
-                    : riotSignInEnabled && <RiotSignInButton placement="leaderboards" options={{ returnTo: '/leaderboards' }} />}
+                {!session && riotSignInEnabled && <RiotSignInButton placement="leaderboards" options={{ returnTo: '/leaderboards' }} />}
             </div>
+            {session && (
+                // Never navigates; the action keeps the typed name out of Analytics' form events.
+                <form className="lb-create" action="/leaderboards" onSubmit={createBoard}>
+                    <input
+                        className="lb-create__name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        maxLength={BOARD_NAME_MAX}
+                        placeholder="Board name (optional)"
+                        aria-label="Board name (optional)"
+                    />
+                    <button type="submit" className="btn btn--primary btn--pill" disabled={creating}>
+                        {creating ? 'Creating…' : 'Create a board'}
+                    </button>
+                </form>
+            )}
             {(error || loadError) && <p className="lb-friends__error" role="alert">{error || loadError}</p>}
             {session && boards === null && !loadError && <p className="lb-friends__note">Loading your boards…</p>}
             {session && boards?.length === 0 && <p className="lb-friends__note">You're not on any boards yet. Create one, or open a friend's invite link.</p>}
@@ -188,7 +206,7 @@ function FriendsBoards() {
                     {boards.map((b) => (
                         <li key={b.id}>
                             <Link className="lb-friends__board" to={`/leaderboards/${b.id}`}>
-                                <span className="lb-name">{b.names.length ? b.names.join(', ') : 'No members yet'}</span>
+                                <span className="lb-name">{b.name || (b.names.length ? b.names.join(', ') : 'No members yet')}</span>
                                 <span className="lb-friends__count">{b.count} {b.count === 1 ? 'player' : 'players'}{b.owner ? ' · yours' : ''}</span>
                             </Link>
                         </li>

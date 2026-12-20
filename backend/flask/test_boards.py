@@ -84,8 +84,8 @@ def test_me_lists_the_boards_you_are_on():
     assert boards.find.call_args.args[0] == {"members": "amy"}
     assert body["player"]["displayName"] == "Amy"
     assert body["boards"] == [
-        {"id": "board001", "owner": True, "count": 2, "names": ["Amy", "Ben"]},
-        {"id": "board002", "owner": False, "count": 2, "names": ["Cat", "Amy"]},
+        {"id": "board001", "name": None, "owner": True, "count": 2, "names": ["Amy", "Ben"]},
+        {"id": "board002", "name": None, "owner": False, "count": 2, "names": ["Cat", "Amy"]},
     ]
 
 
@@ -95,6 +95,39 @@ def test_leave_takes_only_yourself_off():
     with mock.patch.object(api, "board_collection", boards):
         assert client.post("/boards/abcdEFGH/leave", headers=auth("ben")).status_code == 200
     assert boards.update_one.call_args.args == ({"_id": "abcdEFGH"}, {"$pull": {"members": "ben"}})
+
+
+def test_create_board_with_a_name():
+    boards = mock.Mock()
+    with mock.patch.object(api, "board_collection", boards), mock.patch.object(api, "player_collection", fake_players()), \
+         mock.patch.object(api, "_board_indexes_ready", True):
+        assert client.post("/boards", json={"name": "  Office \u200b  league "}, headers=auth("amy")).status_code == 201
+        assert boards.insert_one.call_args.args[0]["name"] == "Office league"
+        for bad in ("N1gg3rs", "f u c k", "visit www.spam.com", "x" * 41):
+            res = client.post("/boards", json={"name": bad}, headers=auth("amy"))
+            assert res.status_code == 400, bad
+    assert boards.insert_one.call_count == 1
+
+
+def test_only_the_owner_can_rename():
+    boards = mock.Mock()
+    boards.find_one.return_value = {"_id": "abcdEFGH", "owner": "amy", "members": ["amy", "ben"]}
+    with mock.patch.object(api, "board_collection", boards):
+        assert client.post("/boards/abcdEFGH/name", json={"name": "Duo pain"}, headers=auth("ben")).status_code == 403
+        assert client.post("/boards/abcdEFGH/name", json={"name": "Sh!t team"}, headers=auth("amy")).status_code == 400
+        boards.update_one.assert_not_called()
+        assert client.post("/boards/abcdEFGH/name", json={"name": "Duo pain"}, headers=auth("amy")).status_code == 200
+        assert boards.update_one.call_args.args == ({"_id": "abcdEFGH"}, {"$set": {"name": "Duo pain"}})
+        assert client.post("/boards/abcdEFGH/name", json={"name": "  "}, headers=auth("amy")).status_code == 200
+        assert boards.update_one.call_args.args == ({"_id": "abcdEFGH"}, {"$unset": {"name": ""}})
+
+
+def test_invite_page_uses_the_board_name():
+    boards = mock.Mock()
+    boards.find_one.return_value = {"_id": "abcdEFGH", "name": "Office <league>", "members": ["amy"]}
+    with mock.patch.object(api, "board_collection", boards), mock.patch.object(api, "player_collection", fake_players()):
+        html = client.get("/board-invite/abcdEFGH").get_data(as_text=True)
+    assert "Join Office &lt;league&gt; on Rifting Wrapped" in html and "<league>" not in html
 
 
 def test_invite_page_previews_board_then_redirects():
