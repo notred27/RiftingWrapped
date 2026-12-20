@@ -65,6 +65,18 @@ const HOME_JSON_LD = {
 
 
 /** The home page, in English or one of the translated landing pages (`lang`, see resources/locales.jsx). */
+/** The message for a failed sign-up (a SignUpError's code) in the page's language. */
+function signUpErrorText(err, t, riotId) {
+    switch (err?.code) {
+        case 'no_riot_id': return t.errNoRiotId(riotId);
+        case 'wrong_region': return t.errWrongRegion(riotId);
+        case 'riot_busy': return t.errBusy;
+        case 'too_many': return t.errTooMany;
+        case 'bad_id': return t.idHelp;
+        default: return t.errGeneric;
+    }
+}
+
 export default function Home({ lang = 'en' }) {
     const t = HOME_TEXT[lang];
 
@@ -72,6 +84,8 @@ export default function Home({ lang = 'en' }) {
     useEffect(() => { rememberLang(lang); }, [lang]);
     const [numUsers, setNumUsers] = useState(Number(import.meta.env.REACT_APP_USER_COUNT) || 920);
     const [selectedPlayer, setSelectedPlayer] = useState('');
+    // While searching: what's happening ("Registering…", a countdown while Riot is busy).
+    const [progress, setProgress] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     // Which recap the search opens: the year's Wrapped or this week's recap.
     const [mode, setMode] = useState('year');
@@ -104,11 +118,12 @@ export default function Home({ lang = 'en' }) {
             }
 
             const [displayName, tag] = riotId;
-            setSelectedPlayer(displayName);
+            setProgress(t.loading(displayName));
             trackEvent('search_submit', { region, lang, mode });
 
             const { puuid, status } = await findOrRegisterPlayer(displayName, tag, region,
-                () => setSelectedPlayer(t.registering(displayName)));
+                () => setProgress(t.registering(displayName)),
+                (seconds) => setProgress(t.busyWait(seconds)));
 
             trackEvent('search_success', { region, ready: isWrapReady(status), mode });
             rememberMyPlayer(puuid);
@@ -117,7 +132,7 @@ export default function Home({ lang = 'en' }) {
             else navigate(mode === 'week' ? `/player/${puuid}/week` : `/player/${puuid}?year=${WRAP_YEAR}`);
         } catch (err) {
             console.error(err);
-            setSelectedPlayer(err.message || "Unexpected error. Please try again later.");
+            setSelectedPlayer(signUpErrorText(err, t, document.getElementById("nameInput").value.trim()));
         } finally {
             setIsLoading(false);
         }
@@ -218,8 +233,8 @@ export default function Home({ lang = 'en' }) {
                         {selectedPlayer && !isLoading && <p className="search-error">{selectedPlayer}</p>}
                         {isLoading &&
 
-                            <p className="loading-text">
-                                {t.loading(selectedPlayer)}
+                            <p className="loading-text" aria-live="polite">
+                                {progress}
                             </p>
 
                         }

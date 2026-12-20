@@ -92,11 +92,14 @@ def test_a_long_retry_after_gives_up_at_once_instead_of_holding_the_worker():
     # Riot says the key's window is used up for a minute: retrying in a few seconds can't work.
     r, get, _ = post([resp(429, headers={"Retry-After": "60"})])
     assert r.status_code == 503 and get.call_count == 1
+    # The site waits that long, then tries again on its own.
+    assert r.get_json()["code"] == "riot_busy" and r.get_json()["retryAfter"] == 60
 
 
 def test_riot_404_is_not_retried():
     r, get, _ = post([resp(404)])
     assert r.status_code == 404 and get.call_count == 1
+    assert r.get_json()["code"] == "no_riot_id"
 
 
 def test_wrong_region_signs_up_on_the_server_the_account_is_on():
@@ -119,6 +122,7 @@ def test_region_search_stays_inside_the_routing_and_skips_busy_servers():
 def test_no_nearby_server_has_the_account_is_still_a_404():
     r, get, players = post([ACCOUNT, resp(404)] + [resp(404)] * 4, region="NA1")
     assert r.status_code == 404 and "servers near it" in r.get_json()["message"]
+    assert r.get_json()["code"] == "wrong_region"
     assert get.call_count == 6 and not players.update_one.called
 
 

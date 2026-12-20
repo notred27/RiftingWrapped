@@ -514,7 +514,13 @@ def riot_error(r, what):
     """Response for a Riot call that came back neither 200 nor 404."""
     logger.warning("Riot %s returned %s: %s", what, r.status_code, r.text[:200])
     if r.status_code == 429:
-        return jsonify({"error": "Service Unavailable", "message": "Riot's servers are busy right now. Please try again in a minute."}), 503
+        # retryAfter: when Riot says this key may call again, so the site can retry on its own.
+        retry_after = r.headers.get("Retry-After", "")
+        return jsonify({
+            "error": "Service Unavailable", "code": "riot_busy",
+            "message": "Riot's servers are busy right now. Please try again in a minute.",
+            "retryAfter": min(int(retry_after), 120) if retry_after.isdigit() else None,
+        }), 503
     return jsonify({"error": "Bad Gateway", "message": "Riot API encountered an error"}), 502
 
 # user_producer.py's sign-up groups: each has one producer run at a time.
@@ -614,7 +620,7 @@ def add_by_display_name():
         return jsonify({"error": "Bad Gateway", "message": "Failed to contact Riot API"}), 502
 
     if r.status_code == 404:
-        return jsonify({"error": "Not Found", "message": "User not found on Riot's servers"}), 404
+        return jsonify({"error": "Not Found", "code": "no_riot_id", "message": "User not found on Riot's servers"}), 404
 
     if r.status_code != 200:
         return riot_error(r, "account lookup")
@@ -650,7 +656,7 @@ def _register_player(puuid, displayName, tag, region, riot_key):
         found = _find_player_server(puuid, region, riot_key)
         if not found:
             return jsonify({
-                "error": "Not Found",
+                "error": "Not Found", "code": "wrong_region",
                 "message": f"{displayName}#{tag} was found, but has no League account on '{region}' or the servers near it. Double-check your region."
             }), 404
         corrected_from = region
