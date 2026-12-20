@@ -1,14 +1,15 @@
+import { useStatText } from '../../resources/statText.jsx';
 /**
  * Shown in place of a slide when the player doesn't have the data it needs
  * (e.g. no ranked games, no pings), instead of rendering NaN / undefined or
  * an error page. Uses the same markup as StatCard so it sits in the deck like
  * any other slide.
  */
-export default function EmptySlide({
-    eyebrow = "Not enough data yet",
-    title = "Nothing to show here",
-    message = "Play a few more games this year and check back - this stat fills in as your matches are processed.",
-}) {
+export default function EmptySlide({ eyebrow, title, message }) {
+    const t = useStatText();
+    eyebrow ??= t.emptyEyebrow;
+    title ??= t.emptyTitle;
+    message ??= t.emptyMessage;
     return (
         <section className="slide-card slide-card--empty">
             <header className="slide-head">

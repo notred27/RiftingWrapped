@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toBlob } from "html-to-image";
 
 import { trackEvent } from "../../resources/analytics.js";
+import { useStatText } from '../../resources/statText.jsx';
 
 // Charts and heatmaps animate in; wait for them to settle before the
 // background render so the saved image isn't caught mid-animation.
@@ -41,11 +42,12 @@ function fileSlug(name) {
 
 export default function SaveCardImage({ targetRef, username, year }) {
     const [busy, setBusy] = useState(false);
+    const t = useStatText();
     const [error, setError] = useState(null);
     const blobRef = useRef(null);
 
     const filename = `${fileSlug(username)}-rifting-wrapped-${year}.png`;
-    const shareText = `My League of Legends ${year}, wrapped. Get yours at riftingwrapped.com #RiftingWrapped`;
+    const shareText = t.shareImageText(year);
 
     const makeFile = (blob) => new File([blob], filename, { type: "image/png" });
 
@@ -82,7 +84,7 @@ export default function SaveCardImage({ targetRef, username, year }) {
             const blob = await getBlob();
             if (!blob) throw new Error("Nothing to render");
             try {
-                await navigator.share({ files: [makeFile(blob)], title: "My Rifting Wrapped", text: shareText });
+                await navigator.share({ files: [makeFile(blob)], title: t.myWrapped, text: shareText });
                 trackEvent("share", { method: "image_native" });
             } catch (err) {
                 if (err?.name === "AbortError") return; // user closed the share sheet
@@ -93,7 +95,7 @@ export default function SaveCardImage({ targetRef, username, year }) {
             }
         } catch (err) {
             console.error("Failed to create summary image:", err);
-            setError("Couldn't create the image. Try taking a screenshot instead.");
+            setError(t.imageError);
         } finally {
             setBusy(false);
         }
@@ -109,7 +111,7 @@ export default function SaveCardImage({ targetRef, username, year }) {
             trackEvent("share", { method: "image_download" });
         } catch (err) {
             console.error("Failed to create summary image:", err);
-            setError("Couldn't create the image. Try taking a screenshot instead.");
+            setError(t.imageError);
         } finally {
             setBusy(false);
         }
@@ -121,11 +123,11 @@ export default function SaveCardImage({ targetRef, username, year }) {
         <div className="save-card-actions" onClick={(e) => e.stopPropagation()}>
             {canShareFiles &&
                 <button type="button" className="btn btn--primary" onClick={onShare} disabled={busy}>
-                    {busy ? "Preparing…" : "Share image"}
+                    {busy ? t.preparing : t.shareImage}
                 </button>
             }
             <button type="button" className={`btn ${canShareFiles ? "btn--secondary" : "btn--primary"}`} onClick={onDownload} disabled={busy}>
-                {busy && !canShareFiles ? "Preparing…" : "Save image"}
+                {busy && !canShareFiles ? t.preparing : t.saveImage}
             </button>
             {error && <p className="save-card-error" role="alert">{error}</p>}
         </div>

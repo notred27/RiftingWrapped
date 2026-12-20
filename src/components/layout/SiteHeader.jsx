@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
-import { langFromPath, localePath } from '../../resources/locales.jsx';
+import { localePath, usePageLang } from '../../resources/locales.jsx';
 import HeaderAccount from './HeaderAccount.jsx';
 import { CHROME_TEXT } from './chromeText.js';
 import './SiteHeader.css';
 
 export default function SiteHeader() {
     const headerRef = useRef(null);
-    const lang = langFromPath(useLocation().pathname);
+    const lang = usePageLang();
     const t = CHROME_TEXT[lang];
 
     // Publish the header's real height as a custom property. The slide deck sizes

@@ -3,7 +3,7 @@ import { useStatsResources } from "../../resources/UserResourceContext.jsx";
 import HorizontalBarChart from '../graphs/ChampGraph.jsx';
 import StatCard from '../layout/StatCard.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
-import { plural } from '../../resources/theme.js';
+import { useStatText } from '../../resources/statText.jsx';
 
 
 
@@ -33,13 +33,14 @@ export function calcTopChamps(champData) {
 export default function ChampSection() {
 	const { champ } = useStatsResources();
 	const champData = champ.read();
+	const t = useStatText();
 
 	const [sortedNames, sortedCounts, , totalGames] = calcTopChamps(champData)
 	const topChamp = sortedNames[0]
 	const topCount = sortedCounts[0]
 
 	if (!topChamp) {
-		return <EmptySlide eyebrow="Your go-to champion" title="No games yet" />;
+		return <EmptySlide eyebrow={t.champEmpty} title={t.noGamesYet} />;
 	}
 
 	return (
@@ -47,16 +48,16 @@ export default function ChampSection() {
 			lead={
 				<img
 					className="champ-hero__splash"
-					alt={`${topChamp} splash art`}
+					alt={t.splashAlt(topChamp)}
 					src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${topChamp}_0.jpg`}
 				/>
 			}
-			eyebrow="Your go-to champion was"
+			eyebrow={t.champEyebrow}
 			title={topChamp}
-			subtitle={<><strong>{plural(topCount, 'game')}</strong> · {Math.round((topCount / totalGames) * 100)}% of everything you played</>}
+			subtitle={t.champSubtitle(t.games(topCount), Math.round((topCount / totalGames) * 100))}
 			media={
 				<>
-					<p className="slide-label">Most played champions</p>
+					<p className="slide-label">{t.mostPlayed}</p>
 					<HorizontalBarChart champs={sortedNames} values={sortedCounts} />
 				</>
 			}

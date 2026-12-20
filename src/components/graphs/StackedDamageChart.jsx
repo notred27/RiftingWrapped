@@ -8,6 +8,7 @@ import {
 } from 'chart.js';
 
 import { theme } from './chartTheme.js';
+import { useStatText } from '../../resources/statText.jsx';
 
 ChartJS.register(BarElement, Tooltip, CategoryScale, LinearScale);
 
@@ -18,15 +19,16 @@ const abbreviate = (value) => {
 };
 
 function StackedDamageChart({ damageDealt = [0, 0, 0], damageTaken = [0, 0, 0] }) {
+  const t = useStatText();
   // One colour per damage type, used everywhere physical/true/magic appears.
   const series = [
-    { label: 'Physical', color: theme.physical, values: [damageDealt[0], damageTaken[0]] },
-    { label: 'True', color: theme.trueDmg, values: [damageDealt[1], damageTaken[1]] },
-    { label: 'Magic', color: theme.magic, values: [damageDealt[2], damageTaken[2]] },
+    { label: t.physical, color: theme.physical, values: [damageDealt[0], damageTaken[0]] },
+    { label: t.trueDamage, color: theme.trueDmg, values: [damageDealt[1], damageTaken[1]] },
+    { label: t.magic, color: theme.magic, values: [damageDealt[2], damageTaken[2]] },
   ];
 
   const data = {
-    labels: ['Dealt', 'Taken'],
+    labels: [t.dealt, t.taken],
     datasets: series.map((s) => ({
       label: s.label,
       data: s.values,
@@ -49,7 +51,7 @@ function StackedDamageChart({ damageDealt = [0, 0, 0], damageTaken = [0, 0, 0] }
       legend: { display: false },
       tooltip: {
         callbacks: {
-          label: (context) => ` ${context.dataset.label}: ${(context.parsed.x || 0).toLocaleString()} damage`,
+          label: (context) => t.damageTooltip(context.dataset.label, (context.parsed.x || 0).toLocaleString()),
         },
       },
     },
@@ -73,7 +75,7 @@ function StackedDamageChart({ damageDealt = [0, 0, 0], damageTaken = [0, 0, 0] }
       <div style={{ position: 'relative', height: '150px' }}>
         <Bar data={data} options={options} />
       </div>
-      <ul className="chart-legend" aria-label="Damage types">
+      <ul className="chart-legend" aria-label={t.damageTypes}>
         {series.map((s) => (
           <li key={s.label}><span className="chart-legend__swatch" style={{ background: s.color }} />{s.label}</li>
         ))}

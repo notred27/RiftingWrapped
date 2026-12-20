@@ -1,6 +1,7 @@
 // Small badges for the week, worked out from the /weekly payload. Each is
-// { id, title, detail }. Kept separate from the page so they're easy to add to
-// and to test.
+// { id, args }: the page words it in the viewer's language with
+// t.awards[id] (resources/statText.jsx), passing `args` to its detail line.
+// Kept separate from the page so they're easy to add to and to test.
 
 const MIN_GAMES_FOR_SHARE = 5;
 
@@ -10,29 +11,29 @@ export function weeklyAwards(recap) {
 	const awards = [];
 
 	if (recap.bestWeekGames > 0 && w.games > recap.bestWeekGames) {
-		awards.push({ id: 'pb-week', title: 'Busiest week of the year', detail: `${w.games} games beats your previous best of ${recap.bestWeekGames}` });
+		awards.push({ id: 'pb-week', args: [w.games, recap.bestWeekGames] });
 	}
 	if (w.longestWinStreak >= 3) {
-		awards.push({ id: 'win-streak', title: 'On a heater', detail: `${w.longestWinStreak} wins in a row` });
+		awards.push({ id: 'win-streak', args: [w.longestWinStreak] });
 	}
 	if (w.deathlessGames > 0) {
-		awards.push({ id: 'deathless', title: 'Untouchable', detail: w.deathlessGames === 1 ? 'a game with zero deaths' : `${w.deathlessGames} games with zero deaths` });
+		awards.push({ id: 'deathless', args: [w.deathlessGames] });
 	}
 	if (w.mostKillsGame && w.mostKillsGame.kills >= 15) {
-		awards.push({ id: 'kills', title: 'Bloodthirsty', detail: `${w.mostKillsGame.kills} kills in one game` });
+		awards.push({ id: 'kills', args: [w.mostKillsGame.kills] });
 	}
 	const top = w.topChamps?.[0];
 	if (top && w.games >= MIN_GAMES_FOR_SHARE && top.games / w.games >= 0.7) {
-		awards.push({ id: 'one-trick', title: 'One-trick week', detail: `${top.games} of ${w.games} games on ${top.champion}` });
+		awards.push({ id: 'one-trick', args: [top.games, w.games, top.champion] });
 	}
 	if (w.uniqueChamps >= 6) {
-		awards.push({ id: 'explorer', title: 'Champion explorer', detail: `${w.uniqueChamps} different champions` });
+		awards.push({ id: 'explorer', args: [w.uniqueChamps] });
 	}
 	if (w.longestGameSeconds >= 45 * 60) {
-		awards.push({ id: 'marathon', title: 'Marathon', detail: `a ${Math.floor(w.longestGameSeconds / 60)}-minute game` });
+		awards.push({ id: 'marathon', args: [Math.floor(w.longestGameSeconds / 60)] });
 	}
 	if (w.games >= MIN_GAMES_FOR_SHARE && w.wins / w.games >= 0.65) {
-		awards.push({ id: 'winning', title: 'Climbing', detail: `${Math.round((w.wins / w.games) * 100)}% win rate` });
+		awards.push({ id: 'winning', args: [Math.round((w.wins / w.games) * 100)] });
 	}
 	return awards;
 }

@@ -11,42 +11,43 @@ import { trackEvent } from '../../resources/analytics.js';
 import { fetchCached } from '../../resources/fetchCached.js';
 import { changesSince, readLastVisit, recordVisit } from '../../resources/lastVisit.js';
 import { isMyPlayer } from '../../resources/myPlayers.js';
-import { plural } from '../../resources/theme.js';
 import { UserResourceProvider, useStatsResources } from '../../resources/UserResourceContext.jsx';
 import { weeklyAwards } from './weeklyAwards.js';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
+import { useStatText, weekdayNames } from '../../resources/statText.jsx';
 
 const MAX_WEEKS_AGO = 60;             // keep in step with WEEKLY_MAX_WEEKS_AGO in backend/flask/app.py
 const RECAP_CACHE_MS = 10 * 60 * 1000;
-const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function clampWeek(raw) {
 	const n = parseInt(raw ?? '0', 10);
 	return Number.isFinite(n) ? Math.min(Math.max(n, 0), MAX_WEEKS_AGO) : 0;
 }
 
-function hours(seconds) {
+function hours(seconds, t) {
 	const h = seconds / 3600;
-	if (h > 0 && h < 10) return `${h.toFixed(1)} hrs`;
-	return Math.round(h) === 1 ? '1 hr' : `${Math.round(h).toLocaleString()} hrs`;
+	if (h > 0 && h < 10) return t.hrs(h.toLocaleString(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+	return t.hrs(Math.round(h));
 }
 
 function winRate(t) {
 	return t.games ? Math.round((t.wins / t.games) * 100) : 0;
 }
 
-/** "Nov 16 – 22" or "Nov 30 – Dec 6", in the viewer's time zone. */
-function weekLabel(startIso, endIso) {
+/** "Nov 16 – 22" or "Nov 30 – Dec 6", in the viewer's time zone and language. */
+function weekLabel(startIso, endIso, t) {
 	const start = new Date(startIso);
 	const last = new Date(new Date(endIso).getTime() - 1);
-	const month = (d) => d.toLocaleDateString(undefined, { month: 'short' });
-	return start.getMonth() === last.getMonth()
-		? `${month(start)} ${start.getDate()} – ${last.getDate()}`
-		: `${month(start)} ${start.getDate()} – ${month(last)} ${last.getDate()}`;
+	try {
+		return new Intl.DateTimeFormat(t.locale, { month: 'short', day: 'numeric' }).formatRange(start, last);
+	} catch {
+		const day = (d) => d.toLocaleDateString(t.locale, { month: 'short', day: 'numeric' });
+		return `${day(start)} – ${day(last)}`;
+	}
 }
 
-function timeAgo(ms) {
-	const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+function timeAgo(ms, t) {
+	const rtf = new Intl.RelativeTimeFormat(t.locale, { numeric: 'auto' });
 	const minutes = Math.round((Date.now() - ms) / 60000);
 	if (minutes < 60) return rtf.format(-minutes, 'minute');
 	if (minutes < 60 * 24) return rtf.format(-Math.round(minutes / 60), 'hour');
@@ -93,16 +94,18 @@ export default function WeeklyRecap() {
 	const isOwner = useMemo(() => isMyPlayer(puuid), [puuid]);
 
 	const setWeek = (n) => setSearchParams(n ? { week: String(n) } : {}, { replace: true });
+	const t = useStatText();
 
 	return (
 		<UserResourceProvider puuid={puuid} year={WRAP_YEAR}>
 			<Helmet defer={false}>
-				<title>Your Week on the Rift | Rifting Wrapped</title>
+				<html lang={t.locale} />
+				<title>{t.weekPageTitle}</title>
 				<meta name="robots" content="noindex" />
 			</Helmet>
 			<div className="wk-page">
 				<ErrorBoundary fallback={(err) => <UserError error={err} />}>
-					<Suspense fallback={<div className="wk-loading">Loading your week…</div>}>
+					<Suspense fallback={<div className="wk-loading">{t.loadingWeek}</div>}>
 						<WeeklyContent puuid={puuid} weeksAgo={weeksAgo} setWeek={setWeek} isOwner={isOwner} />
 					</Suspense>
 				</ErrorBoundary>
@@ -116,6 +119,7 @@ function WeeklyContent({ puuid, weeksAgo, setWeek, isOwner }) {
 	const userInfo = user.read();
 	const version = lolVersion.read()?.[0];
 	const { recap, error } = useWeeklyRecap(puuid, weeksAgo);
+	const t = useStatText();
 	const [since, setSince] = useState(null);
 
 	useEffect(() => {
@@ -130,21 +134,21 @@ function WeeklyContent({ puuid, weeksAgo, setWeek, isOwner }) {
 				<img className="wk-avatar" src={userInfo.icon} alt="" />
 				<div className="wk-header__text">
 					<h1 className="wk-name">{userInfo.displayName}<span className="wk-tag">#{userInfo.tag}</span></h1>
-					<p className="wk-subtitle">Weekly recap</p>
+					<p className="wk-subtitle">{t.weeklyRecap}</p>
 				</div>
 			</header>
 
-			<nav className="wk-nav" aria-label="Choose a week">
-				<button className="btn btn--secondary btn--icon" onClick={() => setWeek(weeksAgo + 1)} disabled={weeksAgo >= MAX_WEEKS_AGO} aria-label="Previous week">‹</button>
+			<nav className="wk-nav" aria-label={t.chooseWeek}>
+				<button className="btn btn--secondary btn--icon" onClick={() => setWeek(weeksAgo + 1)} disabled={weeksAgo >= MAX_WEEKS_AGO} aria-label={t.prevWeek}>‹</button>
 				<div className="wk-nav__label">
-					<span className="wk-nav__range">{recap ? weekLabel(recap.weekStart, recap.weekEnd) : '…'}</span>
-					<span className="wk-nav__sub">{weeksAgo === 0 ? 'This week so far' : weeksAgo === 1 ? 'Last week' : `${weeksAgo} weeks ago`}</span>
+					<span className="wk-nav__range">{recap ? weekLabel(recap.weekStart, recap.weekEnd, t) : '…'}</span>
+					<span className="wk-nav__sub">{weeksAgo === 0 ? t.thisWeekSoFar : weeksAgo === 1 ? t.lastWeek : t.weeksAgo(weeksAgo)}</span>
 				</div>
-				<button className="btn btn--secondary btn--icon" onClick={() => setWeek(weeksAgo - 1)} disabled={weeksAgo === 0} aria-label="Next week">›</button>
+				<button className="btn btn--secondary btn--icon" onClick={() => setWeek(weeksAgo - 1)} disabled={weeksAgo === 0} aria-label={t.nextWeek}>›</button>
 			</nav>
 
-			{error && <p className="wk-error">Couldn't load this week. Please try again in a moment.</p>}
-			{!recap && !error && <div className="wk-loading">Loading your week…</div>}
+			{error && <p className="wk-error">{t.weekLoadError}</p>}
+			{!recap && !error && <div className="wk-loading">{t.loadingWeek}</div>}
 			{recap && <WeekBody recap={recap} since={since} version={version} puuid={puuid} isOwner={isOwner} matchCap={userInfo.matchCap} />}
 		</>
 	);
@@ -154,15 +158,16 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 	const w = recap.thisWeek;
 	const last = recap.lastWeek;
 	const awards = weeklyAwards(recap);
+	const t = useStatText();
 
 	return (
 		<>
 			{since && recap.isCurrentWeek && (
-				<section className="wk-since" aria-label="Added since your last visit">
+				<section className="wk-since" aria-label={t.sinceAria}>
 					{/* "Added", not "played": a backfill or late processing can add older games. */}
-					<span className="wk-since__label">Added since you last checked {timeAgo(since.at)}</span>
+					<span className="wk-since__label">{t.sinceLabel(timeAgo(since.at, t))}</span>
 					<span className="wk-since__stats">
-						+{plural(since.games, 'game')} · +{hours(since.seconds)} · +{plural(since.wins, 'win')}
+						+{t.games(since.games)} · +{hours(since.seconds, t)} · +{t.wins(since.wins)}
 					</span>
 				</section>
 			)}
@@ -171,17 +176,17 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 				? <EmptyWeek recap={recap} />
 				: <>
 					<section className="wk-hero">
-						<h2 className="wk-hero__title">{plural(w.games, 'game')}</h2>
+						<h2 className="wk-hero__title">{t.games(w.games)}</h2>
 						<p className="wk-hero__sub">
-							{w.wins}W – {w.games - w.wins}L
+							{t.winLoss(w.wins, w.games - w.wins)}
 						</p>
 					</section>
 
 					<section className="wk-tiles">
-						<Tile label="Games" value={w.games} delta={w.games - last.games} />
-						<Tile label="Win rate" value={`${winRate(w)}%`} delta={last.games ? winRate(w) - winRate(last) : null} unit="pts" />
-						<Tile label="Hours" value={hours(w.seconds)} delta={last.games ? Math.round((w.seconds - last.seconds) / 360) / 10 : null} unit="hrs" />
-						<Tile label="KDA" value={w.kda.toFixed(2)} delta={last.games ? Math.round((w.kda - last.kda) * 100) / 100 : null} />
+						<Tile label={t.tileGames} value={w.games} delta={w.games - last.games} />
+						<Tile label={t.tileWinRate} value={`${winRate(w)}%`} delta={last.games ? winRate(w) - winRate(last) : null} unit={(v) => `${v} ${t.pts}`} />
+						<Tile label={t.tileHours} value={hours(w.seconds, t)} delta={last.games ? Math.round((w.seconds - last.seconds) / 360) / 10 : null} unit={t.hrs} />
+						<Tile label={t.tileKda} value={w.kda.toFixed(2)} delta={last.games ? Math.round((w.kda - last.kda) * 100) / 100 : null} />
 					</section>
 
 					<DayStrip days={w.days} isCurrentWeek={recap.isCurrentWeek} />
@@ -193,14 +198,17 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 
 					{awards.length > 0 && (
 						<section className="wk-card">
-							<h3 className="wk-card__title">This week's awards</h3>
+							<h3 className="wk-card__title">{t.awardsTitle}</h3>
 							<ul className="wk-awards">
-								{awards.map((a) => (
-									<li key={a.id} className="wk-award">
-										<span className="wk-award__title">{a.title}</span>
-										<span className="wk-award__detail">{a.detail}</span>
-									</li>
-								))}
+								{awards.map((a) => {
+									const [title, detail] = t.awards[a.id];
+									return (
+										<li key={a.id} className="wk-award">
+											<span className="wk-award__title">{title}</span>
+											<span className="wk-award__detail">{detail(...a.args)}</span>
+										</li>
+									);
+								})}
 							</ul>
 						</section>
 					)}
@@ -210,10 +218,10 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 
 			<div className="btn-row wk-cta">
 				{isOwner && w.games > 0 && <ShareWeekButton puuid={puuid} recap={recap} />}
-				<Link className={`btn ${isOwner && w.games > 0 ? 'btn--secondary' : 'btn--primary'}`} to={`/player/${puuid}?year=${recap.year}`}>See your full {recap.year} Wrapped</Link>
-				{!isOwner && <Link className="btn btn--secondary" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'weekly' })}>Make your own</Link>}
+				<Link className={`btn ${isOwner && w.games > 0 ? 'btn--secondary' : 'btn--primary'}`} to={`/player/${puuid}?year=${recap.year}`}>{t.seeFullWrapped(recap.year)}</Link>
+				{!isOwner && <Link className="btn btn--secondary" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'weekly' })}>{t.makeYourOwn}</Link>}
 			</div>
-			{recap.isCurrentWeek && <p className="wk-footnote">Updates hourly. Come back next week to see how you stack up against this one.</p>}
+			{recap.isCurrentWeek && <p className="wk-footnote">{t.weekFootnote}</p>}
 		</>
 	);
 }
@@ -224,15 +232,16 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
  */
 function ShareWeekButton({ puuid, recap }) {
 	const [copied, setCopied] = useState(false);
+	const t = useStatText();
 	// weekStart is the viewer's local Monday ("2026-12-14T00:00:00-05:00"): keep its date.
 	const url = `https://www.riftingwrapped.com/s/week/${puuid}/${recap.weekStart.slice(0, 10)}`;
 	const w = recap.thisWeek;
-	const text = `My week on the Rift: ${plural(w.games, 'game')}, ${winRate(w)}% win rate`;
+	const text = t.weekShareText(t.games(w.games), winRate(w));
 
 	const share = async () => {
 		if (navigator.share) {
 			try {
-				await navigator.share({ title: 'My week on the Rift', text, url });
+				await navigator.share({ title: t.myWeek, text, url });
 				trackEvent('share', { method: 'native', from: 'weekly' });
 			} catch { /* closed the share sheet */ }
 			return;
@@ -248,33 +257,38 @@ function ShareWeekButton({ puuid, recap }) {
 
 	return (
 		<button type="button" className="btn btn--primary" onClick={share} aria-live="polite">
-			{copied ? 'Link copied' : 'Share this week'}
+			{copied ? t.linkCopied : t.shareWeek}
 		</button>
 	);
 }
 
-function Tile({ label, value, delta, unit = '' }) {
+/** `unit` writes the change with its unit ("3 pts", "1.5 hrs"); none for a plain number. */
+function Tile({ label, value, delta, unit }) {
+	const t = useStatText();
 	let chip = null;
 	if (delta !== null && delta !== undefined) {
 		const dir = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
-		const text = delta === 0 ? 'Same as last week' : `${delta > 0 ? '+' : '−'}${Math.abs(delta).toLocaleString()}${unit ? ` ${unit}` : ''} vs last week`;
+		const size = Math.abs(delta).toLocaleString();
+		const text = delta === 0 ? t.sameAsLastWeek : t.vsLastWeek(`${delta > 0 ? '+' : '−'}${unit ? unit(size) : size}`);
 		chip = <span className={`wk-delta wk-delta--${dir}`}>{text}</span>;
 	}
 	return (
 		<div className="wk-tile">
 			<span className="wk-tile__label">{label}</span>
 			<span className="wk-tile__value">{value}</span>
-			{chip ?? <span className="wk-delta wk-delta--flat">No games last week</span>}
+			{chip ?? <span className="wk-delta wk-delta--flat">{t.noGamesLastWeek}</span>}
 		</div>
 	);
 }
 
 function DayStrip({ days, isCurrentWeek }) {
 	const max = Math.max(1, ...days);
+	const t = useStatText();
+	const DAY_LABELS = weekdayNames(t);
 	const today = (new Date().getDay() + 6) % 7;   // Monday = 0
 	return (
 		<section className="wk-card">
-			<h3 className="wk-card__title">Games by day</h3>
+			<h3 className="wk-card__title">{t.gamesByDay}</h3>
 			<div className="wk-days">
 				{days.map((n, i) => (
 					<div key={DAY_LABELS[i]} className={`wk-day${isCurrentWeek && i > today ? ' wk-day--future' : ''}`}>
@@ -294,21 +308,22 @@ function champIcon(version, champion) {
 
 function TopChamps({ champs, games, version }) {
 	const [top, ...rest] = champs;
+	const t = useStatText();
 	if (!top) return null;
 	return (
 		<section className="wk-card wk-champ">
 			<img className="wk-champ__splash" src={`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${top.champion}_0.jpg`} alt="" />
 			<div className="wk-champ__body">
-				<h3 className="wk-card__title">Champion of the week</h3>
+				<h3 className="wk-card__title">{t.champOfWeek}</h3>
 				<p className="wk-champ__name">{top.champion}</p>
-				<p className="wk-champ__meta">{plural(top.games, 'game')} · {top.wins}W – {top.games - top.wins}L · {Math.round((top.games / games) * 100)}% of your week</p>
+				<p className="wk-champ__meta">{t.games(top.games)} · {t.winLoss(top.wins, top.games - top.wins)} · {t.pctOfWeek(Math.round((top.games / games) * 100))}</p>
 				{rest.length > 0 && (
 					<ul className="wk-champ__rest">
 						{rest.map((c) => (
 							<li key={c.champion}>
 								<img src={champIcon(version, c.champion)} alt="" />
 								<span>{c.champion}</span>
-								<span className="wk-muted">{c.wins}W – {c.games - c.wins}L</span>
+								<span className="wk-muted">{t.winLoss(c.wins, c.games - c.wins)}</span>
 							</li>
 						))}
 					</ul>
@@ -319,32 +334,34 @@ function TopChamps({ champs, games, version }) {
 }
 
 function GameOfTheWeek({ game, version }) {
-	const day = new Date(game.date).toLocaleDateString(undefined, { weekday: 'long' });
+	const t = useStatText();
+	const day = new Date(game.date).toLocaleDateString(t.locale, { weekday: 'long' });
 	return (
 		<section className="wk-card wk-game">
-			<h3 className="wk-card__title">Game of the week</h3>
+			<h3 className="wk-card__title">{t.gameOfWeek}</h3>
 			<div className="wk-game__row">
 				<img className="wk-game__icon" src={champIcon(version, game.champion)} alt="" />
 				<div>
 					<p className="wk-game__kda">{game.kills} / {game.deaths} / {game.assists}</p>
-					<p className="wk-muted">{game.champion} · {day} · {Math.floor(game.duration / 60)} min</p>
+					<p className="wk-muted">{game.champion} · {day} · {t.min(Math.floor(game.duration / 60))}</p>
 				</div>
-				<span className={`wk-result wk-result--${game.win ? 'win' : 'loss'}`}>{game.win ? 'Win' : 'Loss'}</span>
+				<span className={`wk-result wk-result--${game.win ? 'win' : 'loss'}`}>{game.win ? t.win : t.loss}</span>
 			</div>
-			<p className="wk-game__ratio">{game.kda.toFixed(2)} KDA</p>
+			<p className="wk-game__ratio">{t.kda(game.kda.toFixed(2))}</p>
 		</section>
 	);
 }
 
 function EmptyWeek({ recap }) {
 	const keepStreak = recap.isCurrentWeek && recap.weeklyStreak > 0;
+	const t = useStatText();
 	return (
 		<section className="wk-hero wk-hero--empty">
-			<h2 className="wk-hero__title">{recap.isCurrentWeek ? 'No games yet this week' : 'No games this week'}</h2>
+			<h2 className="wk-hero__title">{recap.isCurrentWeek ? t.noGamesYetThisWeek : t.noGamesThisWeek}</h2>
 			<p className="wk-hero__sub">
 				{keepStreak
-					? `Play one game by Sunday to keep your ${recap.weeklyStreak}-week streak going.`
-					: recap.isCurrentWeek ? 'Your week fills in here as you play. New games show up within the hour.' : 'Taking a break from the Rift.'}
+					? t.keepStreak(recap.weeklyStreak)
+					: recap.isCurrentWeek ? t.weekFillsIn : t.takingBreak}
 			</p>
 		</section>
 	);
@@ -352,19 +369,20 @@ function EmptyWeek({ recap }) {
 
 function YearProgress({ recap, matchCap }) {
 	const ytd = recap.yearToDate;
+	const t = useStatText();
 	if (!ytd.games) return null;
 	return (
 		<section className="wk-card">
-			<h3 className="wk-card__title">{recap.year} so far</h3>
+			<h3 className="wk-card__title">{t.yearSoFar(recap.year)}</h3>
 			<div className="wk-year">
-				<div><span className="wk-year__value">{ytd.games.toLocaleString()}</span><span className="wk-muted">games</span></div>
-				<div><span className="wk-year__value">{hours(ytd.seconds)}</span><span className="wk-muted">on the Rift</span></div>
-				<div><span className="wk-year__value">{recap.weeklyStreak}</span><span className="wk-muted">{recap.weeklyStreak === 1 ? 'week' : 'weeks'} in a row</span></div>
-				<div><span className="wk-year__value">{recap.activeWeeks}</span><span className="wk-muted">active weeks</span></div>
+				<div><span className="wk-year__value">{ytd.games.toLocaleString()}</span><span className="wk-muted">{t.gamesLower}</span></div>
+				<div><span className="wk-year__value">{hours(ytd.seconds, t)}</span><span className="wk-muted">{t.onTheRift}</span></div>
+				<div><span className="wk-year__value">{recap.weeklyStreak}</span><span className="wk-muted">{t.weeksInARow(recap.weeklyStreak)}</span></div>
+				<div><span className="wk-year__value">{recap.activeWeeks}</span><span className="wk-muted">{t.activeWeeks}</span></div>
 			</div>
 			{/* A year-end pace from part of the year's games would be far too low. */}
 			{!matchCap && recap.paceHours !== null && recap.paceHours !== undefined && (
-				<p className="wk-pace">On pace for about <strong>{recap.paceHours.toLocaleString()} hrs</strong> by the end of {recap.year}.</p>
+				<p className="wk-pace">{t.pace(t.hrs(recap.paceHours), recap.year)}</p>
 			)}
 			<CoverageNote matchCap={matchCap} year={recap.year} />
 		</section>

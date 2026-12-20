@@ -3,6 +3,7 @@ import { Chart as ChartJS, Tooltip, BarElement, CategoryScale, LinearScale } fro
 
 import { theme } from './chartTheme.js';
 import { highlightColors } from '../../resources/theme.js';
+import { useStatText } from '../../resources/statText.jsx';
 
 ChartJS.register(Tooltip, BarElement, CategoryScale, LinearScale);
 
@@ -36,8 +37,9 @@ export const valueLabelPlugin = {
 };
 
 /** Shared options for the ranked horizontal bar charts (champions, pings,
- *  time breakdown): top bar in accent, the rest muted, values labelled. */
-export function rankedBarOptions(unit) {
+ *  time breakdown): top bar in accent, the rest muted, values labelled.
+ *  `format` writes a value with its unit for the tooltip ("12 games"). */
+export function rankedBarOptions(format) {
 	return {
 		indexAxis: 'y',
 		responsive: true,
@@ -55,7 +57,7 @@ export function rankedBarOptions(unit) {
 			legend: { display: false },
 			tooltip: {
 				displayColors: false,
-				callbacks: { label: (ctx) => `${Number(ctx.raw).toLocaleString()} ${unit}` },
+				callbacks: { label: (ctx) => format(Number(ctx.raw)) },
 			},
 		},
 	};
@@ -75,9 +77,10 @@ export function rankedBarData(labels, values) {
 }
 
 function HorizontalBarChart({ champs, values }) {
+	const t = useStatText();
 	return (
 		<div style={{ position: 'relative', height: `${champs.length * 28 + 8}px` }}>
-			<Bar data={rankedBarData(champs, values)} options={rankedBarOptions('games')} plugins={[valueLabelPlugin]} />
+			<Bar data={rankedBarData(champs, values)} options={rankedBarOptions(t.games)} plugins={[valueLabelPlugin]} />
 		</div>
 	);
 }

@@ -1,4 +1,5 @@
 import EmptySlide from '../layout/EmptySlide.jsx';
+import { useStatText } from '../../resources/statText.jsx';
 
 /**
  * Per-slide error fallback. The API answers 404/422 when a player simply has no
@@ -6,6 +7,7 @@ import EmptySlide from '../layout/EmptySlide.jsx';
  * genuine failures get the "couldn't load" copy.
  */
 export default function StatDisplayError({ error }) {
+    const t = useStatText();
     const message = error?.message || "";
     const status = error?.status ?? (message.match(/\b(4\d\d|5\d\d)\b/) || [])[1];
     const isEmpty = String(status) === "404" || String(status) === "422" || /empty|no data/i.test(message);
@@ -16,9 +18,9 @@ export default function StatDisplayError({ error }) {
 
     return (
         <EmptySlide
-            eyebrow="Something went wrong"
-            title="We couldn't load this stat"
-            message="Try refreshing the page in a moment. The rest of your Wrapped should still work."
+            eyebrow={t.errorEyebrow}
+            title={t.errorTitle}
+            message={t.errorMessage}
         />
     );
 }

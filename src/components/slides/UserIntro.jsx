@@ -6,6 +6,7 @@ import { trackEvent } from "../../resources/analytics.js";
 import './styles.css'
 import StatCard from "../layout/StatCard.jsx";
 import { NextSlide } from "../layout/SlideDeck.jsx";
+import { useStatText } from '../../resources/statText.jsx';
 
 /**
  * `waiting` is for the page shown while a new player's matches are still being
@@ -19,6 +20,7 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
     const { user } = useStatsResources();
     const userInfo = user.read();
     const next = useContext(NextSlide);
+    const t = useStatText();
 
     return (
         <StatCard className="intro-card">
@@ -29,10 +31,10 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
             <div className="intro-avatar-wrap">
                 <img
                     src={userInfo.icon}
-                    alt="user icon"
+                    alt={t.userIcon}
                     className="intro-avatar"
                 />
-                <span className="intro-level-badge">Lvl {userInfo.level}</span>
+                <span className="intro-level-badge">{t.level(userInfo.level)}</span>
             </div>
 
             <p className="intro-eyebrow">Rifting Wrapped {year}</p>
@@ -40,15 +42,13 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
 
             {!waiting && <>
                 <p className="intro-headline">
-                    {visitor
-                        ? <>A look back at their <strong>League of Legends</strong> year, one stat at a time</>
-                        : <>A look back at your <strong>League of Legends</strong> year, one stat at a time</>}
+                    {visitor ? t.introHeadlineVisitor : t.introHeadline}
                 </p>
 
                 {/* A real button: a mouse can't swipe. Touch screens keep the swipe wording. */}
                 <button type="button" className="intro-swipe-cue" onClick={(e) => { e.stopPropagation(); next?.(); }}>
-                    <span className="intro-swipe-cue__touch">Swipe to continue</span>
-                    <span className="intro-swipe-cue__mouse">Click or press → to continue</span>
+                    <span className="intro-swipe-cue__touch">{t.swipe}</span>
+                    <span className="intro-swipe-cue__mouse">{t.clickNext}</span>
                     <span className="intro-swipe-cue__chevron" aria-hidden="true">›</span>
                 </button>
 
@@ -56,12 +56,12 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
                 {visitor
                     ? <div className="intro-visitor-cta" onClick={(e) => e.stopPropagation()}>
                         <Link className="intro-link" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'intro_slide' })}>
-                            Make your own Wrapped ›
+                            {t.makeYourOwnLink}
                         </Link>
                     </div>
                     : <div className="intro-visitor-cta" onClick={(e) => e.stopPropagation()}>
                         <Link className="intro-link" to={`/player/${userInfo.puuid}/week`} onClick={() => trackEvent('weekly_cta_click', { from: 'intro_slide' })}>
-                            See your week on the Rift ›
+                            {t.seeYourWeekLink}
                         </Link>
                     </div>
                 }

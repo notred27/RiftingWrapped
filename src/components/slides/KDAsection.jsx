@@ -2,11 +2,11 @@ import TableEntry from '../common/TableEntry.jsx';
 import KDAgraph from '../graphs/KDAgraph.jsx'
 import StatCard from '../layout/StatCard.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
-import { plural } from '../../resources/theme.js';
 
 import { useStatsResources } from '../../resources/UserResourceContext.jsx';
 
 import './KDAsection.css'
+import { useStatText } from '../../resources/statText.jsx';
 
 const pct = (part, whole) => (whole > 0 ? Math.round(part / whole * 1000) / 10 : 0);
 
@@ -14,8 +14,9 @@ export default function KDAsection({ puuid }) {
     const { combatTotals, killFreq, deathFreq, kda } = useStatsResources();
 
     const combatStats = combatTotals.read()[0];
+    const t = useStatText();
     if (!combatStats || !combatStats.numGames) {
-        return <EmptySlide eyebrow="Kills vs. deaths" />;
+        return <EmptySlide eyebrow={t.kdaEmpty} />;
     }
 
     const killFreqArr = killFreq.read();
@@ -27,14 +28,14 @@ export default function KDAsection({ puuid }) {
 
     return (
         <StatCard
-            eyebrow="When you went positive, you won"
+            eyebrow={t.kdaEyebrow}
             title={`${positiveWinRate}%`}
             subtitle={combatStats.totalNegativeGames > 0
-                ? <>of <strong>{plural(combatStats.totalPositiveGames, 'game')}</strong>, compared to <strong>{negativeWinRate}%</strong> of the {plural(combatStats.totalNegativeGames, 'game')} where you went negative</>
-                : <>of <strong>{plural(combatStats.totalPositiveGames, 'game')}</strong>, and you never once went negative</>}
+                ? t.kdaSubtitle(t.games(combatStats.totalPositiveGames), negativeWinRate, t.games(combatStats.totalNegativeGames))
+                : t.kdaSubtitleNeverNegative(t.games(combatStats.totalPositiveGames))}
             media={
                 <>
-                    <p className="slide-label">Games by kills and deaths</p>
+                    <p className="slide-label">{t.kdaChart}</p>
                     <KDAgraph kills={killFreqArr} deaths={deathFreqArr} />
                 </>
             }
@@ -42,13 +43,13 @@ export default function KDAsection({ puuid }) {
             <div className="kda-split">
                 {kdaGames.bestKDA?.stats && (
                     <div className="kda-split__col">
-                        <p className="slide-label">Best KDA game</p>
+                        <p className="slide-label">{t.bestKda}</p>
                         <TableEntry puuid={puuid} match={kdaGames.bestKDA} />
                     </div>
                 )}
                 {kdaGames.worstKDA?.stats && (
                     <div className="kda-split__col">
-                        <p className="slide-label">Worst KDA game</p>
+                        <p className="slide-label">{t.worstKda}</p>
                         <TableEntry puuid={puuid} match={kdaGames.worstKDA} />
                     </div>
                 )}

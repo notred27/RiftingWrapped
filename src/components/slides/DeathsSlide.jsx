@@ -9,38 +9,40 @@ import { useStatsResources } from '../../resources/UserResourceContext.jsx';
 
 import './KDAsection.css'
 import { formatHours, formatOne } from '../../resources/format.js';
+import { useStatText } from '../../resources/statText.jsx';
 
-function formatTimeDead(seconds) {
+function formatTimeDead(seconds, t) {
     const minutes = Math.round(seconds / 60);
-    return minutes < 300 ? `${minutes} min` : formatHours(seconds / 3600);
+    return minutes < 300 ? t.min(minutes) : formatHours(seconds / 3600, t.hrs);
 }
 
 export default function DeathsSlide({ puuid }) {
     const { highestDeathGames, combatTotals } = useStatsResources();
 
     const combatStats = combatTotals.read()[0];
+    const t = useStatText();
     if (!combatStats || !combatStats.numGames) {
-        return <EmptySlide eyebrow="Deaths" />;
+        return <EmptySlide eyebrow={t.deathsEmpty} />;
     }
 
     const highestDeathGamesData = highestDeathGames.read().slice(0, 4);
 
     return (
         <StatCard
-            eyebrow="But you also died"
+            eyebrow={t.deathsEyebrow}
             title={combatStats.totalDeaths.toLocaleString()}
-            subtitle="times, and here's where it kept happening"
+            subtitle={t.deathsSubtitle}
             media={<MapOverlay type="deaths" />}
         >
             <StatGrid
                 items={[
-                    { label: "Deaths per game", value: formatOne(combatStats.totalDeaths / combatStats.numGames) },
-                    { label: "Time spent dead", value: formatTimeDead(combatStats.totalTimeDead) },
+                    { label: t.deathsPerGame, value: formatOne(combatStats.totalDeaths / combatStats.numGames) },
+                    { label: t.timeDead, value: formatTimeDead(combatStats.totalTimeDead, t) },
                 ]}
             />
 
             <div>
-                <p className="slide-label">Your games with the most deaths</p>
+                <p className="slide-label">{t.mostDeathGames}</p>
                 {highestDeathGamesData.map((game, idx) => <TableEntry key={`Highest_Death_Entry_${idx}`} puuid={puuid} match={game} />)}
             </div>
         </StatCard>

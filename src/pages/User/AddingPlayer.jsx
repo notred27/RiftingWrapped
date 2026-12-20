@@ -15,6 +15,7 @@ import { clearCached } from '../../resources/fetchCached.js';
 import './PlayerStats.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
 import { KOFI_URL } from '../../resources/kofi.js';
+import { useStatText } from '../../resources/statText.jsx';
 
 const POLL_INTERVAL_MS = 2000;
 // Once a user has been queued, their wrap can take hours or even days. Hammering
@@ -22,13 +23,12 @@ const POLL_INTERVAL_MS = 2000;
 const SLOW_POLL_INTERVAL_MS = 15000;
 const SLOW_POLL_AFTER_MS = 2 * 60 * 1000;
 
-/** "about 25 minutes", "about 1 hr 10 min", "less than a minute" */
-function formatWait(minutes) {
+/** "about 25 minutes", "about 1 hr 10 min", "less than a minute" (in the page's language) */
+function formatWait(minutes, t) {
     if (minutes == null) return null;
-    if (minutes <= 1) return "less than a minute";
-    if (minutes < 60) return `about ${minutes} minutes`;
-    const h = Math.floor(minutes / 60), m = minutes % 60;
-    return `about ${h} hr${m ? ` ${m} min` : ""}`;
+    if (minutes <= 1) return t.waitLessThanMinute;
+    if (minutes < 60) return t.waitMinutes(minutes);
+    return t.waitHours(Math.floor(minutes / 60), minutes % 60);
 }
 
 function LoadingDots() {
@@ -49,6 +49,7 @@ export default function AddingPlayer() {
     const wantsWeek = searchParams.get('recap') === 'week';
 
     const nav = useNavigate();
+    const t = useStatText();
 
     const [userData, setUserData] = useState({});
     const [queue, setQueue] = useState(null);
@@ -127,13 +128,13 @@ export default function AddingPlayer() {
             });
             const body = await res.json().catch(() => ({}));
             if (!res.ok) {
-                setNotify({ state: "error", message: body.message || "Couldn't save that. Please try again." });
+                setNotify({ state: "error", message: body.message || t.saveFailed });
                 return;
             }
             trackEvent('ready_email_signup');
             setNotify({ state: "subscribed", message: "" });
         } catch {
-            setNotify({ state: "error", message: "Couldn't save that. Please try again." });
+            setNotify({ state: "error", message: t.saveFailed });
         }
     };
 
@@ -149,11 +150,12 @@ export default function AddingPlayer() {
 
     const hasProgress = status === "pending" && userData.processedMatches !== undefined && userData.totalMatches;
     const inLine = status === "pending" && queue?.inQueue && queue.playersAhead > 0;
-    const wait = queue?.inQueue ? formatWait(queue.estimatedMinutes) : null;
+    const wait = queue?.inQueue ? formatWait(queue.estimatedMinutes, t) : null;
 
     return (
         <div className="adding-player">
             <Helmet defer={false}>
+                <html lang={t.locale} />
                 <meta name="robots" content="noindex" />
             </Helmet>
             <UserResourceProvider puuid={puuid} year={year}>
@@ -169,66 +171,65 @@ export default function AddingPlayer() {
 
             <div className="adding-player__status">
                 {(!status || status === "starting") &&
-                    <p className="adding-player__title loading-text">Searching for user<LoadingDots /></p>
+                    <p className="adding-player__title loading-text">{t.searching}<LoadingDots /></p>
                 }
 
                 {status === "counting" &&
-                    <p className="adding-player__title loading-text">Gathering your match history<LoadingDots /></p>
+                    <p className="adding-player__title loading-text">{t.gathering}<LoadingDots /></p>
                 }
 
                 {inLine &&
                     <div className="queue-status">
-                        <p className="queue-status__eyebrow">Your place in line</p>
+                        <p className="queue-status__eyebrow">{t.placeInLine}</p>
                         <p className="queue-status__position">#{queue.position}</p>
                         <p className="queue-status__detail">
-                            {queue.playersAhead === 1 ? "1 player is" : `${queue.playersAhead.toLocaleString()} players are`} ahead of you
-                            ({queue.matchesAhead.toLocaleString()} matches to go before yours)
-                            {wait && <> · <strong>{wait}</strong> until your Wrapped is ready</>}
+                            {t.ahead(queue.playersAhead, queue.matchesAhead)}
+                            {wait && t.untilReady(wait)}
                         </p>
                     </div>
                 }
 
                 {hasProgress && !inLine && <>
-                    <p className="adding-player__title loading-text">Processing your matches<LoadingDots /></p>
+                    <p className="adding-player__title loading-text">{t.processing}<LoadingDots /></p>
                     <p className="adding-player__count">
-                        {userData.processedMatches.toLocaleString()} / {userData.totalMatches.toLocaleString()} matches processed
+                        {t.processed(userData.processedMatches, userData.totalMatches)}
                     </p>
                     <progress
                         className="adding-player__progress"
                         value={userData.processedMatches}
                         max={userData.totalMatches}
                     />
-                    {wait && <p className="adding-player__note">{wait} left</p>}
+                    {wait && <p className="adding-player__note">{t.timeLeft(wait)}</p>}
                 </>}
 
                 {status === "pending" && !hasProgress && !inLine &&
                     <p className="adding-player__note">
-                        You're in the queue! How long it takes depends on how many players joined before you.
+                        {t.queueNote}
                     </p>
                 }
 
                 {status === "pending" && userData.matchCap &&
                     <p className="adding-player__note">
-                        Sign-ups are very high right now, so this Wrapped starts from your newest {userData.matchCap} games. Older {year} games aren't included yet.
+                        {t.capNote(userData.matchCap, year)}
                     </p>
                 }
 
                 {status === "failed" && <>
-                    <p className="adding-player__title">We couldn't finish building your Wrapped.</p>
-                    <p className="adding-player__note">Something went wrong while processing your matches. Please try searching for yourself again in a little while.</p>
-                    <Link className="btn btn--secondary" to="/">Back to search</Link>
+                    <p className="adding-player__title">{t.failedTitle}</p>
+                    <p className="adding-player__note">{t.failedNote}</p>
+                    <Link className="btn btn--secondary" to="/">{t.backToSearch}</Link>
                 </>}
             </div>
 
             {status && !isFinished &&
                 <div className="adding-player__return">
                     <p className="adding-player__note">
-                        You don't need to keep this tab open. We can email you when it's ready, or save this link and come back later.
+                        {t.noNeedToWait}
                     </p>
 
                     {status !== "failed" && (notify.state === "subscribed"
                         ? <p className="notify-form__done" role="status">
-                            Got it! We'll email <strong>{email}</strong> once when your Wrapped is ready, then delete the address.
+                            {t.emailDone(email)}
                         </p>
                         // Never navigates (see requestEmail); the action is what Analytics
                         // records for the form, which would otherwise carry the player ID.
@@ -239,24 +240,24 @@ export default function AddingPlayer() {
                                 maxLength={254}
                                 autoComplete="email"
                                 placeholder="you@example.com"
-                                aria-label="Email address"
+                                aria-label={t.emailLabel}
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                             />
                             <button type="submit" className="btn btn--primary" disabled={notify.state === "sending"}>
-                                {notify.state === "sending" ? "Saving…" : "Email me"}
+                                {notify.state === "sending" ? t.saving : t.emailMe}
                             </button>
                         </form>
                     )}
                     {notify.state === "error" && <p className="notify-form__error" role="alert">{notify.message}</p>}
                     {notify.state !== "subscribed" &&
                         <p className="notify-form__fine-print">
-                            One email, then we delete your address. <Link to="/privacy">Privacy policy</Link>
+                            {t.emailFinePrint} <Link to="/privacy">{t.privacyPolicy}</Link>
                         </p>
                     }
 
                     <button type="button" className="btn btn--secondary" onClick={copyReturnLink}>
-                        {copied ? "Link copied" : "Copy link to this page"}
+                        {copied ? t.linkCopied : t.copyPageLink}
                     </button>
                 </div>
             }
@@ -265,8 +266,7 @@ export default function AddingPlayer() {
             {status && !isFinished && status !== "failed" &&
                 <div className="adding-player__support">
                     <p className="adding-player__note">
-                        Rifting Wrapped is free and built by one person. If you're
-                        enjoying it, you can help cover server and email costs on Ko-fi.
+                        {t.kofiNote}
                     </p>
                     <a
                         className="btn btn--secondary"
@@ -275,7 +275,7 @@ export default function AddingPlayer() {
                         rel="noopener noreferrer"
                         onClick={() => trackEvent('kofi_click', { placement: 'waiting' })}
                     >
-                        Support the project on Ko-fi
+                        {t.kofiButton}
                     </a>
                 </div>
             }

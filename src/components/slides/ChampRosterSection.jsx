@@ -6,12 +6,14 @@ import ChampGrid from '../graphs/ChampGrid.jsx';
 import StatCard from '../layout/StatCard.jsx';
 import { calcTopChamps } from './ChampSection.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
+import { useStatText } from '../../resources/statText.jsx';
 
 
 export default function ChampRosterSection() {
 	const { lolVersion, champ } = useStatsResources();
 	const version = lolVersion.read()[0];
 	const champData = champ.read();
+	const t = useStatText();
 
 	const [allChampions, setAllChampions] = useState([]);
 
@@ -42,14 +44,14 @@ export default function ChampRosterSection() {
 		: 0;
 
 	if (playedChamps.length === 0) {
-		return <EmptySlide eyebrow="Your champion pool" />;
+		return <EmptySlide eyebrow={t.rosterEmpty} />;
 	}
 
 	return (
 		<StatCard
-			eyebrow={playedChamps.length === 1 ? "You stuck with just" : "You played"}
-			title={playedChamps.length === 1 ? '1 champion' : `${playedChamps.length} champions`}
-			subtitle={`${rosterPercent}% of the ${allChampions.length}-champion roster`}
+			eyebrow={playedChamps.length === 1 ? t.rosterOne : t.rosterMany}
+			title={t.champions(playedChamps.length)}
+			subtitle={t.rosterSubtitle(rosterPercent, allChampions.length)}
 		>
 
 			<div>

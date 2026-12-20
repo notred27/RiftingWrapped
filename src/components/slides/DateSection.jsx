@@ -6,6 +6,7 @@ import StatGrid from '../layout/StatGrid.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
 
 import './styles.css'
+import { useStatText } from '../../resources/statText.jsx';
 
 
 const CalanderGraph = lazy(() => import('./../graphs/CalanderGraph.jsx'));
@@ -13,6 +14,7 @@ const CalanderGraph = lazy(() => import('./../graphs/CalanderGraph.jsx'));
 export default function DateSection() {
     const { date } = useStatsResources();
     const monthlyStats = date.read();
+    const t = useStatText();
 
     const dates = Array(12).fill(0);
     let totalGames = 0;
@@ -27,25 +29,25 @@ export default function DateSection() {
     }
 
     if (!totalGames || !totalUniqueDays) {
-        return <EmptySlide eyebrow="You queued up for" title="0 games" message="No matches recorded this year yet. Queue up and check back." />;
+        return <EmptySlide eyebrow={t.dateEyebrow} title={t.games(0)} message={t.dateEmptyMessage} />;
     }
 
     return (
         <StatCard
-            eyebrow="You queued up for"
-            title={`${totalGames.toLocaleString()} games`}
-            subtitle={<>spread across <strong>{totalUniqueDays} different days</strong></>}
+            eyebrow={t.dateEyebrow}
+            title={t.games(totalGames)}
+            subtitle={t.dateSubtitle(totalUniqueDays)}
             media={
                 <Suspense fallback={<div style={{ width: "100%", height: "200px" }} />}>
-                    <p className="slide-label">Days played by month</p>
+                    <p className="slide-label">{t.daysByMonth}</p>
                     <CalanderGraph dates={dates} />
                 </Suspense>
             }
         >
             <StatGrid
                 items={[
-                    { label: "Games per day played", value: (Math.round(totalGames / totalUniqueDays * 10) / 10).toLocaleString() },
-                    { label: "Played once every", value: `${(Math.round(3650 / totalUniqueDays) / 10).toFixed(1)} days` },
+                    { label: t.gamesPerDay, value: (Math.round(totalGames / totalUniqueDays * 10) / 10).toLocaleString() },
+                    { label: t.playedEvery, value: t.everyDays((Math.round(3650 / totalUniqueDays) / 10).toLocaleString(undefined, { minimumFractionDigits: 1 })) },
                 ]}
             />
         </StatCard>

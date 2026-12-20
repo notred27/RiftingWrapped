@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useMemo } from 'react';
 import './ChampGrid.css';
+import { useStatText } from '../../resources/statText.jsx';
 
 export default function ChampGrid({
   allChampions = [],
@@ -9,6 +10,7 @@ export default function ChampGrid({
   rows = 4,
 }) {
   const scrollRef = useRef(null);
+  const t = useStatText();
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const [showUnplayed, setShowUnplayed] = useState(true);
@@ -76,7 +78,7 @@ export default function ChampGrid({
           className="btn btn--ghost btn--icon btn--sm champion-grid-nav"
           onClick={(e) => scrollByPage(e, -1)}
           disabled={!canScrollLeft}
-          aria-label="Show previous champions"
+          aria-label={t.prevChamps}
         >
           ‹
         </button>
@@ -93,7 +95,7 @@ export default function ChampGrid({
                     loading="lazy"
                     src={imgUrl}
                     alt={champ.name}
-                    title={`${champ.name} - ${count} game${count === 1 ? '' : 's'}`}
+                    title={`${champ.name} - ${t.games(count)}`}
                     className={`champion-icon ${played ? '' : 'not-played'}`}
                   />
                 </div>
@@ -107,7 +109,7 @@ export default function ChampGrid({
           className="btn btn--ghost btn--icon btn--sm champion-grid-nav"
           onClick={(e) => scrollByPage(e, 1)}
           disabled={!canScrollRight}
-          aria-label="Show more champions"
+          aria-label={t.moreChamps}
         >
           ›
         </button>
@@ -120,7 +122,7 @@ export default function ChampGrid({
           checked={showUnplayed}
           onChange={(e) => setShowUnplayed(e.target.checked)}
         />
-        Show unplayed champions
+        {t.showUnplayed}
       </label>
     </div>
   );
