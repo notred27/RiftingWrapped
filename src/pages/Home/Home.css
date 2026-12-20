@@ -359,6 +359,45 @@ body,
     color: var(--danger);
 }
 
+/* [Unwrap my stats]  or  [Sign in with Riot], on one line under the Riot ID box. */
+.hero-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+}
+
+.hero-actions #submitBtn,
+.hero-actions .riot-signin-btn {
+    align-self: stretch;
+}
+
+/* Riot's red (#D1363A, from riotgames.com) with the white fist mark. */
+.riot-signin-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: #d1363a;
+    border: 1px solid #d1363a;
+    color: #fff;
+}
+
+.riot-signin-btn:hover:not(:disabled) {
+    background: #b52d31;
+    border-color: #b52d31;
+}
+
+.riot-signin-icon {
+    width: 1.1em;
+    height: 1.1em;
+    flex-shrink: 0;
+}
+
+.riot-signin-or {
+    font-size: var(--fs-xs);
+    color: var(--text-muted-color);
+}
+
 .hero-search-note {
     margin: 0;
     font-size: var(--fs-2xs);
@@ -551,6 +590,21 @@ iframe {
         margin-top: 0;
         width: 100%;
     }
+
+    /* Two equal buttons sharing the row; the submit button alone still fills it. */
+    .hero-actions #submitBtn,
+    .hero-actions .riot-signin-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 48px;
+        justify-content: center;
+        padding: var(--space-2);
+        line-height: 1.2;
+        text-align: center;
+        white-space: normal;   /* longer labels (vi, pt) wrap to two lines */
+    }
+
+    .hero-actions { gap: var(--space-2); }
 
     .loading-text {
         font-size: var(--fs-sm);

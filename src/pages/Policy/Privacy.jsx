@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import "./Policy.css";
 
-const LAST_UPDATED = "December 12, 2026";
+const LAST_UPDATED = "December 19, 2026";
 const CONTACT_EMAIL = "support@riftingwrapped.com";
 
 export default function PrivacyPolicy() {
@@ -32,7 +32,8 @@ export default function PrivacyPolicy() {
                         {/* If you appoint EU and UK representatives (GDPR Article 27), name them and their contact details here. */}
                         <p>
                             You don't need an account or a login to use the Site, and we never ask for your Riot
-                            password.
+                            password. You can sign in with Riot instead of typing your Riot ID, but the Site doesn't
+                            keep you logged in.
                         </p>
                     </article>
 
@@ -45,6 +46,12 @@ export default function PrivacyPolicy() {
                             deaths happened, and keep them up to date. We don't store the other players' stats.
                             Anyone can add a public Riot ID, so we may hold data about you even if you have never
                             visited the Site.</p>
+                        <p><strong>Sign in with Riot (optional).</strong> If you choose "Sign in with Riot", you
+                            log in on Riot's own page, never on ours. Riot then tells us which account signed in:
+                            its Riot ID and Riot's player identifier. We use that once to find or add your account,
+                            the same as a Riot ID search, and then discard Riot's sign-in token. We don't store the
+                            token, don't keep you logged in, and get no access to your Riot account's settings,
+                            email or password.</p>
                         <p><strong>Usage analytics.</strong> We use Google Analytics (GA4) to see how the Site is
                             used. It collects information such as the pages you view, what you click or share, the
                             region you pick when searching, your approximate location (derived from your IP
@@ -132,7 +139,7 @@ export default function PrivacyPolicy() {
                     <article className="policySection">
                         <h2>5. Who else processes data</h2>
                         <ul>
-                            <li><strong>Riot Games:</strong> the source of all match data</li>
+                            <li><strong>Riot Games:</strong> the source of all match data, and runs "Sign in with Riot"</li>
                             <li><strong>Amazon Web Services:</strong> serves the website</li>
                             <li><strong>Render and Cloudflare:</strong> run and protect our server</li>
                             <li><strong>MongoDB Atlas, on Amazon Web Services:</strong> stores our database</li>
@@ -170,6 +177,12 @@ export default function PrivacyPolicy() {
                             from your last visit, your cookie choice and, if analytics is allowed, when you last
                             visited. It stays on your device, except that the number of days since your last visit
                             is sent to Google Analytics. You can clear it in your browser settings.
+                        </p>
+                        <p>
+                            When you sign in with Riot, the Site keeps a random one-time code in your browser's
+                            session storage while you're on Riot's page, to check that the sign-in you return from
+                            is the one you started. It's deleted as soon as you come back. Signing in sets no
+                            cookies of ours.
                         </p>
                         <p>
                             <strong>Do Not Track.</strong> The Site doesn't currently respond to "Do Not Track" or

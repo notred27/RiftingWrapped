@@ -21,6 +21,11 @@ export const HOME_TEXT = {
         registering: (n) => `Registering ${n}... this can take a minute.`,
         loading: (n) => `Loading ${n}'s stats…`,
         join: (c) => `Join over ${c} players already tracking their stats`,
+        riotSignIn: 'Sign in with Riot',
+        riotOr: 'or',
+        riotSigningIn: 'Signing you in with Riot…',
+        riotSignInFailed: "Riot sign-in didn't finish. Please try again, or search by Riot ID instead.",
+        riotSignInBack: 'Back to the home page',
     },
     es: {
         title: (y) => `Rifting Wrapped ${y} | Tu resumen del año en League of Legends`,
@@ -42,6 +47,11 @@ export const HOME_TEXT = {
         registering: (n) => `Registrando a ${n}... puede tardar un minuto.`,
         loading: (n) => `Cargando las estadísticas de ${n}…`,
         join: (c) => `Más de ${c} jugadores ya siguen sus estadísticas`,
+        riotSignIn: 'Iniciar sesión con Riot',
+        riotOr: 'o',
+        riotSigningIn: 'Iniciando sesión con Riot…',
+        riotSignInFailed: "No se pudo completar el inicio de sesión con Riot. Vuelve a intentarlo o busca por Riot ID.",
+        riotSignInBack: 'Volver al inicio',
     },
     pt: {
         title: (y) => `Rifting Wrapped ${y} | Sua retrospectiva de League of Legends`,
@@ -63,6 +73,11 @@ export const HOME_TEXT = {
         registering: (n) => `Registrando ${n}... isso pode levar um minuto.`,
         loading: (n) => `Carregando as estatísticas de ${n}…`,
         join: (c) => `Mais de ${c} jogadores já acompanham suas estatísticas`,
+        riotSignIn: 'Entrar com a Riot',
+        riotOr: 'ou',
+        riotSigningIn: 'Entrando com a Riot…',
+        riotSignInFailed: "Não foi possível concluir o login com a Riot. Tente de novo ou pesquise pelo Riot ID.",
+        riotSignInBack: 'Voltar ao início',
     },
     vi: {
         title: (y) => `Rifting Wrapped ${y} | Tổng kết năm Liên Minh Huyền Thoại (LMHT)`,
@@ -84,6 +99,11 @@ export const HOME_TEXT = {
         registering: (n) => `Đang đăng ký ${n}... có thể mất khoảng một phút.`,
         loading: (n) => `Đang tải thống kê của ${n}…`,
         join: (c) => `Hơn ${c} người chơi đã theo dõi thống kê của mình`,
+        riotSignIn: 'Đăng nhập bằng Riot',
+        riotOr: 'hoặc',
+        riotSigningIn: 'Đang đăng nhập bằng Riot…',
+        riotSignInFailed: "Không thể hoàn tất đăng nhập bằng Riot. Hãy thử lại hoặc tìm bằng Riot ID.",
+        riotSignInBack: 'Về trang chủ',
     },
     ko: {
         // Naver shows at most 40 characters of a title and 80 of a description.
@@ -106,5 +126,10 @@ export const HOME_TEXT = {
         registering: (n) => `${n}님을 등록하는 중... 1분 정도 걸릴 수 있어요.`,
         loading: (n) => `${n}님의 전적을 불러오는 중…`,
         join: (c) => `이미 ${c}명이 넘는 플레이어가 전적을 확인하고 있어요`,
+        riotSignIn: 'Riot 계정으로 로그인',
+        riotOr: '또는',
+        riotSigningIn: 'Riot 계정으로 로그인하는 중…',
+        riotSignInFailed: "Riot 로그인을 완료하지 못했어요. 다시 시도하거나 Riot ID로 검색해 주세요.",
+        riotSignInBack: '홈으로 돌아가기',
     },
 };

@@ -1,0 +1,75 @@
+import { useEffect, useRef, useState } from 'react';
+
+import { Helmet } from 'react-helmet-async';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+
+import { trackEvent } from '../../resources/analytics';
+import { isWrapReady } from '../../resources/playerStatus';
+import { rememberMyPlayer } from '../../resources/myPlayers.js';
+import { finishRiotSignIn, takePendingSignIn } from '../../resources/riotSignIn.js';
+import { HOME_TEXT } from '../Home/homeText.js';
+import { LOCALES, localePath } from '../../resources/locales.jsx';
+import { WRAP_YEAR } from '../../resources/wrapYear.js';
+
+/** Where Riot sends the visitor back after "Sign in with Riot": trade the code, then open their recap. */
+export default function RiotCallback() {
+    const [params] = useSearchParams();
+    const navigate = useNavigate();
+    const [error, setError] = useState(null);
+    const [lang, setLang] = useState('en');
+    const started = useRef(false);   // StrictMode runs effects twice; a code works only once
+
+    useEffect(() => {
+        if (started.current) return;
+        started.current = true;
+
+        const pending = takePendingSignIn(params.get('state'));
+        const pendingLang = pending?.lang in HOME_TEXT ? pending.lang : 'en';
+        setLang(pendingLang);
+        const t = HOME_TEXT[pendingLang];
+
+        if (params.get('error')) {
+            // Cancelled on Riot's page, or Riot refused the client.
+            trackEvent('riot_signin_fail', { reason: params.get('error') });
+            setError(t.riotSignInFailed);
+            return;
+        }
+        if (!pending || !params.get('code')) {
+            trackEvent('riot_signin_fail', { reason: 'state' });
+            setError(t.riotSignInFailed);
+            return;
+        }
+
+        finishRiotSignIn(params.get('code'), pending.region)
+            .then(({ puuid, status }) => {
+                trackEvent('riot_signin_success', { ready: isWrapReady(status), mode: pending.mode });
+                rememberMyPlayer(puuid);
+                const week = pending.mode === 'week';
+                if (!isWrapReady(status)) navigate(`/addPlayer/${puuid}?year=${WRAP_YEAR}${week ? '&recap=week' : ''}`, { replace: true });
+                else navigate(week ? `/player/${puuid}/week` : `/player/${puuid}?year=${WRAP_YEAR}`, { replace: true });
+            })
+            .catch((err) => {
+                trackEvent('riot_signin_fail', { reason: err.reason || 'network' });
+                setError(err.message || t.riotSignInFailed);
+            });
+    }, [params, navigate]);
+
+    const t = HOME_TEXT[lang];
+    return (
+        <div className="policyContainer" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
+            <Helmet>
+                <html lang={LOCALES[lang].hreflang} />
+                <title>{t.riotSignIn} | Rifting Wrapped</title>
+                <meta name="robots" content="noindex" />
+            </Helmet>
+            {error ? (
+                <>
+                    <p role="alert">{error}</p>
+                    <p><Link to={localePath(lang)}>{t.riotSignInBack}</Link></p>
+                </>
+            ) : (
+                <p className="loading-text" role="status">{t.riotSigningIn}</p>
+            )}
+        </div>
+    );
+}
