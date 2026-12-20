@@ -1,13 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
-import { langFromPath, localePath } from '../../resources/locales.jsx';
+import { LOCALES, langFromPath, localePath } from '../../resources/locales.jsx';
+import HeaderAccount from './HeaderAccount.jsx';
 import { CHROME_TEXT } from './chromeText.js';
 import './SiteHeader.css';
 
 export default function SiteHeader() {
     const headerRef = useRef(null);
-    const lang = langFromPath(useLocation().pathname);
+    const { pathname } = useLocation();
+    const lang = langFromPath(pathname);
+    const isHome = Object.values(LOCALES).some((l) => (l.prefix || '/') === pathname);
     const t = CHROME_TEXT[lang];
 
     // Publish the header's real height as a custom property. The slide deck sizes
@@ -37,10 +40,13 @@ export default function SiteHeader() {
                 <span className="site-header__wordmark">Rifting Wrapped</span>
             </Link>
 
-            <nav className="site-header__nav">
-                <Link to="/leaderboards">{t.leaderboards}</Link>
-                <Link to={localePath(lang, '/faq')}>{t.faqShort}</Link>
-            </nav>
+            <div className="site-header__right">
+                <nav className="site-header__nav">
+                    <Link to="/leaderboards">{t.leaderboards}</Link>
+                    <Link to={localePath(lang, '/faq')}>{t.faqShort}</Link>
+                </nav>
+                <HeaderAccount t={t} lang={lang} isHome={isHome} />
+            </div>
         </header>
     );
 }

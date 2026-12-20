@@ -132,3 +132,24 @@
     color: var(--text-color);
     font-weight: 600;
 }
+
+/* "Sign in with Riot" (components/common/RiotSignInButton.jsx): Riot red (#D1363A, from riotgames.com) with the white fist mark. */
+.riot-signin-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: #d1363a;
+    border: 1px solid #d1363a;
+    color: #fff;
+}
+
+.riot-signin-btn:hover:not(:disabled) {
+    background: #b52d31;
+    border-color: #b52d31;
+}
+
+.riot-signin-icon {
+    width: 1.1em;
+    height: 1.1em;
+    flex-shrink: 0;
+}

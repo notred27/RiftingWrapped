@@ -9,6 +9,7 @@ api.app.config["RATELIMIT_ENABLED"] = False
 api.limiter.enabled = False
 api.RSO_CLIENT_ID = "client"
 api.RSO_CLIENT_SECRET = "secret"
+api._session_signer = api.URLSafeTimedSerializer("test-secret", salt="rw-session")
 
 REDIRECT = "https://www.riftingwrapped.com/auth/riot/callback"
 
@@ -44,6 +45,7 @@ def test_signs_up_the_signed_in_account_on_its_server():
     r, get, post, players = sign_in([ME, REGION, SUMMONER])
     assert r.status_code == 201
     assert r.get_json()["puuid"] == "P1" and r.get_json()["displayName"] == "Faker"
+    assert api._session_signer.loads(r.get_json()["session"]) == {"p": "P1"}     # signed in as that account
     assert post.call_args_list[0].kwargs["auth"] == ("client", "secret")
     assert get.call_args_list[0].kwargs["headers"] == {"Authorization": "Bearer AT"}
     assert "kr.api.riotgames.com" in get.call_args_list[2].args[0]

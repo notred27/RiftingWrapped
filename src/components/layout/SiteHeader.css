@@ -68,13 +68,123 @@
     color: var(--text-color);
 }
 
+/* Nav links, then the account button or "Sign in". */
+.site-header__right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+}
+
+.header-signin.btn {
+    padding: 6px var(--space-4);
+    font-size: var(--fs-xs);
+}
+
+.header-account {
+    position: relative;
+}
+
+.header-account__button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 4px var(--space-3) 4px 4px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--surface-2, transparent);
+    color: var(--text-color);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+}
+
+.header-account__button:hover,
+.header-account__button[aria-expanded="true"] {
+    border-color: var(--border-strong);
+}
+
+.header-account__icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.header-account__icon--letter {
+    display: grid;
+    place-items: center;
+    background: #d1363a;
+    color: #fff;
+    font-weight: var(--weight-bold);
+}
+
+.header-account__name {
+    max-width: 12ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.header-account__menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-2));
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--second-bg-color);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+}
+
+.header-account__who {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-xs);
+    font-weight: var(--weight-bold);
+    color: var(--text-color);
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: var(--space-1);
+}
+
+.header-account__who span {
+    color: var(--text-muted-color);
+    font-weight: var(--weight-semibold);
+}
+
+.header-account__menu a,
+.header-account__menu button {
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-color);
+    font: inherit;
+    font-size: var(--fs-xs);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.header-account__menu a:hover,
+.header-account__menu button:hover,
+.header-account__menu a:focus-visible,
+.header-account__menu button:focus-visible {
+    background: color-mix(in srgb, var(--text-color) 8%, transparent);
+}
+
 @media (max-width: 768px) {
     .site-header {
-        flex-direction: column;
-        align-items: flex-start;
         gap: var(--space-3);
         padding: var(--space-3) var(--space-4);
     }
+
+    /* Just the icon on phones; the name is in the menu. */
+    .header-account__name { display: none; }
+    .header-account__button { padding: 3px; }
 
     .site-header__nav {
         display: none;

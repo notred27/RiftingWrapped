@@ -59,7 +59,7 @@ export default function WeeklyTopPlayers() {
 
             <div className="hero-lb__foot">
                 <p className="hero-lb__desc">
-                    Want to rank against your friends? Create a friends board and share the invite link. Anyone can join.
+                    Want to rank against your friends? Sign in with Riot to create a friends board, then share the invite link.
                 </p>
                 <Link className="btn btn--secondary hero-lb__all" to="/leaderboards?period=week" onClick={() => trackEvent('top_players_see_all')}>
                     See all leaderboards

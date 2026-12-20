@@ -8,7 +8,8 @@ import { trackEvent } from '../../resources/analytics';
 import { isWrapReady } from '../../resources/playerStatus';
 import { rememberMyPlayer } from '../../resources/myPlayers.js';
 import { findOrRegisterPlayer, parseRiotId } from '../../resources/findOrRegisterPlayer.js';
-import { riotSignInEnabled, startRiotSignIn } from '../../resources/riotSignIn.js';
+import { riotSignInEnabled } from '../../resources/riotSignIn.js';
+import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
 
 import UserSearchBar from '../../components/common/UserSearchBar';
 import PlayerMarquee from '../../components/common/PlayerMarquee';
@@ -196,20 +197,11 @@ export default function Home({ lang = 'en' }) {
                                 {riotSignInEnabled && (
                                     <>
                                         <span className="riot-signin-or">{t.riotOr}</span>
-                                        <button
-                                            type="button"
-                                            className="btn btn--pill riot-signin-btn"
-                                            onClick={() => {
-                                                trackEvent('riot_signin_start', { lang, mode });
-                                                startRiotSignIn({ mode, lang, region: document.getElementById('regionSelect')?.value });
-                                            }}
-                                        >
-                                            {/* Riot's fist mark, as served on riotgames.com. */}
-                                            <svg className="riot-signin-icon" viewBox="0 0 176.14 165" aria-hidden="true" focusable="false">
-                                                <path fill="currentColor" d="M98.77.33 0 46.07l24.61 93.66 18.73-2.3-5.15-58.89 6.15-2.74L54.96 136l32.01-3.93-5.69-65 6.09-2.71 11.68 66.23 32.38-3.98-6.23-71.25 6.16-2.74 12.77 72.43 32.01-3.93V19.71L98.77.33zm2.32 142.05 1.63 9.22 73.42 12.24v-30.68l-75.01 9.22h-.04z" />
-                                            </svg>
-                                            {t.riotSignIn}
-                                        </button>
+                                        <RiotSignInButton
+                                            label={t.riotSignIn}
+                                            placement="home"
+                                            options={() => ({ mode, lang, region: document.getElementById('regionSelect')?.value })}
+                                        />
                                     </>
                                 )}
                             </div>

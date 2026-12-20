@@ -248,3 +248,18 @@ li:nth-child(-n+3) .lb-rank { color: var(--accent-text); }
 }
 .bd-join__search:focus-within { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 .bd-join__message { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--text-muted-color); }
+
+/* "Sign out" and "Leave board": links in a sentence, but buttons. */
+.lb-signout {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.lb-friends__note {
+    margin: var(--space-3) 0 0;
+    font-size: var(--fs-xs);
+    color: var(--text-muted-color);
+}

@@ -44,6 +44,11 @@ export default function RiotCallback() {
             .then(({ puuid, status }) => {
                 trackEvent('riot_signin_success', { ready: isWrapReady(status), mode: pending.mode });
                 rememberMyPlayer(puuid);
+                // Signed in from another page (a friends board): go back there.
+                if (typeof pending.returnTo === 'string' && pending.returnTo.startsWith('/') && !pending.returnTo.startsWith('//')) {
+                    navigate(pending.returnTo, { replace: true });
+                    return;
+                }
                 const week = pending.mode === 'week';
                 if (!isWrapReady(status)) navigate(`/addPlayer/${puuid}?year=${WRAP_YEAR}${week ? '&recap=week' : ''}`, { replace: true });
                 else navigate(week ? `/player/${puuid}/week` : `/player/${puuid}?year=${WRAP_YEAR}`, { replace: true });
