@@ -1544,6 +1544,7 @@ export function championId(id) {
 
 // A champion newer than championNames.json shows its ID until the next build regenerates it.
 for (const [lang, t] of Object.entries(STAT_TEXT)) {
+    t.lang = lang;
     t.champ = (id) => {
         const key = championId(id);
         return CHAMPION_NAMES[lang]?.[key] || CHAMPION_NAMES.en[key] || id;

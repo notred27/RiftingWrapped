@@ -26,7 +26,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
 
     // Served by the API's share page (proxied through the site's domain), which
     // gives Discord/X/etc. a preview image of these stats, then redirects here.
-    const shareUrl = `https://www.riftingwrapped.com/s/${year}/${puuid}`;
+    const shareUrl = `https://www.riftingwrapped.com/s/${year}/${puuid}` + (t.lang === 'en' ? '' : `/${t.lang}`); // preview text in the sharer's language
     const shareText = isOwner
         ? t.shareTextOwner(totalTime)
         : t.shareTextVisitor(cardInfo["username"], totalTime);

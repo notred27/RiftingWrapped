@@ -55,31 +55,93 @@ class QuotaExceeded(Exception):
     """Resend won't take any more emails until its quota resets."""
 
 
-def _email_body(name: str, url: str, year: int, week_url: str):
+# The email in each site language (src/resources/locales.jsx), chosen by the
+# language of the page the visitor signed up on. {name} and {year} are filled in.
+EMAIL_TEXT = {
+    "en": {
+        "subject": "Your Rifting Wrapped {year} is ready",
+        "hi": "Hi {name},",
+        "heading": "{name}, your Wrapped is ready",
+        "ready": "Your League of Legends year in review is ready:",
+        "intro": "Your League of Legends year in review is done: top champions, hours played, your best and worst games, and more.",
+        "button": "See your Wrapped",
+        "week": "Or see just this week's games",
+        "why": "You asked to be emailed when this finished. This is the only email we'll send, and your address has now been deleted.",
+    },
+    "es": {
+        "subject": "Tu Rifting Wrapped {year} está listo",
+        "hi": "Hola, {name}:",
+        "heading": "{name}, tu Wrapped está listo",
+        "ready": "Tu resumen del año en League of Legends está listo:",
+        "intro": "Tu resumen del año en League of Legends está terminado: campeones favoritos, horas jugadas, tus mejores y peores partidas, y más.",
+        "button": "Ver tu Wrapped",
+        "week": "O mira solo las partidas de esta semana",
+        "why": "Pediste que te avisáramos por correo cuando terminara. Es el único correo que te enviaremos, y ya borramos tu dirección.",
+    },
+    "pt": {
+        "subject": "Seu Rifting Wrapped {year} está pronto",
+        "hi": "Olá, {name}!",
+        "heading": "{name}, seu Wrapped está pronto",
+        "ready": "Sua retrospectiva do ano no League of Legends está pronta:",
+        "intro": "Sua retrospectiva do ano no League of Legends está pronta: campeões mais jogados, horas jogadas, suas melhores e piores partidas, e mais.",
+        "button": "Ver seu Wrapped",
+        "week": "Ou veja só as partidas desta semana",
+        "why": "Você pediu um e-mail quando ficasse pronto. Este é o único e-mail que enviaremos, e seu endereço já foi apagado.",
+    },
+    "vi": {
+        "subject": "Rifting Wrapped {year} của bạn đã sẵn sàng",
+        "hi": "Chào {name},",
+        "heading": "{name}, Wrapped của bạn đã sẵn sàng",
+        "ready": "Bản tổng kết năm Liên Minh Huyền Thoại của bạn đã sẵn sàng:",
+        "intro": "Bản tổng kết năm Liên Minh Huyền Thoại của bạn đã xong: tướng chơi nhiều nhất, số giờ đã chơi, trận hay nhất và tệ nhất, và nhiều hơn nữa.",
+        "button": "Xem Wrapped của bạn",
+        "week": "Hoặc chỉ xem các trận tuần này",
+        "why": "Bạn đã yêu cầu nhận email khi bản tổng kết hoàn tất. Đây là email duy nhất chúng tôi gửi, và địa chỉ của bạn đã được xóa.",
+    },
+    "ko": {
+        "subject": "{year} Rifting Wrapped가 준비됐어요",
+        "hi": "{name}님, 안녕하세요.",
+        "heading": "{name}님, Wrapped가 준비됐어요",
+        "ready": "리그 오브 레전드 연말결산이 준비됐어요:",
+        "intro": "리그 오브 레전드 연말결산이 완성됐어요: 모스트 챔피언, 플레이 시간, 최고와 최악의 게임 등을 확인해 보세요.",
+        "button": "내 Wrapped 보기",
+        "week": "이번 주 게임만 보기",
+        "why": "완료되면 이메일을 받겠다고 요청하셨어요. 이 이메일이 유일한 이메일이며, 이메일 주소는 이제 삭제되었어요.",
+    },
+}
+HTML_LANG = {"en": "en", "es": "es", "pt": "pt-BR", "vi": "vi", "ko": "ko"}
+
+
+def _email_text(lang) -> dict:
+    return EMAIL_TEXT.get(lang) or EMAIL_TEXT["en"]
+
+
+def _email_body(name: str, url: str, year: int, week_url: str, lang: str = "en"):
+    t = _email_text(lang)
     safe_name, safe_url = html.escape(name), html.escape(url, quote=True)
     safe_week_url = html.escape(week_url, quote=True)
+    esc = {k: html.escape(v) for k, v in t.items()}
     text = (
-        f"Hi {name},\n\n"
-        f"Your League of Legends year in review is ready:\n{url}\n\n"
-        f"Or see just this week's games:\n{week_url}\n\n"
-        "You're getting this because you asked to be emailed when it finished. "
-        "This is the only email we'll send, and we've now deleted your address.\n\n"
+        f"{t['hi'].format(name=name)}\n\n"
+        f"{t['ready']}\n{url}\n\n"
+        f"{t['week']}:\n{week_url}\n\n"
+        f"{t['why']}\n\n"
         "- Rifting Wrapped"
     )
     body = f"""\
-<div style="background:#0a0e14;padding:32px 16px;font-family:Inter,Segoe UI,Arial,sans-serif;color:#ffffff">
+<div lang="{HTML_LANG.get(lang, 'en')}" style="background:#0a0e14;padding:32px 16px;font-family:Inter,Segoe UI,Arial,sans-serif;color:#ffffff">
   <div style="max-width:480px;margin:0 auto;background:#141a21;border-radius:16px;padding:32px;border-left:6px solid #c52184">
     <p style="margin:0 0 8px;color:#e0428f;font-size:13px;font-weight:700;letter-spacing:.08em">RIFTING WRAPPED {year}</p>
-    <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2">{safe_name}, your Wrapped is ready</h1>
+    <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2">{esc['heading'].format(name=safe_name)}</h1>
     <p style="margin:0 0 24px;color:#9DA3A6;font-size:16px;line-height:1.5">
-      Your League of Legends year in review is done: top champions, hours played, your best and worst games, and more.
+      {esc['intro']}
     </p>
-    <a href="{safe_url}" style="display:inline-block;background:#c52184;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">See your Wrapped</a>
+    <a href="{safe_url}" style="display:inline-block;background:#c52184;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">{esc['button']}</a>
     <p style="margin:16px 0 0;font-size:14px;line-height:1.5">
-      <a href="{safe_week_url}" style="color:#e0428f;text-decoration:underline">Or see just this week's games</a>
+      <a href="{safe_week_url}" style="color:#e0428f;text-decoration:underline">{esc['week']}</a>
     </p>
     <p style="margin:28px 0 0;color:#9DA3A6;font-size:12px;line-height:1.5">
-      You asked to be emailed when this finished. This is the only email we'll send, and your address has now been deleted.
+      {esc['why']}
     </p>
   </div>
 </div>"""
@@ -181,7 +243,8 @@ def send_ready_emails(db, puuid=None):
             url = f"{site_url}/player/{sub['puuid']}?year={year}&{utm}"
             week_url = f"{site_url}/player/{sub['puuid']}/week?{utm}&utm_content=week"
             name = player.get("displayName") or "Summoner"
-            text, body = _email_body(name, url, year, week_url)
+            lang = sub.get("lang") or "en"   # sign-ups from before emails were translated have none
+            text, body = _email_body(name, url, year, week_url, lang)
             with _lock:
                 if sub["_id"] in _sending:
                     continue
@@ -191,7 +254,7 @@ def send_ready_emails(db, puuid=None):
                 if not notifications.find_one({"_id": sub["_id"]}, {"_id": 1}):
                     continue
                 try:
-                    sent = _send(api_key, sub["email"], f"Your Rifting Wrapped {year} is ready", text, body)
+                    sent = _send(api_key, sub["email"], _email_text(lang)["subject"].format(year=year), text, body)
                 except requests.RequestException as e:
                     logger.warning("Ready email failed: %s", type(e).__name__)
                     sent = False

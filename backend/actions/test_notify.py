@@ -134,6 +134,26 @@ def test_email_links_to_the_weekly_recap_too():
     assert 'href="https://x/player/p/week?utm_content=week"' in body
 
 
+
+def test_email_is_written_in_the_sign_ups_language():
+    subs = [{"_id": 1, "puuid": "ready", "email": "a@x.com", "year": 2026, "lang": "ko"},
+            {"_id": 2, "puuid": "ready", "email": "b@x.com", "year": 2026}]
+    db, _ = fake_db(subs, PLAYERS)
+    with mock.patch.dict(os.environ, {"RESEND_API_KEY": "k"}), \
+         mock.patch.object(notify, "_send", return_value=True) as send:
+        notify.send_ready_emails(db)
+    (ko, en) = [c.args for c in send.call_args_list]
+    assert ko[2] == "2026 Rifting Wrapped가 준비됐어요" and "Faker님, Wrapped가 준비됐어요" in ko[4]
+    assert en[2] == "Your Rifting Wrapped 2026 is ready" and "Faker, your Wrapped is ready" in en[4]
+
+
+def test_every_language_has_every_line_and_escapes_the_name():
+    for lang, t in notify.EMAIL_TEXT.items():
+        assert t.keys() == notify.EMAIL_TEXT["en"].keys(), lang
+        text, body = notify._email_body("<b>", "https://x/p", 2026, "https://x/w", lang)
+        assert "<b>" not in body and "&lt;b&gt;" in body, lang
+    assert notify._email_text("xx") is notify.EMAIL_TEXT["en"]
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

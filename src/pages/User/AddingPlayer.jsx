@@ -124,7 +124,7 @@ export default function AddingPlayer() {
             const res = await fetch(`${import.meta.env.REACT_APP_API_ENDPOINT}/users/${puuid}/notify?year=${year}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email }),
+                body: JSON.stringify({ email, lang: t.lang }),   // the email is written in this language
             });
             const body = await res.json().catch(() => ({}));
             if (!res.ok) {

@@ -5,7 +5,11 @@ JavaScript, so this is drawn on the server: the player's name, headline stats
 and their most-played champion's splash art, in the site's colours.
 
 Fonts are bundled in ./fonts (SIL Open Font License; see the OFL-*.txt files)
-because the server has no guarantee of any system fonts.
+because the server has no guarantee of any system fonts. Text is drawn in the
+sharer's language (share_text.py). Each string uses the first bundled font
+that has all its characters: the display font, then Lato (which also covers
+Vietnamese), then Noto Sans KR for Korean when that file is present. Without
+it, Korean previews are drawn in English.
 """
 
 import io
@@ -17,6 +21,8 @@ from pathlib import Path
 import requests
 from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont
+
+from share_text import champion_name, lang_or_en, text as share_text
 
 WIDTH, HEIGHT = 1200, 630
 PAD = 64
@@ -30,6 +36,7 @@ FONT_DIR = Path(__file__).resolve().parent / "fonts"
 DISPLAY_FONT = FONT_DIR / "BricolageGrotesque-ExtraBold.ttf"
 BOLD_FONT = FONT_DIR / "Lato-Bold.ttf"
 BODY_FONT = FONT_DIR / "Lato-Regular.ttf"
+KOREAN_FONT = FONT_DIR / "NotoSansKR-Bold.ttf"      # optional; see the module docstring
 
 SPLASH_URL = "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/{}_0.jpg"
 
@@ -43,7 +50,7 @@ DISPLAY_NAME_OVERRIDES = {
 }
 
 _fonts = {}
-_cmap = None
+_cmaps = {}
 _splash_cache = OrderedDict()   # champion -> RGB image (or None if it couldn't be fetched)
 SPLASH_CACHE_SIZE = 40
 _splash_lock = threading.Lock()   # renders run on several threads; held only around the cache
@@ -56,18 +63,55 @@ def _font(path: Path, size: int) -> ImageFont.FreeTypeFont:
     return _fonts[key]
 
 
-def _renderable(text: str) -> bool:
-    """True if the bundled fonts have a glyph for every character (Latin scripts)."""
-    global _cmap
-    if _cmap is None:
-        _cmap = set(TTFont(str(DISPLAY_FONT)).getBestCmap()) & set(TTFont(str(BOLD_FONT)).getBestCmap())
-    return all(ord(c) in _cmap or c.isspace() for c in text)
+def _covers(path: Path, text: str) -> bool:
+    if path not in _cmaps:
+        _cmaps[path] = set(TTFont(str(path)).getBestCmap()) if path.exists() else set()
+    return all(ord(c) in _cmaps[path] or c.isspace() for c in text)
 
 
-def champion_display_name(champion: str) -> str:
+def _face(preferred: Path, text: str):
+    """The first font, starting with `preferred`, that can draw all of `text`; None if none can."""
+    fallbacks = [preferred] + ([BOLD_FONT] if preferred == DISPLAY_FONT else []) + [KOREAN_FONT]
+    return next((path for path in fallbacks if _covers(path, text)), None)
+
+
+def _draw(draw, xy, text: str, preferred: Path, size: int, fill, **kwargs):
+    draw.text(xy, text, font=_font(_face(preferred, text) or preferred, size), fill=fill, **kwargs)
+
+
+def _lang(lang) -> str:
+    """The language to draw in: Korean needs its font, else the preview is drawn in English."""
+    lang = lang_or_en(lang)
+    return "en" if lang == "ko" and not KOREAN_FONT.exists() else lang
+
+
+def champion_display_name(champion: str, lang: str = "en") -> str:
+    name = champion_name(champion, lang)
+    if name:
+        return name
     if champion in DISPLAY_NAME_OVERRIDES:
         return DISPLAY_NAME_OVERRIDES[champion]
     return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", champion)   # "LeeSin" -> "Lee Sin"
+
+
+def _name_and_tiles(draw, stats, fallback: str, tiles):
+    """The player's name (or `fallback` when no bundled font has its script), then a 2x2 grid of tiles."""
+    name, tag = stats.get("name") or "", stats.get("tag") or ""
+    face = _face(DISPLAY_FONT, name + tag) if name else None
+    if face:
+        name_font = _fit(draw, f"{name}#{tag}", face, 700, 84, 40)
+        draw.text((PAD, 104), name, font=name_font, fill=TEXT)
+        draw.text((PAD + draw.textlength(name, font=name_font), 104), f"#{tag}", font=name_font, fill=MUTED)
+    else:
+        # The player's name is still in the link's title text.
+        _draw(draw, (PAD, 104), fallback, DISPLAY_FONT, 84, TEXT)
+
+    for i, (value, label) in enumerate(tiles):
+        col, row = i % 2, i // 2
+        x, y = PAD + col * 340, 262 + row * 130
+        value_font = _fit(draw, value, _face(DISPLAY_FONT, value) or DISPLAY_FONT, 320, 58, 30)
+        draw.text((x, y), value, font=value_font, fill=TEXT)
+        _draw(draw, (x, y + 70), label, BODY_FONT, 22, MUTED)
 
 
 def _splash(champion: str):
@@ -123,98 +167,73 @@ def _background(champion: str) -> Image.Image:
     return canvas
 
 
-def render_share_image(stats: dict, year: int) -> bytes:
+def render_share_image(stats: dict, year: int, lang: str = "en") -> bytes:
     """
     stats: {"name", "tag", "games", "wins", "hours", "champion", "championGames"}
-    Returns JPEG bytes.
+    lang: the sharer's language (share_text.py). Returns JPEG bytes.
     """
+    lang = _lang(lang)
+    t = share_text(lang)
     canvas = _background(stats.get("champion"))
     draw = ImageDraw.Draw(canvas)
-    text_width = 700
 
-    heading = f"RIFTING WRAPPED {year}" + ("  ·  RECENT GAMES" if stats.get("matchCap") else "")   # not the whole year
-    draw.text((PAD, 58), heading, font=_font(BOLD_FONT, 26), fill=ACCENT)
-
-    name, tag = stats.get("name") or "", stats.get("tag") or ""
-    if name and _renderable(name + tag):
-        name_font = _fit(draw, f"{name}#{tag}", DISPLAY_FONT, text_width, 84, 40)
-        draw.text((PAD, 104), name, font=name_font, fill=TEXT)
-        draw.text((PAD + draw.textlength(name, font=name_font), 104), f"#{tag}", font=name_font, fill=MUTED)
-    else:
-        # Names in scripts the bundled fonts don't cover (Korean, Chinese...).
-        # The player's name is still in the link's title text.
-        draw.text((PAD, 104), "Year in Review", font=_font(DISPLAY_FONT, 84), fill=TEXT)
+    heading = t["img_heading"](year) + (f"  ·  {t['img_recent']}" if stats.get("matchCap") else "")   # not the whole year
+    _draw(draw, (PAD, 58), heading, BOLD_FONT, 26, ACCENT)
 
     games = stats.get("games") or 0
+    tiles = []
     if games:
         tiles = [
-            (f"{games:,}", "games played"),
-            (f"{stats.get('hours') or 0:,}", "hours on the Rift"),
-            (f"{round(100 * (stats.get('wins') or 0) / games)}%", "win rate"),
+            (f"{games:,}", t["img_games"]),
+            (f"{stats.get('hours') or 0:,}", t["img_hours"]),
+            (f"{round(100 * (stats.get('wins') or 0) / games)}%", t["img_win_rate"]),
         ]
         champ = stats.get("champion")
         if champ:
-            tiles.append((champion_display_name(champ), f"most played · {stats.get('championGames', 0):,} games"))
+            tiles.append((champion_display_name(champ, lang), t["img_most_played"](stats.get("championGames", 0))))
+    _name_and_tiles(draw, stats, t["img_year_fallback"], tiles)
+    if not games:
+        _draw(draw, (PAD, 270), t["img_year_empty"], BOLD_FONT, 40, TEXT, spacing=10)
 
-        for i, (value, label) in enumerate(tiles):
-            col, row = i % 2, i // 2
-            x, y = PAD + col * 340, 262 + row * 130
-            value_font = _fit(draw, value, DISPLAY_FONT, 320, 58, 30)
-            draw.text((x, y), value, font=value_font, fill=TEXT)
-            draw.text((x, y + 70), label, font=_font(BODY_FONT, 22), fill=MUTED)
-    else:
-        draw.text((PAD, 270), "Their year in League of Legends,\nin stats.", font=_font(BOLD_FONT, 40), fill=TEXT, spacing=10)
-
-    draw.text((PAD, HEIGHT - 76), "riftingwrapped.com  ·  make your own", font=_font(BODY_FONT, 24), fill=MUTED)
+    _draw(draw, (PAD, HEIGHT - 76), t["img_footer"], BODY_FONT, 24, MUTED)
 
     out = io.BytesIO()
     canvas.save(out, "JPEG", quality=86, optimize=True)
     return out.getvalue()
 
 
-def render_week_image(stats: dict, label: str) -> bytes:
+def render_week_image(stats: dict, label: str, lang: str = "en") -> bytes:
     """
     The link preview for a weekly recap. stats: {"name", "tag", "games", "wins",
-    "kda", "hours", "champion", "championGames"}; label: the week, e.g. "DEC 14 - 20".
-    Returns JPEG bytes.
+    "kda", "hours", "champion", "championGames"}; label: the week in `lang`, e.g.
+    "Dec 14 – 20". Returns JPEG bytes.
     """
+    lang = _lang(lang)
+    t = share_text(lang)
     canvas = _background(stats.get("champion"))
     draw = ImageDraw.Draw(canvas)
 
-    draw.text((PAD, 58), f"MY WEEK ON THE RIFT  ·  {label}", font=_font(BOLD_FONT, 26), fill=ACCENT)
-
-    name, tag = stats.get("name") or "", stats.get("tag") or ""
-    if name and _renderable(name + tag):
-        name_font = _fit(draw, f"{name}#{tag}", DISPLAY_FONT, 700, 84, 40)
-        draw.text((PAD, 104), name, font=name_font, fill=TEXT)
-        draw.text((PAD + draw.textlength(name, font=name_font), 104), f"#{tag}", font=name_font, fill=MUTED)
-    else:
-        draw.text((PAD, 104), "Weekly Recap", font=_font(DISPLAY_FONT, 84), fill=TEXT)
+    _draw(draw, (PAD, 58), t["img_week_heading"](label), BOLD_FONT, 26, ACCENT)
 
     games = stats.get("games") or 0
+    tiles = []
     if games:
         wins = stats.get("wins") or 0
         tiles = [
-            (f"{games:,}", f"games  ·  {wins}W {games - wins}L"),
-            (f"{round(100 * wins / games)}%", "win rate"),
+            (f"{games:,}", t["img_week_games"](wins, games - wins)),
+            (f"{round(100 * wins / games)}%", t["img_win_rate"]),
             (f"{stats.get('kda') or 0:.2f}", "KDA"),
         ]
         champ = stats.get("champion")
         if champ:
-            tiles.append((champion_display_name(champ), f"most played · {stats.get('championGames', 0):,} games"))
+            tiles.append((champion_display_name(champ, lang), t["img_most_played"](stats.get("championGames", 0))))
         else:
-            tiles.append((f"{stats.get('hours') or 0:,}", "hours on the Rift"))
+            tiles.append((f"{stats.get('hours') or 0:,}", t["img_hours"]))
+    _name_and_tiles(draw, stats, t["img_week_fallback"], tiles)
+    if not games:
+        _draw(draw, (PAD, 270), t["img_week_empty"], BOLD_FONT, 40, TEXT, spacing=10)
 
-        for i, (value, text) in enumerate(tiles):
-            col, row = i % 2, i // 2
-            x, y = PAD + col * 340, 262 + row * 130
-            value_font = _fit(draw, value, DISPLAY_FONT, 320, 58, 30)
-            draw.text((x, y), value, font=value_font, fill=TEXT)
-            draw.text((x, y + 70), text, font=_font(BODY_FONT, 22), fill=MUTED)
-    else:
-        draw.text((PAD, 270), "Their week in League of Legends,\nin stats.", font=_font(BOLD_FONT, 40), fill=TEXT, spacing=10)
-
-    draw.text((PAD, HEIGHT - 76), "riftingwrapped.com  ·  see your own week", font=_font(BODY_FONT, 24), fill=MUTED)
+    _draw(draw, (PAD, HEIGHT - 76), t["img_week_footer"], BODY_FONT, 24, MUTED)
 
     out = io.BytesIO()
     canvas.save(out, "JPEG", quality=86, optimize=True)

@@ -234,7 +234,7 @@ function ShareWeekButton({ puuid, recap }) {
 	const [copied, setCopied] = useState(false);
 	const t = useStatText();
 	// weekStart is the viewer's local Monday ("2026-12-14T00:00:00-05:00"): keep its date.
-	const url = `https://www.riftingwrapped.com/s/week/${puuid}/${recap.weekStart.slice(0, 10)}`;
+	const url = `https://www.riftingwrapped.com/s/week/${puuid}/${recap.weekStart.slice(0, 10)}` + (t.lang === 'en' ? '' : `/${t.lang}`);
 	const w = recap.thisWeek;
 	const text = t.weekShareText(t.games(w.games), winRate(w));
 

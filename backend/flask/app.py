@@ -22,6 +22,7 @@ from math import ceil, floor
 from collections import OrderedDict
 
 from share_image import render_share_image, render_week_image
+from share_text import HTML_LANG, LANGS, lang_or_en, text as share_text, week_label as share_week_label
 from stat_fields import F, P, expand
 from name_filter import has_link, is_offensive
 from leaderboards import BOARD_MIN_GAMES, LEADERBOARD_MIN_GAMES, build_leaderboards, cached_leaderboards
@@ -390,6 +391,7 @@ def request_ready_email(puuid):
     """Ask for one email when this player's Wrapped finishes processing."""
     body = request.get_json(silent=True) or request.form
     email = (body.get("email") or "").strip().lower()
+    lang = lang_or_en(body.get("lang"))   # the email is written in the language of the page they signed up on
     year_param = request.args.get("year", type=int) or WRAP_YEAR
 
     if len(email) > 254 or not EMAIL_RE.match(email):
@@ -407,7 +409,7 @@ def request_ready_email(puuid):
 
     notify_collection.update_one(
         {"puuid": puuid, "email": email},
-        {"$setOnInsert": {"year": year_param, "created_at": datetime.now(timezone.utc)}},
+        {"$set": {"lang": lang}, "$setOnInsert": {"year": year_param, "created_at": datetime.now(timezone.utc)}},
         upsert=True,
     )
     return jsonify({"subscribed": True}), 200
@@ -1455,7 +1457,8 @@ def _share_stats(puuid: str, year_param: int):
 def share_image(puuid):
     """The link-preview image (og:image) for a player's share link."""
     year_param = require_year_param()
-    key = (puuid, year_param)
+    lang = lang_or_en(request.args.get("lang"))
+    key = (puuid, year_param, lang)
 
     with _share_image_lock:
         cached = _share_image_cache.get(key)
@@ -1465,7 +1468,7 @@ def share_image(puuid):
         stats = _share_stats(puuid, year_param)
         if stats is None:
             abort(404, description="User not found")
-        image = render_share_image(stats, year_param)
+        image = render_share_image(stats, year_param, lang)
         with _share_image_lock:
             _share_image_cache[key] = (time.time(), image)
             _share_image_cache.move_to_end(key)
@@ -1479,30 +1482,38 @@ def share_image(puuid):
 
 @app.route('/share/<puuid>')
 @app.route('/share/<int:year>/<puuid>')
-def share_page(puuid, year=None):
+@app.route('/share/<int:year>/<puuid>/<lang>')
+def share_page(puuid, year=None, lang="en"):
     """
     What a player's share link serves: link-preview tags for Discord/X/etc.
     (whose crawlers don't run JavaScript), then an immediate redirect to the
     Wrapped itself. The site proxies www.riftingwrapped.com/s/<year>/<puuid>
     here (an AWS Amplify rewrite) so shared links show the site's domain.
+    The last part, when there, is the sharer's language (share_text.py) for
+    the preview's text.
     """
     year_param = year or require_year_param()
+    if lang not in LANGS:
+        abort(404)
     data = _share_stats(puuid, year_param)
     player_url = f"{SITE_URL}/player/{puuid}?year={year_param}"
     if data is None:
         return redirect(SITE_URL, code=302)
 
+    t = share_text(lang)
+    name = data["name"]
     return render_template(
         'share.html',
-        puuid=puuid,
-        username=data["name"],
-        hours_played=data["hours"],
-        match_cap=data.get("matchCap"),
-        year=year_param,
-        share_url=f"{SITE_URL}/s/{year_param}/{puuid}",
+        html_lang=HTML_LANG[lang],
+        title=t["title"](name, year_param),
+        description=t["description"](name, data["hours"], year_param, bool(data.get("matchCap"))),
+        image_alt=t["image_alt"](name, year_param),
+        opening=t["opening"](name),
+        continue_text=t["continue"],
+        share_url=f"{SITE_URL}/s/{year_param}/{puuid}" + (f"/{lang}" if lang != "en" else ""),
         player_url=player_url,
         redirect_url=f"{player_url}&from=share",
-        image_url=f"{PUBLIC_API_URL}/share/{puuid}/image.jpg?year={year_param}",
+        image_url=f"{PUBLIC_API_URL}/share/{puuid}/image.jpg?year={year_param}" + (f"&lang={lang}" if lang != "en" else ""),
     )
 
 
@@ -1541,12 +1552,9 @@ def _week_share_stats(puuid: str, start: datetime):
     }
 
 
-def _week_label(start: datetime) -> str:
-    """"DEC 14 - 20" or "NOV 30 - DEC 6"."""
-    last = start + timedelta(days=6)
-    first = start.strftime("%b ") + str(start.day)
-    end = (last.strftime("%b ") if last.month != start.month else "") + str(last.day)
-    return f"{first} - {end}".upper()
+def _week_label(start: datetime, lang: str = "en") -> str:
+    """"Dec 14 – 20", "Nov 30 – Dec 6", "12월 14일~20일"."""
+    return share_week_label(start, start + timedelta(days=6), lang)
 
 
 @app.route('/share/week/<puuid>/<start>/image.jpg')
@@ -1554,7 +1562,8 @@ def _week_label(start: datetime) -> str:
 def share_week_image(puuid, start):
     """The link-preview image (og:image) for a weekly recap's share link."""
     day = _share_week_start(start)
-    key = ("week", puuid, start)
+    lang = lang_or_en(request.args.get("lang"))
+    key = ("week", puuid, start, lang)
     with _share_image_lock:
         cached = _share_image_cache.get(key)
     if cached and time.time() - cached[0] < SHARE_IMAGE_CACHE_SECONDS:
@@ -1563,7 +1572,7 @@ def share_week_image(puuid, start):
         stats = _week_share_stats(puuid, day)
         if stats is None:
             abort(404, description="User not found")
-        image = render_week_image(stats, _week_label(day))
+        image = render_week_image(stats, _week_label(day, lang), lang)
         with _share_image_lock:
             _share_image_cache[key] = (time.time(), image)
             _share_image_cache.move_to_end(key)
@@ -1576,8 +1585,11 @@ def share_week_image(puuid, start):
 
 
 @app.route('/share/week/<puuid>/<start>')
-def share_week_page(puuid, start):
-    """A weekly recap's share link: link-preview tags, then a redirect to that week."""
+@app.route('/share/week/<puuid>/<start>/<lang>')
+def share_week_page(puuid, start, lang="en"):
+    """A weekly recap's share link: link-preview tags, then a redirect to that week. `lang` as for share_page."""
+    if lang not in LANGS:
+        abort(404)
     day = _share_week_start(start)
     weeks_ago = (_week_start(0, timezone.utc) - day).days // 7
     page_url = f"{SITE_URL}/player/{puuid}/week" + (f"?week={weeks_ago}" if weeks_ago else "")
@@ -1585,16 +1597,23 @@ def share_week_page(puuid, start):
     if data is None:
         return redirect(SITE_URL, code=302)
 
+    t = share_text(lang)
+    name, games, label = data["name"], data["games"], _week_label(day, lang)
+    summary = t["week_summary"](name, games, data["wins"], label) if games else t["week_summary_empty"](name, label)
+    suffix = f"/{lang}" if lang != "en" else ""
     return render_template(
-        'share_week.html',
-        username=data["name"],
-        games=data["games"],
-        wins=data["wins"],
-        week_label=_week_label(day).title(),
-        share_url=f"{SITE_URL}/s/week/{puuid}/{start}",
-        page_url=page_url,
+        'share.html',
+        html_lang=HTML_LANG[lang],
+        title=t["week_title"](name, label),
+        og_title=t["week_og_title"](name),
+        description=f"{summary} {t['week_more']}",
+        image_alt=t["week_image_alt"](name, label),
+        opening=t["opening_week"](name),
+        continue_text=t["continue"],
+        share_url=f"{SITE_URL}/s/week/{puuid}/{start}{suffix}",
+        player_url=page_url,
         redirect_url=page_url + ("&" if weeks_ago else "?") + "from=share",
-        image_url=f"{PUBLIC_API_URL}/share/week/{puuid}/{start}/image.jpg",
+        image_url=f"{PUBLIC_API_URL}/share/week/{puuid}/{start}/image.jpg" + (f"?lang={lang}" if lang != "en" else ""),
     )
 
 

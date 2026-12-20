@@ -65,8 +65,37 @@ def test_week_share_page_previews_the_week_and_opens_it():
 
 
 def test_week_label_spans_months():
-    assert api._week_label(datetime(2026, 11, 30, tzinfo=timezone.utc)) == "NOV 30 - DEC 6"
-    assert api._week_label(datetime(2026, 12, 14, tzinfo=timezone.utc)) == "DEC 14 - 20"
+    assert api._week_label(datetime(2026, 11, 30, tzinfo=timezone.utc)) == "Nov 30 – Dec 6"
+    assert api._week_label(datetime(2026, 12, 14, tzinfo=timezone.utc)) == "Dec 14 – 20"
+    assert api._week_label(datetime(2026, 12, 14, tzinfo=timezone.utc), "es") == "14 – 20 dic"
+    assert api._week_label(datetime(2026, 11, 30, tzinfo=timezone.utc), "ko") == "11월 30일~12월 6일"
+
+
+def test_week_share_page_in_the_sharers_language():
+    start = api._week_start(2, timezone.utc)
+    stats = {"name": "Faker", "tag": "KR1", "games": 9, "wins": 6, "kda": 4.2, "hours": 3,
+             "champion": "Ahri", "championGames": 4}
+    client = api.app.test_client()
+    with mock.patch.object(api, "_week_share_stats", return_value=stats):
+        html = client.get(f"/share/week/P1/{start:%Y-%m-%d}/ko").get_data(as_text=True)
+        assert client.get(f"/share/week/P1/{start:%Y-%m-%d}/xx").status_code == 404
+    assert '<html lang="ko">' in html
+    assert "9게임을 플레이했어요 (6승 3패)" in html
+    assert f"/image.jpg?lang=ko" in html
+    assert f"/s/week/P1/{start:%Y-%m-%d}/ko" in html
+
+
+def test_year_share_page_in_the_sharers_language():
+    stats = {"name": "Faker", "tag": "KR1", "games": 900, "wins": 500, "hours": 312,
+             "champion": "Ahri", "championGames": 40}
+    client = api.app.test_client()
+    with mock.patch.object(api, "_share_stats", return_value=stats):
+        es = client.get("/share/2026/P1/es").get_data(as_text=True)
+        en = client.get("/share/2026/P1").get_data(as_text=True)
+        assert client.get("/share/2026/P1/xx").status_code == 404
+    assert '<html lang="es-419">' in es and "Faker pasó 312 horas en la Grieta en 2026" in es
+    assert "image.jpg?year=2026&amp;lang=es" in es
+    assert "Faker spent 312 hours on the Rift in 2026" in en and "lang=" not in en.split("og:image")[1][:120]
 
 
 def test_week_share_image_renders():
@@ -75,6 +104,10 @@ def test_week_share_image_renders():
         jpeg = render_week_image({"name": "Faker", "tag": "KR1", "games": 9, "wins": 6, "kda": 4.2,
                                   "champion": "Ahri", "championGames": 4}, "DEC 14 - 20")
         empty = render_week_image({"name": "페이커", "tag": "KR1", "games": 0}, "DEC 14 - 20")
+        for lang in ("es", "pt", "vi", "ko"):
+            other = render_week_image({"name": "Faker", "tag": "KR1", "games": 9, "wins": 6, "kda": 4.2,
+                                       "champion": "MonkeyKing", "championGames": 4}, "x", lang)
+            assert other[:2] == b"\xff\xd8", lang
     assert jpeg[:2] == b"\xff\xd8" and empty[:2] == b"\xff\xd8"
 
 
