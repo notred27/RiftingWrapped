@@ -1,11 +1,10 @@
 import { Bar } from 'react-chartjs-2';
 
-import { rankedBarData, rankedBarOptions, valueLabelPlugin } from './ChampGraph.jsx';
+import { rankedBarData, rankedBarOptions, valueLabelPlugin } from './ChampGraph.tsx';
 import { useStatText } from '../../resources/statText.tsx';
 
-/** Where some of the player's hours went, largest first. (Was a 7-slice
- *  doughnut whose slices were too similar in colour and size to read.) */
-function TotalTimeGraph({ times, labels }) {
+/** Where some of the player's hours went, largest first. */
+function TotalTimeGraph({ times, labels }: { times: number[]; labels: string[] }) {
   const t = useStatText();
   const sorted = labels
     .map((label, i) => ({ label, value: times[i] || 0 }))

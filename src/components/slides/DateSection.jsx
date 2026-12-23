@@ -9,7 +9,7 @@ import './styles.css'
 import { useStatText } from '../../resources/statText.tsx';
 
 
-const CalanderGraph = lazy(() => import('./../graphs/CalanderGraph.jsx'));
+const CalanderGraph = lazy(() => import('./../graphs/CalanderGraph.tsx'));
 
 export default function DateSection() {
     const { date } = useStatsResources();

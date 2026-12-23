@@ -1,5 +1,5 @@
 import TableEntry from './../common/TableEntry.tsx';
-import MapOverlay from './../graphs/MapOverlay.jsx';
+import MapOverlay from './../graphs/MapOverlay.tsx';
 
 import StatCard from '../layout/StatCard.tsx';
 import StatGrid from '../layout/StatGrid.tsx';

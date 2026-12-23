@@ -6,7 +6,7 @@ import StatGrid from '../layout/StatGrid.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 import { useStatText } from '../../resources/statText.tsx';
 
-const StackedDamageChart = lazy(() => import('./../graphs/StackedDamageChart.jsx'));
+const StackedDamageChart = lazy(() => import('./../graphs/StackedDamageChart.tsx'));
 
 export default function DamageSection() {
     const { damage } = useStatsResources();

@@ -1,6 +1,6 @@
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 
-import TotalTimeGraph from "../graphs/TotalTimeGraph.jsx"
+import TotalTimeGraph from "../graphs/TotalTimeGraph.tsx"
 import StatCard from "../layout/StatCard.tsx";
 import StatGrid from "../layout/StatGrid.tsx";
 import EmptySlide from "../layout/EmptySlide.tsx";

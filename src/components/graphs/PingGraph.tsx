@@ -1,9 +1,9 @@
 import { Bar } from 'react-chartjs-2';
 
-import { rankedBarData, rankedBarOptions, valueLabelPlugin } from './ChampGraph.jsx';
+import { rankedBarData, rankedBarOptions, valueLabelPlugin } from './ChampGraph.tsx';
 import { useStatText } from '../../resources/statText.tsx';
 
-function PingGraph({ pings, labels }) {
+function PingGraph({ pings, labels }: { pings: number[]; labels: string[] }) {
   const t = useStatText();
   // Sorted descending so the most-used ping sits on top in the accent colour.
   const sorted = labels

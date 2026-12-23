@@ -2,11 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 
 import { theme } from '../../resources/theme.ts';
-import { useStatText } from '../../resources/statText.tsx';
+import { useStatText, type StatText } from '../../resources/statText.tsx';
+
+type ObjectiveKey = keyof StatText['objNames'];
+
+interface Bubble {
+  key: ObjectiveKey;
+  name: string;
+  value: number;
+}
+type BubbleNode = d3.HierarchyCircularNode<Bubble>;
 
 // Drawn in this order. Names come from statText (t.objNames, and t.objShort
 // for bubbles too small to fit the full name, like the summary card on phones).
-const OBJECTIVE_KEYS = ['voidGrubs', 'dragons', 'towers', 'inhibitors', 'atakhan', 'riftHeralds', 'barons'];
+const OBJECTIVE_KEYS: ObjectiveKey[] = ['voidGrubs', 'dragons', 'towers', 'inhibitors', 'atakhan', 'riftHeralds', 'barons'];
 // Bubbles at least this big get a name; full names from NAME_FULL_R up.
 const NAME_MIN_R = 16;
 const NAME_FULL_R = 24;
@@ -20,10 +29,13 @@ const HEIGHT = 320;
  * box's real pixel size. Scaling a fixed 400x320 layout down into a small
  * cell left it floating in empty space with ~4px labels.
  */
-export default function ObjectiveBubbleChart({ objectives, fill = false }) {
-  const containerRef = useRef(null);
+export default function ObjectiveBubbleChart({ objectives, fill = false }: {
+  objectives: Partial<Record<ObjectiveKey, number>>;
+  fill?: boolean;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const t = useStatText();
-  const [box, setBox] = useState(null);   // fill mode: the container's size
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);   // fill mode: the container's size
 
   useEffect(() => {
     if (!fill || !containerRef.current) return;
@@ -46,8 +58,7 @@ export default function ObjectiveBubbleChart({ objectives, fill = false }) {
     if (!containerRef.current) return;
     if (fill && !box) return;
     containerRef.current.innerHTML = '';
-    const width = fill ? box.w : WIDTH;
-    const height = fill ? box.h : HEIGHT;
+    const { w: width, h: height } = fill && box ? box : { w: WIDTH, h: HEIGHT };
 
     const entries = OBJECTIVE_KEYS
       .map((key) => ({ key, name: t.objNames[key], value: objectives[key] || 0 }))
@@ -55,17 +66,17 @@ export default function ObjectiveBubbleChart({ objectives, fill = false }) {
 
     if (entries.length === 0) return;
 
-    // Same "highlight the top one" treatment as the bar charts. (This used to
-    // pick colours from the OS light/dark setting even though the site is
-    // always dark, so light-mode visitors got a different, washed-out chart.)
+    // Same "highlight the top one" treatment as the bar charts.
     const topValue = d3.max(entries, d => d.value);
-    const bubbleFill = d => (d.data.value === topValue ? theme.accent : theme.surface2);
-    const stroke = d => (d.data.value === topValue ? theme.accent : 'rgba(255, 255, 255, 0.16)');
+    const bubbleFill = (d: BubbleNode) => (d.data.value === topValue ? theme.accent : theme.surface2);
+    const stroke = (d: BubbleNode) => (d.data.value === topValue ? theme.accent : 'rgba(255, 255, 255, 0.16)');
 
+    // Only the leaves are drawn, so the root needs none of a Bubble's fields.
+    const tree = { children: entries } as Bubble & { children: Bubble[] };
     const root = d3
-      .pack()
+      .pack<Bubble>()
       .size([width - 8, height - 8])
-      .padding(6)(d3.hierarchy({ children: entries }).sum(d => d.value));
+      .padding(6)(d3.hierarchy<Bubble>(tree).sum(d => d.value));
 
     const svg = d3
       .select(containerRef.current)

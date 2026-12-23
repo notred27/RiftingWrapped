@@ -1,6 +1,6 @@
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
-import PingGraph from '../graphs/PingGraph.jsx';
+import PingGraph from '../graphs/PingGraph.tsx';
 import StatCard from '../layout/StatCard.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 import { useStatText } from '../../resources/statText.tsx';

@@ -1,5 +1,5 @@
 import TableEntry from '../common/TableEntry.tsx';
-import KDAgraph from '../graphs/KDAgraph.jsx'
+import KDAgraph from '../graphs/KDAgraph.tsx'
 import StatCard from '../layout/StatCard.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 

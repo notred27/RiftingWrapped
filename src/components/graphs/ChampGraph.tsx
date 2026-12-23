@@ -1,7 +1,7 @@
 import { Bar } from 'react-chartjs-2';
-import { Chart as ChartJS, Tooltip, BarElement, CategoryScale, LinearScale } from 'chart.js';
+import { Chart as ChartJS, Tooltip, BarElement, CategoryScale, LinearScale, type ChartData, type ChartOptions, type Plugin } from 'chart.js';
 
-import { theme } from './chartTheme.js';
+import { theme } from './chartTheme.ts';
 import { highlightColors } from '../../resources/theme.ts';
 import { useStatText } from '../../resources/statText.tsx';
 
@@ -9,12 +9,12 @@ ChartJS.register(Tooltip, BarElement, CategoryScale, LinearScale);
 
 /** Draws each bar's value at its end (inside the bar if it would be clipped),
  *  so the chart needs no x axis. */
-export const valueLabelPlugin = {
+export const valueLabelPlugin: Plugin<'bar'> = {
 	id: 'valueLabel',
 	afterDatasetsDraw(chart) {
 		const { ctx, chartArea } = chart;
 		const meta = chart.getDatasetMeta(0);
-		const values = chart.data.datasets[0].data;
+		const values = chart.data.datasets[0]?.data ?? [];
 
 		ctx.save();
 		ctx.font = `600 12px ${theme.fontBody}`;
@@ -39,7 +39,7 @@ export const valueLabelPlugin = {
 /** Shared options for the ranked horizontal bar charts (champions, pings,
  *  time breakdown): top bar in accent, the rest muted, values labelled.
  *  `format` writes a value with its unit for the tooltip ("12 games"). */
-export function rankedBarOptions(format) {
+export function rankedBarOptions(format: (value: number) => string): ChartOptions<'bar'> {
 	return {
 		indexAxis: 'y',
 		responsive: true,
@@ -63,7 +63,7 @@ export function rankedBarOptions(format) {
 	};
 }
 
-export function rankedBarData(labels, values) {
+export function rankedBarData(labels: string[], values: number[]): ChartData<'bar', number[], string> {
 	return {
 		labels,
 		datasets: [{
@@ -76,7 +76,7 @@ export function rankedBarData(labels, values) {
 	};
 }
 
-function HorizontalBarChart({ champs, values }) {
+function HorizontalBarChart({ champs, values }: { champs: string[]; values: number[] }) {
 	const t = useStatText();
 	return (
 		<div style={{ position: 'relative', height: `${champs.length * 28 + 8}px` }}>

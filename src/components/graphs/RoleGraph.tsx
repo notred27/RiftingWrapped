@@ -6,16 +6,25 @@ import {
   Legend,
   ArcElement,
   CategoryScale,
+  type ChartOptions,
+  type Plugin,
 } from 'chart.js';
 
-import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, ROLE_ORDER } from '../../resources/roles.ts';
-import { theme } from './chartTheme.js';
+import { ROLE_COLORS, ROLE_ORDER, type RoleSummary } from '../../resources/roles.ts';
+import { theme } from './chartTheme.ts';
 import { useStatText } from '../../resources/statText.tsx';
+
+declare module 'chart.js' {
+  interface DoughnutControllerChartOptions {
+    /** Drawn in the hole by centerLabelPlugin. */
+    centerText?: { percentLabel: string; roleLabel: string };
+  }
+}
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale);
 
 // Center-of-donut text plugin: draws the dominant role's % and name in the hole
-const centerLabelPlugin = {
+const centerLabelPlugin: Plugin<'doughnut'> = {
   id: 'centerLabel',
   afterDraw(chart) {
     const { ctx, chartArea } = chart;
@@ -23,8 +32,8 @@ const centerLabelPlugin = {
     const centerX = (left + right) / 2;
     const centerY = (top + bottom) / 2;
 
-    const { percentLabel, roleLabel } = chart.config.options.centerText || {};
-    if (!percentLabel) return;
+    const text = chart.config.options?.centerText;
+    if (!text?.percentLabel) return;
 
     ctx.save();
     ctx.textAlign = 'center';
@@ -34,29 +43,28 @@ const centerLabelPlugin = {
     const size = Math.min(right - left, bottom - top);
     ctx.font = `700 ${Math.max(12, Math.round(size / 5.5))}px ${theme.fontBody}`;
     ctx.fillStyle = theme.text;
-    ctx.fillText(percentLabel, centerX, centerY - Math.max(6, size / 16));
+    ctx.fillText(text.percentLabel, centerX, centerY - Math.max(6, size / 16));
 
     ctx.font = `600 ${Math.max(9, Math.round(size / 12))}px ${theme.fontBody}`;
     ctx.fillStyle = theme.textMuted;
-    ctx.fillText(roleLabel, centerX, centerY + Math.max(10, size / 9));
+    ctx.fillText(text.roleLabel ?? '', centerX, centerY + Math.max(10, size / 9));
 
     ctx.restore();
   },
 };
 ChartJS.register(centerLabelPlugin);
 
-export default function RoleGraph({ roles, maxSize = 140 }) {
+export default function RoleGraph({ roles, maxSize = 140 }: { roles: RoleSummary[]; maxSize?: number }) {
   const t = useStatText();
   // Draw slices in fixed lane order (not sorted by games) so neighbouring
   // colours are always the pairs the palette was validated for.
-  const ordered = ROLE_ORDER.map(label => roles.find(r => r.label === label)).filter(Boolean);
+  const ordered = ROLE_ORDER.flatMap(label => roles.find(r => r.label === label) ?? []);
   const labels = ordered.map(role => t.roles[role.label]);
   const dataValues = ordered.map(role => role.games);
-  const winCounts = ordered.map(role => role.wins);
-  const backgroundColors = ordered.map(role => ROLE_COLORS[role.label] || ROLE_COLOR_UNPLAYED);
+  const backgroundColors = ordered.map(role => ROLE_COLORS[role.label]);
 
   const totalGames = dataValues.reduce((sum, g) => sum + g, 0);
-  const topRole = ordered.reduce((max, r) => (r.games > (max?.games ?? -1) ? r : max), null);
+  const topRole = ordered.reduce<RoleSummary | null>((max, r) => (r.games > (max?.games ?? -1) ? r : max), null);
   const topPercent = totalGames > 0 && topRole ? Math.round((topRole.games / totalGames) * 100) : 0;
 
   const data = {
@@ -73,7 +81,7 @@ export default function RoleGraph({ roles, maxSize = 140 }) {
     ],
   };
 
-  const options = {
+  const options: ChartOptions<'doughnut'> = {
     responsive: true,
     maintainAspectRatio: false,
     cutout: '72%',
@@ -86,11 +94,8 @@ export default function RoleGraph({ roles, maxSize = 140 }) {
       tooltip: {
         callbacks: {
           label: (context) => {
-            const index = context.dataIndex;
-            const games = dataValues[index];
-            const wins = winCounts[index];
-            const losses = games - wins;
-            return t.roleTooltip(t.games(games), wins, losses);
+            const role = ordered[context.dataIndex];
+            return role && t.roleTooltip(t.games(role.games), role.wins, role.games - role.wins);
           },
         },
       },

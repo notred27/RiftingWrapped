@@ -17,7 +17,7 @@ document.fonts?.ready.then(() => Object.values(ChartJS.instances).forEach((chart
 ChartJS.defaults.font.size = 12;
 ChartJS.defaults.color = theme.axis;
 ChartJS.defaults.borderColor = theme.grid;
-ChartJS.defaults.animation.duration = 500;
+ChartJS.defaults.set('animation', { duration: 500 });
 
 const tooltip = ChartJS.defaults.plugins.tooltip;
 tooltip.backgroundColor = theme.surface2;

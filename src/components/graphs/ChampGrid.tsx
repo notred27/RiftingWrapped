@@ -1,15 +1,24 @@
-import { useRef, useState, useEffect, useMemo } from 'react';
+import { useRef, useState, useEffect, useMemo, type CSSProperties, type MouseEvent } from 'react';
 import './ChampGrid.css';
 import { championId, useStatText } from '../../resources/statText.tsx';
+import type { ChampionCount } from '../../types/api.ts';
+
+const ROWS = 4;
 
 export default function ChampGrid({
-  allChampions = [],
-  playedChampions = [],
-  champData = [],
+  allChampions,
+  playedChampions,
+  champData,
   version = '13.14.1',
-  rows = 4,
+}: {
+  allChampions: { id: string; name: string }[];
+  /** Champion IDs. */
+  playedChampions: string[];
+  champData: ChampionCount[];
+  /** Data Dragon version for the icons. */
+  version?: string;
 }) {
-  const scrollRef = useRef(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const t = useStatText();
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -19,7 +28,7 @@ export default function ChampGrid({
 
   const champCountMap = useMemo(
     () =>
-      champData.reduce((acc, { champion, count }) => {
+      champData.reduce<Record<string, number>>((acc, { champion, count }) => {
         acc[championId(champion)] = (acc[championId(champion)] || 0) + count;
         return acc;
       }, {}),
@@ -61,7 +70,7 @@ export default function ChampGrid({
   // Stop these clicks from bubbling up to SlideDeck, which treats a click anywhere
   // in the outer 30% of the deck as "go to next/previous slide" - without this, using
   // the arrows (which sit right in that zone) or the checkbox would also navigate away.
-  const scrollByPage = (e, direction) => {
+  const scrollByPage = (e: MouseEvent, direction: 1 | -1) => {
     e.stopPropagation();
     const el = scrollRef.current;
     if (!el) return;
@@ -83,7 +92,7 @@ export default function ChampGrid({
           ‹
         </button>
 
-        <div className="champion-grid-scroll" ref={scrollRef} style={{ '--rows': rows }}>
+        <div className="champion-grid-scroll" ref={scrollRef} style={{ '--rows': ROWS } as CSSProperties}>
           <div className="champion-grid">
             {visibleChampions.map(champ => {
               const played = playedSet.has(champ.id);

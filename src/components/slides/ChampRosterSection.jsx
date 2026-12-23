@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 
-import ChampGrid from '../graphs/ChampGrid.jsx';
+import ChampGrid from '../graphs/ChampGrid.tsx';
 import StatCard from '../layout/StatCard.tsx';
 import { calcTopChamps } from './ChampSection.jsx';
 import EmptySlide from '../layout/EmptySlide.tsx';

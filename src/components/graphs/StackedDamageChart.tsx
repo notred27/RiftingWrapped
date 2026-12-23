@@ -5,20 +5,24 @@ import {
   Tooltip,
   CategoryScale,
   LinearScale,
+  type ChartData,
+  type ChartOptions,
 } from 'chart.js';
 
-import { theme } from './chartTheme.js';
+import { theme } from './chartTheme.ts';
 import { useStatText } from '../../resources/statText.tsx';
 
 ChartJS.register(BarElement, Tooltip, CategoryScale, LinearScale);
 
-const abbreviate = (value) => {
+const abbreviate = (value: number) => {
   if (value >= 1000000) return `${Math.round(value / 100000) / 10}M`;
   if (value >= 1000) return `${Math.round(value / 1000)}K`;
   return value;
 };
 
-function StackedDamageChart({ damageDealt = [0, 0, 0], damageTaken = [0, 0, 0] }) {
+type ByType = [physical: number, trueDamage: number, magic: number];
+
+function StackedDamageChart({ damageDealt, damageTaken }: { damageDealt: ByType; damageTaken: ByType }) {
   const t = useStatText();
   // One colour per damage type, used everywhere physical/true/magic appears.
   const series = [
@@ -27,7 +31,7 @@ function StackedDamageChart({ damageDealt = [0, 0, 0], damageTaken = [0, 0, 0] }
     { label: t.magic, color: theme.magic, values: [damageDealt[2], damageTaken[2]] },
   ];
 
-  const data = {
+  const data: ChartData<'bar'> = {
     labels: [t.dealt, t.taken],
     datasets: series.map((s) => ({
       label: s.label,
@@ -43,7 +47,7 @@ function StackedDamageChart({ damageDealt = [0, 0, 0], damageTaken = [0, 0, 0] }
     })),
   };
 
-  const options = {
+  const options: ChartOptions<'bar'> = {
     indexAxis: 'y',
     responsive: true,
     maintainAspectRatio: false,
@@ -51,19 +55,19 @@ function StackedDamageChart({ damageDealt = [0, 0, 0], damageTaken = [0, 0, 0] }
       legend: { display: false },
       tooltip: {
         callbacks: {
-          label: (context) => t.damageTooltip(context.dataset.label, (context.parsed.x || 0).toLocaleString()),
+          label: (context) => t.damageTooltip(context.dataset.label ?? '', (context.parsed.x || 0).toLocaleString()),
         },
       },
     },
     scales: {
       x: {
         stacked: true,
-        ticks: { callback: abbreviate, maxTicksLimit: 6 },
+        ticks: { callback: (value) => abbreviate(Number(value)), maxTicksLimit: 6 },
         border: { display: false },
       },
       y: {
         stacked: true,
-        ticks: { color: theme.text, font: { size: 13, weight: '600' } },
+        ticks: { color: theme.text, font: { size: 13, weight: 600 } },
         grid: { display: false },
         border: { display: false },
       },

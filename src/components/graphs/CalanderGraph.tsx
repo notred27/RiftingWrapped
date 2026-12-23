@@ -1,11 +1,11 @@
 import { monthNames, useStatText } from '../../resources/statText.tsx';
 
 /**
- * Days played per month. Same "highlight the top one" treatment as the other
+ * Days played per month, January first. Same "highlight the top one" treatment as the other
  * single-series bar charts: the busiest month in accent, the rest muted, with
  * values labelled directly so no axis is needed.
  */
-function CalanderGraph({ dates = [] }) {
+function CalanderGraph({ dates }: { dates: number[] }) {
   const t = useStatText();
   const MONTHS = monthNames(t);
   const max = Math.max(...dates, 1);

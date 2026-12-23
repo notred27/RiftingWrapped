@@ -1,14 +1,14 @@
 import { Bar } from 'react-chartjs-2';
-import { Chart as ChartJS, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
+import { Chart as ChartJS, Tooltip, Legend, BarElement, CategoryScale, LinearScale, type ChartOptions } from 'chart.js';
 
-import { theme } from './chartTheme.js';
+import { theme } from './chartTheme.ts';
 import { useStatText } from '../../resources/statText.tsx';
 
 ChartJS.register(Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
 /** How many games ended with N kills vs N deaths. Kills/deaths keep the same
  *  colours they have on the heatmaps and everywhere else. */
-function KDAgraph({ kills = [], deaths = [] }) {
+function KDAgraph({ kills, deaths }: { kills: number[]; deaths: number[] }) {
   const t = useStatText();
   const largest = Math.max(kills.length, deaths.length);
   const labels = Array.from({ length: largest }, (_, i) => i);
@@ -23,7 +23,7 @@ function KDAgraph({ kills = [], deaths = [] }) {
     ],
   };
 
-  const options = {
+  const options: ChartOptions<'bar'> = {
     responsive: true,
     maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
@@ -49,8 +49,8 @@ function KDAgraph({ kills = [], deaths = [] }) {
       },
       tooltip: {
         callbacks: {
-          title: (items) => t.kdaTooltipTitle(items[0].label),
-          label: (item) => ` ${item.dataset.label}: ${t.games(item.raw)}`,
+          title: (items) => t.kdaTooltipTitle(items[0]?.label ?? ''),
+          label: (item) => ` ${item.dataset.label}: ${t.games(Number(item.raw))}`,
         },
       },
     },

@@ -4,7 +4,7 @@ import StatCard from "../layout/StatCard.tsx";
 import StatGrid from "../layout/StatGrid.tsx";
 import EmptySlide from "../layout/EmptySlide.tsx";
 
-import FFGraph from "../graphs/FFGraph.jsx";
+import FFGraph from "../graphs/FFGraph.tsx";
 
 import './styles.css'
 import { formatHours } from '../../resources/format.ts';

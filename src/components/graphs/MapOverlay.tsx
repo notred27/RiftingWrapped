@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import h337 from 'heatmap.js';
-import { useStatsResources } from "./../../resources/UserResourceContext.tsx";
+import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import { useStatText } from '../../resources/statText.tsx';
-
-const GAME_MAP_SIZE = 15000;
+import type { MapEvents } from '../../types/api.ts';
 
 const TYPE_CONFIG = {
     kills: {
@@ -16,26 +15,16 @@ const TYPE_CONFIG = {
         ariaLabel: 'deathMapAria',
         gradient: { '.4': '#8FB8E8', '.6': '#378ADD', '.9': '#1A4E85' },
     },
-};
+} as const;
+
+type MapType = keyof typeof TYPE_CONFIG;
 
 const HEAT_MAX = 5;
 
-// Heatmap.js points for a map drawn at `size` px, from counts per grid cell (key = row * grid + col)
-// or, from older API versions, a list of {x, y} events. The value formula matches n stacked points.
-function toHeatPoints(mapData, type, size) {
-    const events = type === 'kills' ? mapData.kills : mapData.deaths;
-    if (!events) return [];
-
-    if (Array.isArray(events)) {
-        return events.map((pos) => ({
-            x: Math.floor((pos.x / GAME_MAP_SIZE) * size),
-            y: Math.floor(size - (pos.y / GAME_MAP_SIZE) * size),
-            value: 1,
-        }));
-    }
-
-    const grid = mapData.grid;
-    return Object.entries(events).map(([cell, count]) => {
+// Heatmap.js points for a map drawn at `size` px, from counts per grid cell (key = row * grid + col).
+// The value formula matches n stacked points.
+function toHeatPoints({ grid, ...events }: MapEvents, type: MapType, size: number) {
+    return Object.entries(events[type]).map(([cell, count]) => {
         const row = Math.floor(Number(cell) / grid);
         const col = Number(cell) % grid;
         return {
@@ -46,22 +35,22 @@ function toHeatPoints(mapData, type, size) {
     });
 }
 
-export default function HeatmapOverlay({ type = 'kills' }) {
+export default function HeatmapOverlay({ type }: { type: MapType }) {
     const { mapEvents } = useStatsResources();
     const mapData = mapEvents.read();
     const t = useStatText();
 
-    const containerRef = useRef(null);
-    const heatmapRef = useRef(null);
-    const [size, setSize] = useState(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [size, setSize] = useState<number | null>(null);
 
-    const config = TYPE_CONFIG[type] || TYPE_CONFIG.kills;
+    const config = TYPE_CONFIG[type];
 
     useEffect(() => {
         if (!containerRef.current) return;
 
-        const observer = new ResizeObserver((entries) => {
-            const { width, height } = entries[0].contentRect;
+        const observer = new ResizeObserver(([entry]) => {
+            if (!entry) return;
+            const { width, height } = entry.contentRect;
             const next = Math.round(Math.min(width, height));
             if (next > 0) setSize(next);
         });
@@ -75,25 +64,16 @@ export default function HeatmapOverlay({ type = 'kills' }) {
         if (!containerRef.current || !size) return;
 
         containerRef.current.innerHTML = '';
-        heatmapRef.current = h337.create({
+        const heatmap = h337.create({
             container: containerRef.current,
             radius: Math.max(4, Math.round(size * 0.033)),
             maxOpacity: 0.6,
             minOpacity: 0.3,
             blur: 0.85,
-            gradient: config.gradient,
+            gradient: TYPE_CONFIG[type].gradient,
         });
 
-        if (mapData) {
-            heatmapRef.current.setData({ max: HEAT_MAX, data: toHeatPoints(mapData, type, size) });
-        }
-    }, [size, config.gradient]);
-
-
-    useEffect(() => {
-        if (!mapData || !heatmapRef.current || !size) return;
-
-        heatmapRef.current.setData({ max: HEAT_MAX, data: toHeatPoints(mapData, type, size) });
+        heatmap.setData({ min: 0, max: HEAT_MAX, data: toHeatPoints(mapData, type, size) });
     }, [mapData, type, size]);
 
     return (

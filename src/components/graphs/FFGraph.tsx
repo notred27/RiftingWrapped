@@ -1,9 +1,9 @@
 import { Bar } from 'react-chartjs-2';
 
-import { rankedBarData, rankedBarOptions, valueLabelPlugin } from './ChampGraph.jsx';
+import { rankedBarData, rankedBarOptions, valueLabelPlugin } from './ChampGraph.tsx';
 import { useStatText } from '../../resources/statText.tsx';
 
-export default function FFGraph({ youFFd, enemiesFFd }) {
+export default function FFGraph({ youFFd, enemiesFFd }: { youFFd: number; enemiesFFd: number }) {
     const t = useStatText();
     return (
         <div style={{ position: 'relative', height: '72px' }}>

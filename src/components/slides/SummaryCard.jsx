@@ -6,9 +6,9 @@ import { Link } from "react-router-dom";
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import { calcTopChamps } from "./ChampSection.jsx"
 import { filterByRole } from "../../resources/roles.ts"
-import RoleGraph from "../graphs/RoleGraph.jsx"
-import MapOverlay from "../graphs/MapOverlay.jsx"
-import ObjectiveBubbleChart from "../graphs/ObjectiveBubbleChart.jsx"
+import RoleGraph from "../graphs/RoleGraph.tsx"
+import MapOverlay from "../graphs/MapOverlay.tsx"
+import ObjectiveBubbleChart from "../graphs/ObjectiveBubbleChart.tsx"
 import SaveCardImage from "../common/SaveCardImage.tsx"
 import EmptySlide from "../layout/EmptySlide.tsx"
 import { trackEvent } from "../../resources/analytics.ts"
