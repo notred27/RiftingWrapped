@@ -4,7 +4,8 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
-import { calcTopChamps } from "./ChampSection.jsx"
+import { calcTopChamps } from "./ChampSection.tsx"
+import { calcPings } from "./PingSlide.tsx"
 import { filterByRole } from "../../resources/roles.ts"
 import RoleGraph from "../graphs/RoleGraph.tsx"
 import MapOverlay from "../graphs/MapOverlay.tsx"
@@ -13,16 +14,17 @@ import SaveCardImage from "../common/SaveCardImage.tsx"
 import EmptySlide from "../layout/EmptySlide.tsx"
 import { trackEvent } from "../../resources/analytics.ts"
 import { useStatText } from '../../resources/statText.tsx';
+import type { ObjectiveStats } from '../../types/api.ts';
 
-export default function SummaryCard({ year, visitor = false }) {
+export default function SummaryCard({ year, visitor = false }: { year: string; visitor?: boolean }) {
     const { champ, user, role, combatTotals, timeBreakdownStats, objectives, pings } = useStatsResources();
     const userInfo = user.read();
-    const cardRef = useRef(null);
+    const cardRef = useRef<HTMLDivElement>(null);
     const t = useStatText();
 
     const [sortedNames, sortedCounts] = calcTopChamps(champ.read())
     const topChampName = sortedNames[0]
-    const topChampCount = sortedCounts[0];
+    const topChampCount = sortedCounts[0] ?? 0;
 
     if (!topChampName) {
         return <EmptySlide eyebrow={`Rifting Wrapped ${year}`} title={t.summaryEmptyTitle} message={t.summaryEmptyMessage} />;
@@ -39,13 +41,9 @@ export default function SummaryCard({ year, visitor = false }) {
 
     const totalPlaytime = Math.floor((timeBreakdownStats.read()[0]?.totalPlaytime ?? 0) / 3600);
 
-    const objectiveArr = objectives.read()[0] || {};
+    const objectiveArr: Partial<ObjectiveStats> = objectives.read()[0] || {};
 
-    const { 'Command Ping': _commandPing, ...pingCounts } = pings.read()[0] ?? {};
-    const topPing = Object.keys(pingCounts).reduce(
-        (best, name) => (best === null || (pingCounts[name] || 0) > (pingCounts[best] || 0) ? name : best),
-        null
-    );
+    const topPing = calcPings(pings.read()[0]).topPing?.[0];
 
     return (
         <div className="summary-wrapper">
@@ -53,7 +51,7 @@ export default function SummaryCard({ year, visitor = false }) {
                 <div className="top-row">
                     <img
                         className="avatar"
-                        src={userInfo.icon}
+                        src={userInfo.icon ?? undefined}
                         alt="avatar"
                     />
                     <div style={{ textAlign: "left" }}>
@@ -83,13 +81,13 @@ export default function SummaryCard({ year, visitor = false }) {
                         <div className="stat-label">{t.topObjectives}</div>
 
                         <ObjectiveBubbleChart fill objectives={{
-                            barons: objectiveArr["barons"],
-                            dragons: objectiveArr["dragons"],
-                            riftHeralds: objectiveArr["riftHeralds"],
-                            voidGrubs: objectiveArr["voidGrubs"],
-                            atakhan: objectiveArr["atakhans"],
-                            towers: objectiveArr["towers"],
-                            inhibitors: objectiveArr["inhibitors"]
+                            barons: objectiveArr.barons,
+                            dragons: objectiveArr.dragons,
+                            riftHeralds: objectiveArr.riftHeralds,
+                            voidGrubs: objectiveArr.voidGrubs,
+                            atakhan: objectiveArr.atakhans,
+                            towers: objectiveArr.towers,
+                            inhibitors: objectiveArr.inhibitors
                         }} />
                     </div>
 

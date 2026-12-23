@@ -3,8 +3,8 @@ import { Suspense, useEffect, useState } from "react";
 import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
-import UserIntro from '../../components/slides/UserIntro.jsx';
-import UserIntroFallback from '../../components/slides/UserIntroFallback.jsx';
+import UserIntro from '../../components/slides/UserIntro.tsx';
+import UserIntroFallback from '../../components/slides/UserIntroFallback.tsx';
 import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
 import AdSlot from '../../components/common/AdSlot.tsx';
 

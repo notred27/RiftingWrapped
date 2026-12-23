@@ -245,11 +245,12 @@ export interface CsStats {
     }[];
 }
 
-export type PingStats = Record<
-    | 'All In' | 'Assist Me' | 'Command Ping' | 'Enemy Missing' | 'Enemy Vision'
-    | 'Get Back' | 'Need Vision' | 'On My Way' | 'Push',
-    number
->;
+export type PingName =
+    | 'All In' | 'Assist Me' | 'Enemy Missing' | 'Enemy Vision'
+    | 'Get Back' | 'Need Vision' | 'On My Way' | 'Push';
+
+/** 'Command Ping' is only used by older games, and isn't shown. */
+export type PingStats = Record<PingName | 'Command Ping', number>;
 
 export interface ObjectiveStats {
     _id: string;

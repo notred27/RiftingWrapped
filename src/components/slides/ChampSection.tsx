@@ -4,11 +4,12 @@ import HorizontalBarChart from '../graphs/ChampGraph.tsx';
 import StatCard from '../layout/StatCard.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 import { championId, useStatText } from '../../resources/statText.tsx';
+import type { ChampionCount } from '../../types/api.ts';
 
 
 
-export function calcTopChamps(champData) {
-	const champDict = {}
+export function calcTopChamps(champData: ChampionCount[]): [topNames: string[], topCounts: number[], allNames: string[], totalGames: number] {
+	const champDict: Record<string, number> = {}
 	let totalGames = 0
 
 	champData.forEach(({ champion, count }) => {
@@ -17,17 +18,11 @@ export function calcTopChamps(champData) {
 		totalGames += count
 	})
 
-	const champNames = Object.keys(champDict)
-	const champVals = champNames.map(name => champDict[name])
-	const sorted = champNames
-		.map((name, i) => ({ name, count: champVals[i] }))
-		.sort((a, b) => b.count - a.count)
+	const top = Object.entries(champDict)
+		.sort((a, b) => b[1] - a[1])
 		.slice(0, 10)
 
-	const sortedNames = sorted.map(item => item.name)
-	const sortedCounts = sorted.map(item => item.count)
-
-	return [sortedNames, sortedCounts, champNames, totalGames]
+	return [top.map(([name]) => name), top.map(([, count]) => count), Object.keys(champDict), totalGames]
 }
 
 
@@ -38,7 +33,7 @@ export default function ChampSection() {
 
 	const [sortedNames, sortedCounts, , totalGames] = calcTopChamps(champData)
 	const topChamp = sortedNames[0]
-	const topCount = sortedCounts[0]
+	const topCount = sortedCounts[0] ?? 0
 
 	if (!topChamp) {
 		return <EmptySlide eyebrow={t.champEmpty} title={t.noGamesYet} />;

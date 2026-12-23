@@ -12,7 +12,7 @@ import { useStatText } from '../../resources/statText.tsx';
  * `waiting`: the player is still being processed, so there's no deck to swipe yet.
  * `visitor`: someone viewing another player's Wrapped.
  */
-export default function UserIntro({ year, waiting = false, visitor = false }) {
+export default function UserIntro({ year, waiting = false, visitor = false }: { year: string; waiting?: boolean; visitor?: boolean }) {
     const { user } = useStatsResources();
     const userInfo = user.read();
     const next = useContext(NextSlide);
@@ -23,11 +23,11 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
 
             <div className="intro-avatar-wrap">
                 <img
-                    src={userInfo.icon}
+                    src={userInfo.icon ?? undefined}
                     alt={t.userIcon}
                     className="intro-avatar"
                 />
-                <span className="intro-level-badge">{t.level(userInfo.level)}</span>
+                {userInfo.level != null && <span className="intro-level-badge">{t.level(userInfo.level)}</span>}
             </div>
 
             <p className="intro-eyebrow">Rifting Wrapped {year}</p>

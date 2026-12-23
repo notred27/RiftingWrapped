@@ -1,5 +1,6 @@
 import { useStatText } from '../../resources/statText.tsx';
-export default function UserIntroFallback({ year }) {
+
+export default function UserIntroFallback({ year }: { year: string }) {
     const t = useStatText();
     return (
         <div className="intro-fallback" style={{ textAlign: "center", opacity: "0.1", paddingTop: "var(--space-6)" }}>

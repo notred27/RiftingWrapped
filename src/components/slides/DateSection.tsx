@@ -16,11 +16,11 @@ export default function DateSection() {
     const monthlyStats = date.read();
     const t = useStatText();
 
-    const dates = Array(12).fill(0);
+    const dates = Array<number>(12).fill(0);
     let totalGames = 0;
     let totalUniqueDays = 0;
 
-    for (let entry of monthlyStats) {
+    for (const entry of monthlyStats) {
         const month = entry._id.month - 1;
         dates[month] = entry.uniqueDays;
 

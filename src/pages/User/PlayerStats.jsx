@@ -12,17 +12,17 @@ import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
 
 import UserError from '../../components/error/UserError.tsx';
 
-import UserIntro from '../../components/slides/UserIntro.jsx';
-import UserIntroFallback from '../../components/slides/UserIntroFallback.jsx';
+import UserIntro from '../../components/slides/UserIntro.tsx';
+import UserIntroFallback from '../../components/slides/UserIntroFallback.tsx';
 
-import ChampSection from '../../components/slides/ChampSection.jsx';
-import ChampRosterSection from '../../components/slides/ChampRosterSection.jsx';
-import DamageSection from '../../components/slides/DamageSection.jsx';
-import DateSection from '../../components/slides/DateSection.jsx';
-import FFSection from '../../components/slides/FFSection.jsx';
-import KDAsection from '../../components/slides/KDAsection.jsx';
-import LaneSection from '../../components/slides/PingSlide.jsx';
-import TotalTimeBreakdown from '../../components/slides/TotalTimeBreakdown.jsx';
+import ChampSection from '../../components/slides/ChampSection.tsx';
+import ChampRosterSection from '../../components/slides/ChampRosterSection.tsx';
+import DamageSection from '../../components/slides/DamageSection.tsx';
+import DateSection from '../../components/slides/DateSection.tsx';
+import FFSection from '../../components/slides/FFSection.tsx';
+import KDAsection from '../../components/slides/KDAsection.tsx';
+import LaneSection from '../../components/slides/PingSlide.tsx';
+import TotalTimeBreakdown from '../../components/slides/TotalTimeBreakdown.tsx';
 
 import './PlayerStats.css'
 
@@ -30,13 +30,13 @@ import './PlayerStats.css'
 
 import SlideDeck from "../../components/layout/SlideDeck.tsx";
 
-import KillsSlide from "../../components/slides/KillsSlide.jsx";
-import DeathsSlide from "../../components/slides/DeathsSlide.jsx";
-import RoleSlide from "../../components/slides/RoleSlide.jsx";
-import CsSlide from "../../components/slides/CsSlide.jsx";
-import ObjectiveSlide from "../../components/slides/ObjectiveSlide.jsx";
-import TimeSpentSlide from "../../components/slides/TimeSpentSlide.jsx";
-import SummaryCard from "../../components/slides/SummaryCard.jsx";
+import KillsSlide from "../../components/slides/KillsSlide.tsx";
+import DeathsSlide from "../../components/slides/DeathsSlide.tsx";
+import RoleSlide from "../../components/slides/RoleSlide.tsx";
+import CsSlide from "../../components/slides/CsSlide.tsx";
+import ObjectiveSlide from "../../components/slides/ObjectiveSlide.tsx";
+import TimeSpentSlide from "../../components/slides/TimeSpentSlide.tsx";
+import SummaryCard from "../../components/slides/SummaryCard.tsx";
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 
@@ -84,12 +84,12 @@ function PlayerStats() {
 							<DeathsSlide />
 							<FFSection />
 
-							<RoleSlide puuid={puuid} />
+							<RoleSlide />
 							<CsSlide />
-							<ObjectiveSlide puuid={puuid} />
+							<ObjectiveSlide />
 
-							<LaneSection puuid={puuid} />
-							<TimeSpentSlide puuid = {puuid} />
+							<LaneSection />
+							<TimeSpentSlide />
 							<SummaryCard year={year} visitor={!isOwner} />
 
 							<TotalTimeBreakdown puuid={puuid} year={year} isOwner={isOwner} />

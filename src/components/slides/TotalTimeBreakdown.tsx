@@ -10,7 +10,7 @@ import { useStatText } from '../../resources/statText.tsx';
 
 
 /** Last slide: "share your Wrapped" for the player, "make your own" for a visitor. */
-export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
+export default function TotalTimeBreakdown({ puuid, year, isOwner = true }: { puuid: string; year: string; isOwner?: boolean }) {
     const { cardPreview, timeBreakdownStats } = useStatsResources();
     const cardInfo = cardPreview.read();
     const timeArr = timeBreakdownStats.read()[0];
@@ -24,7 +24,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
     const shareUrl = `https://www.riftingwrapped.com/s/${year}/${puuid}` + (t.lang === 'en' ? '' : `/${t.lang}`); // preview text in the sharer's language
     const shareText = isOwner
         ? t.shareTextOwner(totalTime)
-        : t.shareTextVisitor(cardInfo["username"], totalTime);
+        : t.shareTextVisitor(cardInfo.username, totalTime);
 
     const [copied, setCopied] = useState(false);
     const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
@@ -49,7 +49,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
         }
     };
 
-    const popup = (url, height = 500, width = 600) => {
+    const popup = (url: string, height = 500, width = 600) => {
         window.open(url, '', `menubar=no,toolbar=no,resizable=yes,scrollbars=yes,height=${height},width=${width}`);
     };
 
@@ -61,15 +61,15 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
 
     return (
         <StatCard
-            eyebrow={isOwner ? t.shareEyebrow : t.shareEyebrowVisitor(cardInfo["username"])}
+            eyebrow={isOwner ? t.shareEyebrow : t.shareEyebrowVisitor(cardInfo.username)}
             title={isOwner ? t.shareTitle : t.shareTitleVisitor}
             subtitle={isOwner ? t.shareSubtitle : t.shareSubtitleVisitor}
             media={
                 <SharePreviewCard
-                    username={cardInfo["username"]}
-                    hoursPlayed={cardInfo["hoursPlayed"]}
-                    champName={cardInfo["champName"]}
-                    matchCap={cardInfo["matchCap"]}
+                    username={cardInfo.username}
+                    hoursPlayed={cardInfo.hoursPlayed}
+                    champName={cardInfo.champName}
+                    matchCap={cardInfo.matchCap}
                     shareUrl={shareUrl}
                     year={year}
                 />

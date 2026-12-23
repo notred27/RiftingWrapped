@@ -1,5 +1,5 @@
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
-import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, filterByRole } from '../../resources/roles.ts';
+import { ROLE_COLORS, filterByRole } from '../../resources/roles.ts';
 
 import RoleGraph from './../graphs/RoleGraph.tsx';
 import StatCard from '../layout/StatCard.tsx';
@@ -9,21 +9,22 @@ import './LaneSection.css';
 import { useStatText } from '../../resources/statText.tsx';
 
 
-export default function RoleSlide({ puuid }) {
+export default function RoleSlide() {
     const { role } = useStatsResources();
     const roleArr = filterByRole(role.read());
     const t = useStatText();
     const playedRoles = roleArr.filter(r => r.games > 0).sort((a, b) => b.games - a.games);
     const unplayedRoles = roleArr.filter(r => r.games === 0);
+    const topRole = playedRoles[0];
 
-    if (playedRoles.length === 0) {
+    if (!topRole) {
         return <EmptySlide eyebrow={t.roleEyebrow} title={t.roleEmptyTitle} message={t.roleEmptyMessage} />;
     }
 
     return (
         <StatCard
             eyebrow={t.roleEyebrow}
-            title={<span style={{ color: ROLE_COLORS[playedRoles[0].label] }}>{t.roles[playedRoles[0].label]}</span>}
+            title={<span style={{ color: ROLE_COLORS[topRole.label] }}>{t.roles[topRole.label]}</span>}
             subtitle={t.roleSubtitle}
         >
 
@@ -36,7 +37,7 @@ export default function RoleSlide({ puuid }) {
                             <span className="position-breakdown-role">
                                 <span
                                     className="position-breakdown-swatch"
-                                    style={{ background: ROLE_COLORS[role.label] || ROLE_COLOR_UNPLAYED }}
+                                    style={{ background: ROLE_COLORS[role.label] }}
                                 />
                                 {t.roles[role.label]}
                             </span>

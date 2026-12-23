@@ -6,8 +6,8 @@ import StatGrid from "../layout/StatGrid.tsx";
 import EmptySlide from "../layout/EmptySlide.tsx";
 import { useStatText } from '../../resources/statText.tsx';
 
-const hours = (seconds) => Math.floor((seconds || 0) / 3600);
-const hoursOneDp = (seconds) => Math.round((seconds || 0) / 360) / 10;
+const hours = (seconds: number) => Math.floor((seconds || 0) / 3600);
+const hoursOneDp = (seconds: number) => Math.round((seconds || 0) / 360) / 10;
 
 export default function TimeSpentSlide() {
     const { timeBreakdownStats } = useStatsResources();

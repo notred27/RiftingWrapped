@@ -25,9 +25,6 @@ export const ROLE_COLORS: Record<RoleLabel, string> = {
 /** Fixed order for anything that draws roles next to each other (the donut). */
 export const ROLE_ORDER: RoleLabel[] = ['Top', 'Jungle', 'Mid', 'ADC', 'Support'];
 
-/** Colour used for a role the player never queued for. */
-export const ROLE_COLOR_UNPLAYED = '#4a515c';
-
 const ROLE_LABELS: Record<Lane, RoleLabel> = {
 	TOP: 'Top',
 	MIDDLE: 'Mid',

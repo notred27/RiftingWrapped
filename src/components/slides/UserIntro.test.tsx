@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { afterEach, expect, it, vi } from 'vitest';
 
 let mockMode = 'success';
 
@@ -13,7 +14,7 @@ vi.mock('../../resources/UserResourceContext.tsx', () => ({
       return { user: { read: () => { throw Object.assign(new Error('no data'), { status: 404 }) } } };
     }
     return {
-      user: { read: () => ({ displayName: 'Alice', tag: '1234', icon: 'avatar.png', level: 30 }) },
+      user: { read: () => ({ displayName: 'Alice', tag: '1234', icon: 'avatar.png', level: mockMode === 'noLevel' ? null : 30 }) },
     };
   },
 }));
@@ -23,7 +24,7 @@ vi.mock('../../resources/analytics.ts', () => ({
   trackEvent: vi.fn(),
 }));
 
-import UserIntro from './UserIntro';
+import UserIntro from './UserIntro.tsx';
 import ErrorBoundary from '../error/ErrorBoundary.tsx';
 import StatDisplayError from '../error/StatDisplayError.tsx';
 import { NextSlide } from '../layout/SlideDeck.tsx';
@@ -48,6 +49,13 @@ it('renders the player name when the user resource resolves', () => {
   mockMode = 'success';
   renderSlide();
   expect(screen.getByText('Alice#1234')).toBeInTheDocument();
+});
+
+it('leaves out the level badge when the level is unknown', () => {
+  mockMode = 'noLevel';
+  renderSlide();
+  expect(screen.getByText('Alice#1234')).toBeInTheDocument();
+  expect(screen.queryByText(/lvl/i)).not.toBeInTheDocument();
 });
 
 it('shows the error fallback when the user resource fails', () => {

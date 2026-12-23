@@ -9,9 +9,9 @@ import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
 import './KDAsection.css'
 import { formatHours, formatOne } from '../../resources/format.ts';
-import { useStatText } from '../../resources/statText.tsx';
+import { useStatText, type StatText } from '../../resources/statText.tsx';
 
-function formatTimeDead(seconds, t) {
+function formatTimeDead(seconds: number, t: StatText) {
     const minutes = Math.round(seconds / 60);
     return minutes < 300 ? t.min(minutes) : formatHours(seconds / 3600, t.hrs);
 }

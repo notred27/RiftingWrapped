@@ -4,6 +4,7 @@ import ObjectiveBubbleChart from './../graphs/ObjectiveBubbleChart.tsx';
 import StatCard from '../layout/StatCard.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 import { useStatText } from '../../resources/statText.tsx';
+import type { ObjectiveStats } from '../../types/api.ts';
 
 
 export default function ObjectiveSlide() {
@@ -11,10 +12,10 @@ export default function ObjectiveSlide() {
 
     const roleArr = role.read()
     const t = useStatText();
-    const { _id, numGames: _numGames, ...objectiveCounts } = objectives.read()[0] ?? {};
+    const { _id, numGames: _numGames, ...objectiveCounts }: Partial<ObjectiveStats> = objectives.read()[0] ?? {};
     const riftGames = roleArr.filter(r => r._id !== "").reduce((sum, r) => sum + r.count, 0);
 
-    const totalObjectives = Object.values(objectiveCounts).reduce((sum, count) => sum + (parseInt(count, 10) || 0), 0);
+    const totalObjectives = Object.values(objectiveCounts).reduce((sum, count) => sum + (count || 0), 0);
 
     if (!riftGames || !totalObjectives) {
         return <EmptySlide eyebrow={t.objEmpty} message={t.objEmptyMessage} />;

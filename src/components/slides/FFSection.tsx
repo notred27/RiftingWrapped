@@ -27,7 +27,7 @@ export default function FFSection() {
     const avgFullGame = fullGames > 0 ? ffData.totalNonSurrenderTime / fullGames : 0;
     const hoursSaved = (avgFullGame * ffData.numSurrenders - ffData.totalSurrenderTime) / 3600;
 
-    const ratio = (a, b) => t.ratio((a / b).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+    const ratio = (a: number, b: number) => t.ratio((a / b).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
     let eyebrow = t.ffThisYear;
     let title = t.surrenders(ffData.numSurrenders);

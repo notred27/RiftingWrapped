@@ -8,7 +8,7 @@ import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 import './KDAsection.css'
 import { useStatText } from '../../resources/statText.tsx';
 
-const pct = (part, whole) => (whole > 0 ? Math.round(part / whole * 1000) / 10 : 0);
+const pct = (part: number, whole: number) => (whole > 0 ? Math.round(part / whole * 1000) / 10 : 0);
 
 export default function KDAsection() {
     const { combatTotals, killFreq, deathFreq, kda } = useStatsResources();
