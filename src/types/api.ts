@@ -115,6 +115,13 @@ export type RiotSignInResponse = (RegisteredPlayer | ExistingPlayerBody) & {
 /** "" for modes without positions, such as ARAM. */
 export type Position = 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'UTILITY' | '';
 
+/** Riot's queue IDs for the game modes we name. Matches can have others. */
+export type QueueId =
+    | 400 | 420 | 430 | 440 | 450 | 480 | 490
+    | 710 | 900 | 950 | 960 | 1020
+    | 1700 | 1710 | 1750 | 1900
+    | 2010 | 2020 | 2300 | 2400;
+
 export interface MatchStats {
     /** Riot's ID ("MonkeyKing"), not the display name. */
     champion: string;

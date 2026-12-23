@@ -6,7 +6,7 @@ import { trackEvent } from "../../resources/analytics.ts";
 
 import SharePreviewCard from "../common/SharePreviewCard.jsx";
 import StatCard from "../layout/StatCard.jsx";
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 
 /** Last slide: "share your Wrapped" for the player, "make your own" for a visitor. */

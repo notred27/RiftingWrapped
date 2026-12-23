@@ -14,7 +14,7 @@ import { isMyPlayer } from '../../resources/myPlayers.ts';
 import { UserResourceProvider, useStatsResources } from '../../resources/UserResourceContext.tsx';
 import { weeklyAwards } from './weeklyAwards.js';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
-import { championId, useStatText, weekdayNames } from '../../resources/statText.jsx';
+import { championId, useStatText, weekdayNames } from '../../resources/statText.tsx';
 
 const MAX_WEEKS_AGO = 60;             // keep in step with WEEKLY_MAX_WEEKS_AGO in backend/flask/app.py
 const RECAP_CACHE_MS = 10 * 60 * 1000;

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toBlob } from "html-to-image";
 
 import { trackEvent } from "../../resources/analytics.ts";
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 // Charts and heatmaps animate in; wait for them to settle before the
 // background render so the saved image isn't caught mid-animation.

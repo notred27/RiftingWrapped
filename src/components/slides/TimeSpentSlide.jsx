@@ -4,7 +4,7 @@ import TotalTimeGraph from "../graphs/TotalTimeGraph.jsx"
 import StatCard from "../layout/StatCard.jsx";
 import StatGrid from "../layout/StatGrid.jsx";
 import EmptySlide from "../layout/EmptySlide.jsx";
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 const hours = (seconds) => Math.floor((seconds || 0) / 3600);
 const hoursOneDp = (seconds) => Math.round((seconds || 0) / 360) / 10;

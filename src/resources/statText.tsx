@@ -9,36 +9,52 @@
  * scripts/champion-names.mjs): `t.champ(id)` turns Riot's ID, which image URLs
  * still use, into the name ("MonkeyKing" -> "Wukong", "오공").
  */
-import CHAMPION_NAMES from './championNames.json';
+import championNames from './championNames.json';
 import { pluralize } from './format.ts';
-import { usePageLang } from './locales.tsx';
+import { usePageLang, type Lang } from './locales.tsx';
+import type { QueueId } from '../types/api.ts';
 
-const n = (v) => Number(v).toLocaleString();
+const CHAMPION_NAMES: Record<Lang, Record<string, string>> = championNames;
+
+const n = (v: number) => Number(v).toLocaleString();
+
+type Award<Args extends unknown[]> = [title: string, detail: (...args: Args) => string];
+
+interface Awards {
+    'pb-week': Award<[games: number, best: number]>;
+    'win-streak': Award<[wins: number]>;
+    deathless: Award<[games: number]>;
+    kills: Award<[kills: number]>;
+    'one-trick': Award<[games: number, total: number, champ: string]>;
+    explorer: Award<[champs: number]>;
+    marathon: Award<[minutes: number]>;
+    winning: Award<[winRate: number]>;
+}
 
 const EN = {
     locale: 'en',
-    ratio: (x) => `${x}×`,
-    games: (v) => pluralize(v, 'game'),
-    hours: (v) => pluralize(v, 'hour'),
-    minutes: (v) => pluralize(v, 'minute'),
-    hrs: (v) => (v === 1 ? '1 hr' : `${typeof v === 'number' ? n(v) : v} hrs`),
-    min: (v) => `${n(v)} min`,
-    times: (v) => pluralize(v, 'time'),
-    wins: (v) => pluralize(v, 'win'),
-    winLoss: (w, l) => `${w}W – ${l}L`,
-    wr: (v) => `${v}% WR`,
-    kda: (v) => `${v} KDA`,
+    ratio: (x: string) => `${x}×`,
+    games: (v: number) => pluralize(v, 'game'),
+    hours: (v: number) => pluralize(v, 'hour'),
+    minutes: (v: number) => pluralize(v, 'minute'),
+    hrs: (v: number | string) => (v === 1 ? '1 hr' : `${typeof v === 'number' ? n(v) : v} hrs`),
+    min: (v: number) => `${n(v)} min`,
+    times: (v: number) => pluralize(v, 'time'),
+    wins: (v: number) => pluralize(v, 'win'),
+    winLoss: (w: number, l: number) => `${w}W – ${l}L`,
+    wr: (v: number) => `${v}% WR`,
+    kda: (v: string) => `${v} KDA`,
 
     // Deck
     deckLabel: 'Your Rifting Wrapped',
     prevSlide: 'Previous slide',
     nextSlide: 'Next slide',
-    slideOf: (i, total) => `Slide ${i} of ${total}`,
-    slideNumber: (i, total) => `${i} of ${total}`,
-    coverage: (cap, y) => `Starts from the newest ${cap} games. Older ${y} games aren't included yet.`,
+    slideOf: (i: number, total: number) => `Slide ${i} of ${total}`,
+    slideNumber: (i: number, total: number) => `${i} of ${total}`,
+    coverage: (cap: number, y: number | string) => `Starts from the newest ${cap} games. Older ${y} games aren't included yet.`,
 
     // Intro
-    level: (v) => `Lvl ${v}`,
+    level: (v: number) => `Lvl ${v}`,
     userIcon: 'Player icon',
     introHeadline: <>A look back at your <strong>League of Legends</strong> year, one stat at a time</>,
     introHeadlineVisitor: <>A look back at their <strong>League of Legends</strong> year, one stat at a time</>,
@@ -46,8 +62,8 @@ const EN = {
     clickNext: 'Click or press → to continue',
     makeYourOwnLink: 'Make your own Wrapped ›',
     seeYourWeekLink: 'See your week on the Rift ›',
-    seeTheirWeekLink: (name) => `See ${name}'s week on the Rift ›`,
-    loadingYear: (y) => <>Loading your League of Legends performance in&nbsp;<span className="emphasize">{y}</span></>,
+    seeTheirWeekLink: (name: string) => `See ${name}'s week on the Rift ›`,
+    loadingYear: (y: number | string) => <>Loading your League of Legends performance in&nbsp;<span className="emphasize">{y}</span></>,
 
     // Empty and error slides
     emptyEyebrow: 'Not enough data yet',
@@ -65,14 +81,14 @@ const EN = {
     champEmpty: 'Your go-to champion',
     noGamesYet: 'No games yet',
     champEyebrow: 'Your go-to champion was',
-    champSubtitle: (games, pct) => <><strong>{games}</strong> · {pct}% of everything you played</>,
+    champSubtitle: (games: string, pct: number) => <><strong>{games}</strong> · {pct}% of everything you played</>,
     mostPlayed: 'Most played champions',
-    splashAlt: (c) => `${c} splash art`,
+    splashAlt: (c: string) => `${c} splash art`,
     rosterEmpty: 'Your champion pool',
     rosterOne: 'You stuck with just',
     rosterMany: 'You played',
-    champions: (v) => pluralize(v, 'champion'),
-    rosterSubtitle: (pct, total) => `${pct}% of the ${total}-champion roster`,
+    champions: (v: number) => pluralize(v, 'champion'),
+    rosterSubtitle: (pct: number, total: number) => `${pct}% of the ${total}-champion roster`,
     prevChamps: 'Show previous champions',
     moreChamps: 'Show more champions',
     showUnplayed: 'Show unplayed champions',
@@ -80,19 +96,19 @@ const EN = {
     // Days
     dateEyebrow: 'You queued up for',
     dateEmptyMessage: 'No matches recorded this year yet. Queue up and check back.',
-    dateSubtitle: (d) => <>spread across <strong>{pluralize(d, 'different day')}</strong></>,
+    dateSubtitle: (d: number) => <>spread across <strong>{pluralize(d, 'different day')}</strong></>,
     daysByMonth: 'Days played by month',
-    daysPlayed: (v) => pluralize(v, 'day'),
+    daysPlayed: (v: number) => pluralize(v, 'day'),
     daysPerMonthAria: 'Days played per month',
     gamesPerDay: 'Games per day played',
     playedEvery: 'Played once every',
-    everyDays: (v) => `${v} days`,
+    everyDays: (v: string) => `${v} days`,
 
     // Damage
     damageEmpty: 'Damage dealt to champions',
     damageEyebrow: 'You dealt a total of',
-    million: (v) => `${(v / 1e6).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} million`,
-    damageSubtitle: (avg) => <>damage to champions · <strong>{avg}</strong> per game</>,
+    million: (v: number) => `${(v / 1e6).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} million`,
+    damageSubtitle: (avg: string) => <>damage to champions · <strong>{avg}</strong> per game</>,
     damageByType: 'Damage by type',
     damageTypes: 'Damage types',
     damageTaken: 'Damage taken',
@@ -102,7 +118,7 @@ const EN = {
     magic: 'Magic',
     dealt: 'Dealt',
     taken: 'Taken',
-    damageTooltip: (type, v) => ` ${type}: ${v} damage`,
+    damageTooltip: (type: string, v: string) => ` ${type}: ${v} damage`,
 
     // Kills and deaths
     killsEmpty: 'Champions killed',
@@ -129,26 +145,26 @@ const EN = {
     // KDA
     kdaEmpty: 'Kills vs. deaths',
     kdaEyebrow: 'When you went positive, you won',
-    kdaSubtitle: (posGames, negPct, negGames) => <>of <strong>{posGames}</strong>, compared to <strong>{negPct}%</strong> of the {negGames} where you went negative</>,
-    kdaSubtitleNeverNegative: (posGames) => <>of <strong>{posGames}</strong>, and you never once went negative</>,
+    kdaSubtitle: (posGames: string, negPct: number, negGames: string) => <>of <strong>{posGames}</strong>, compared to <strong>{negPct}%</strong> of the {negGames} where you went negative</>,
+    kdaSubtitleNeverNegative: (posGames: string) => <>of <strong>{posGames}</strong>, and you never once went negative</>,
     kdaChart: 'Games by kills and deaths',
     bestKda: 'Best KDA game',
     worstKda: 'Worst KDA game',
     kdaAxis: 'Kills / deaths in a game',
     gamesAxis: 'Games',
-    kdaTooltipTitle: (v) => `${v} kills / deaths`,
+    kdaTooltipTitle: (v: string) => `${v} kills / deaths`,
 
     // Surrenders
     ffEmptyEyebrow: 'Surrenders',
     ffEmptyTitle: 'No surrenders',
     ffEmptyMessage: 'Every game you played went the distance. Respect.',
     ffThisYear: 'This year,',
-    surrenders: (v) => pluralize(v, 'surrender'),
+    surrenders: (v: number) => pluralize(v, 'surrender'),
     ffDecided: 'decided your games early',
     enemiesFF: 'Enemies surrendered to you',
-    ffMoreThanUs: (ratio, v) => `${ratio} as often as your team gave up (${v})`,
+    ffMoreThanUs: (ratio: string, v: number) => `${ratio} as often as your team gave up (${v})`,
     teamFF: 'Your team surrendered',
-    ffMoreThanThem: (ratio, v) => `${ratio} as often as enemies gave up on you (${v})`,
+    ffMoreThanThem: (ratio: string, v: number) => `${ratio} as often as enemies gave up on you (${v})`,
     ended15: 'Ended at the 15-min vote',
     savedTime: 'Saved vs. playing them out',
     ffChartTeam: 'Your team surrendered',
@@ -160,7 +176,7 @@ const EN = {
     roleEmptyTitle: 'No lane to call home',
     roleEmptyMessage: "You didn't play any Summoner's Rift games with an assigned role this year.",
     roles: { Top: 'Top', Jungle: 'Jungle', Mid: 'Mid', ADC: 'ADC', Support: 'Support' },
-    roleTooltip: (games, w, l) => ` ${games} (${pluralize(w, 'win')} | ${pluralize(l, 'loss', 'losses')})`,
+    roleTooltip: (games: string, w: number, l: number) => ` ${games} (${pluralize(w, 'win')} | ${pluralize(l, 'loss', 'losses')})`,
 
     // CS
     csEmpty: 'Creep score',
@@ -176,8 +192,8 @@ const EN = {
     objEmpty: 'Objectives',
     objEmptyMessage: "No Summoner's Rift objectives this year yet. Towers don't take themselves.",
     objEyebrow: 'Each game, you helped take down an average of',
-    objectives: (v) => (v === '1' || v === 1 ? '1 objective' : `${v} objectives`),
-    objSubtitle: (total, rift) => <><strong>{total}</strong> across {pluralize(rift, "Summoner's Rift game")}</>,
+    objectives: (v: number | string) => (v === '1' || v === 1 ? '1 objective' : `${v} objectives`),
+    objSubtitle: (total: string, rift: number) => <><strong>{total}</strong> across {pluralize(rift, "Summoner's Rift game")}</>,
     objNames: { voidGrubs: 'Void Grubs', dragons: 'Dragons', towers: 'Towers', inhibitors: 'Inhibitors', atakhan: 'Atakhans', riftHeralds: 'Heralds', barons: 'Barons' },
     objShort: { voidGrubs: 'Grubs', dragons: 'Drakes', towers: 'Towers', inhibitors: 'Inhibs', atakhan: 'Atakhan', riftHeralds: 'Herald', barons: 'Barons' },
     objAria: 'Bubble chart of objectives secured, sized by count',
@@ -187,8 +203,8 @@ const EN = {
     pingsEmptyTitle: 'The strong, silent type',
     pingsEmptyMessage: 'No pings recorded this year. Your team must have loved you.',
     pingsEyebrow: 'You loved to alert your teammates, with a total of',
-    pings: (v) => pluralize(v, 'ping'),
-    pingsSubtitle: (name, pct) => <><strong>"{name}"</strong> was your favorite, at {pct}% of all pings. Let's hope they listened.</>,
+    pings: (v: number) => pluralize(v, 'ping'),
+    pingsSubtitle: (name: string, pct: number) => <><strong>"{name}"</strong> was your favorite, at {pct}% of all pings. Let's hope they listened.</>,
     pingsByType: 'Pings by type',
     pingNames: { 'All In': 'All In', 'Assist Me': 'Assist Me', 'Enemy Missing': 'Enemy Missing', 'Enemy Vision': 'Enemy Vision', 'Get Back': 'Get Back', 'Need Vision': 'Need Vision', 'On My Way': 'On My Way', Push: 'Push' },
 
@@ -196,7 +212,7 @@ const EN = {
     timeEmpty: 'Time on the Rift',
     timeEyebrow: 'In total, you spent',
     timeSubtitle: 'playing League this year.',
-    timeSubtitleLong: (workdays, fullDays) => <>playing League this year. That's <strong>{pluralize(workdays, 'workday')}</strong>, or <strong>{pluralize(fullDays, 'full day')}</strong>, for better or worse.</>,
+    timeSubtitleLong: (workdays: number, fullDays: number) => <>playing League this year. That's <strong>{pluralize(workdays, 'workday')}</strong>, or <strong>{pluralize(fullDays, 'full day')}</strong>, for better or worse.</>,
     timeChart: 'Where some of that time went (hours)',
     timeLabels: ['Dead', "CC'ing others", 'Past the 15 min mark', 'Killing Baron', 'With Baron buff', 'Killing dragons'],
     ranked: 'Ranked',
@@ -213,7 +229,7 @@ const EN = {
     none: 'None',
     hoursPlayed: 'Hours played',
     recentOnly: ' · recent games only',
-    shareImageText: (y) => `My League of Legends ${y}, wrapped. Get yours at riftingwrapped.com #RiftingWrapped`,
+    shareImageText: (y: number | string) => `My League of Legends ${y}, wrapped. Get yours at riftingwrapped.com #RiftingWrapped`,
     myWrapped: 'My Rifting Wrapped',
     imageError: "Couldn't create the image. Try taking a screenshot instead.",
     preparing: 'Preparing…',
@@ -221,10 +237,10 @@ const EN = {
     saveImage: 'Save image',
 
     // Share slide
-    shareTextOwner: (h) => `I spent over ${pluralize(h, 'hour')} on League of Legends this year! #LeagueOfLegends #RiftingWrapped`,
-    shareTextVisitor: (name, h) => `${name} spent over ${pluralize(h, 'hour')} on League of Legends this year! #LeagueOfLegends #RiftingWrapped`,
+    shareTextOwner: (h: number) => `I spent over ${pluralize(h, 'hour')} on League of Legends this year! #LeagueOfLegends #RiftingWrapped`,
+    shareTextVisitor: (name: string, h: number) => `${name} spent over ${pluralize(h, 'hour')} on League of Legends this year! #LeagueOfLegends #RiftingWrapped`,
     shareEyebrow: 'Worth bragging about?',
-    shareEyebrowVisitor: (name) => `Liked ${name}'s recap?`,
+    shareEyebrowVisitor: (name: string) => `Liked ${name}'s recap?`,
     shareTitle: 'Share your Wrapped',
     shareTitleVisitor: 'Your turn',
     shareSubtitle: 'Send your recap to friends, or post it for the world to see.',
@@ -238,35 +254,35 @@ const EN = {
     weeklyCtaText: "This week's games so far, with a new recap every Monday",
     friendLookup: "Want to see a friend's recap?",
     lookThemUp: 'Look them up',
-    previewTitle: (name, y) => `${name}'s Rifting Wrapped ${y}`,
-    previewText: (name, h, capped) => <>{name} spent <strong>{h}</strong> {h === 1 ? 'hour' : 'hours'} on the Rift {capped ? 'in their recent games' : 'this year'}. Check out their top stats.</>,
+    previewTitle: (name: string, y: number | string) => `${name}'s Rifting Wrapped ${y}`,
+    previewText: (name: string, h: number, capped: boolean) => <>{name} spent <strong>{h}</strong> {h === 1 ? 'hour' : 'hours'} on the Rift {capped ? 'in their recent games' : 'this year'}. Check out their top stats.</>,
 
     // Match rows
     queues: {
-        400: 'Normal Draft', 420: 'Ranked Solo', 430: 'Normal Blind', 440: 'Ranked Flex', 450: 'ARAM', 480: 'Swift Play',
+        400: 'Normal Draft', 420: 'Ranked Solo', 430: 'Normal Blind', 440: 'Ranked Flex', 450: 'ARAM', 480: 'Swift Play', 490: 'Quickplay',
         710: 'Ranked 5s', 900: 'URF', 950: 'Doom Bots', 960: 'Doom Bots', 1020: 'One for All', 1700: 'Arena', 1710: 'Arena',
         1750: 'Arena', 1900: 'URF (Special)', 2010: 'Snow ARAM', 2020: 'Pick URF', 2300: 'Brawl', 2400: 'ARAM: Mayhem',
-    },
+    } satisfies Record<QueueId, string>,
 
     // Waiting page
     searching: 'Searching for player',
     gathering: 'Gathering your match history',
     placeInLine: 'Your place in line',
-    ahead: (players, matches) => `${pluralize(players, 'player is', 'players are')} ahead of you (${pluralize(matches, 'match', 'matches')} to go before yours)`,
-    untilReady: (wait) => <> · <strong>{wait}</strong> until your Wrapped is ready</>,
+    ahead: (players: number, matches: number) => `${pluralize(players, 'player is', 'players are')} ahead of you (${pluralize(matches, 'match', 'matches')} to go before yours)`,
+    untilReady: (wait: string) => <> · <strong>{wait}</strong> until your Wrapped is ready</>,
     processing: 'Processing your matches',
-    processed: (done, total) => `${n(done)} / ${n(total)} matches processed`,
-    timeLeft: (wait) => `${wait} left`,
+    processed: (done: number, total: number) => `${n(done)} / ${n(total)} matches processed`,
+    timeLeft: (wait: string) => `${wait} left`,
     waitLessThanMinute: 'less than a minute',
-    waitMinutes: (m) => `about ${m} minutes`,
-    waitHours: (h, m) => `about ${h} hr${m ? ` ${m} min` : ''}`,
+    waitMinutes: (m: number) => `about ${m} minutes`,
+    waitHours: (h: number, m: number) => `about ${h} hr${m ? ` ${m} min` : ''}`,
     queueNote: "You're in the queue! How long it takes depends on how many players joined before you.",
-    capNote: (cap, y) => `Sign-ups are very high right now, so this Wrapped starts from your newest ${cap} games. Older ${y} games aren't included yet.`,
+    capNote: (cap: number, y: number | string) => `Sign-ups are very high right now, so this Wrapped starts from your newest ${cap} games. Older ${y} games aren't included yet.`,
     failedTitle: "We couldn't finish building your Wrapped.",
     failedNote: 'Something went wrong while processing your matches. Please try searching for yourself again in a little while.',
     backToSearch: 'Back to search',
     noNeedToWait: "You don't need to keep this tab open. We can email you when it's ready, or save this link and come back later.",
-    emailDone: (email) => <>Got it! We'll email <strong>{email}</strong> once when your Wrapped is ready, then delete the address.</>,
+    emailDone: (email: string) => <>Got it! We'll email <strong>{email}</strong> once when your Wrapped is ready, then delete the address.</>,
     emailLabel: 'Email address',
     saving: 'Saving…',
     emailMe: 'Email me',
@@ -286,41 +302,41 @@ const EN = {
     nextWeek: 'Next week',
     thisWeekSoFar: 'This week so far',
     lastWeek: 'Last week',
-    weeksAgo: (v) => `${v} weeks ago`,
+    weeksAgo: (v: number) => `${v} weeks ago`,
     weekLoadError: "Couldn't load this week. Please try again in a moment.",
     sinceAria: 'Added since your last visit',
-    sinceLabel: (ago) => `Added since you last checked ${ago}`,
+    sinceLabel: (ago: string) => `Added since you last checked ${ago}`,
     tileGames: 'Games',
     tileWinRate: 'Win rate',
     tileHours: 'Hours',
     tileKda: 'KDA',
     pts: 'pts',
     sameAsLastWeek: 'Same as last week',
-    vsLastWeek: (v) => `${v} vs last week`,
+    vsLastWeek: (v: string) => `${v} vs last week`,
     noGamesLastWeek: 'No games last week',
     gamesByDay: 'Games by day',
     champOfWeek: 'Champion of the week',
-    pctOfWeek: (v) => `${v}% of your week`,
+    pctOfWeek: (v: number) => `${v}% of your week`,
     gameOfWeek: 'Game of the week',
     win: 'Win',
     loss: 'Loss',
     awardsTitle: "This week's awards",
-    seeFullWrapped: (y) => `See your full ${y} Wrapped`,
+    seeFullWrapped: (y: number | string) => `See your full ${y} Wrapped`,
     shareWeek: 'Share this week',
     myWeek: 'My week on the Rift',
-    weekShareText: (games, wr) => `My week on the Rift: ${games}, ${wr}% win rate`,
+    weekShareText: (games: string, wr: number) => `My week on the Rift: ${games}, ${wr}% win rate`,
     weekFootnote: 'Updates hourly. Come back next week to see how you stack up against this one.',
     noGamesYetThisWeek: 'No games yet this week',
     noGamesThisWeek: 'No games this week',
-    keepStreak: (v) => `Play one game by Sunday to keep your ${v}-week streak going.`,
+    keepStreak: (v: number) => `Play one game by Sunday to keep your ${v}-week streak going.`,
     weekFillsIn: 'Your week fills in here as you play. New games show up within the hour.',
     takingBreak: 'Taking a break from the Rift.',
-    yearSoFar: (y) => `${y} so far`,
-    gamesLower: (v) => (v === 1 ? 'game' : 'games'),
+    yearSoFar: (y: number | string) => `${y} so far`,
+    gamesLower: (v: number): string => (v === 1 ? 'game' : 'games'),
     onTheRift: 'on the Rift',
-    weeksInARow: (v) => (v === 1 ? 'week in a row' : 'weeks in a row'),
-    activeWeeks: (v) => (v === 1 ? 'active week' : 'active weeks'),
-    pace: (h, y) => <>On pace for about <strong>{h}</strong> by the end of {y}.</>,
+    weeksInARow: (v: number): string => (v === 1 ? 'week in a row' : 'weeks in a row'),
+    activeWeeks: (v: number): string => (v === 1 ? 'active week' : 'active weeks'),
+    pace: (h: string, y: number | string) => <>On pace for about <strong>{h}</strong> by the end of {y}.</>,
     awards: {
         'pb-week': ['Busiest week of the year', (games, best) => `${games} games beats your previous best of ${best}`],
         'win-streak': ['On a heater', (v) => `${v} wins in a row`],
@@ -330,10 +346,13 @@ const EN = {
         explorer: ['Champion explorer', (v) => `${v} different champions`],
         marathon: ['Marathon', (v) => `a ${v}-minute game`],
         winning: ['Climbing', (v) => `${v}% win rate`],
-    },
+    } satisfies Awards,
 };
 
-const ES = {
+/** Every language has exactly the strings English has. */
+type Strings = typeof EN;
+
+const ES: Strings = {
     locale: 'es-419',
     ratio: (x) => `${x} veces`,
     games: (v) => pluralize(v, 'partida'),
@@ -544,7 +563,7 @@ const ES = {
     previewText: (name, h, capped) => <>{name} pasó <strong>{h}</strong> {h === 1 ? 'hora' : 'horas'} en la Grieta {capped ? 'en sus partidas recientes' : 'este año'}. Mira sus mejores estadísticas.</>,
 
     queues: {
-        400: 'Normal de reclutamiento', 420: 'Clasificatoria solo/dúo', 430: 'Normal a ciegas', 440: 'Clasificatoria flexible', 450: 'ARAM', 480: 'Partida rápida',
+        400: 'Normal de reclutamiento', 420: 'Clasificatoria solo/dúo', 430: 'Normal a ciegas', 440: 'Clasificatoria flexible', 450: 'ARAM', 480: 'Partida rápida', 490: 'Partida rápida',
         710: 'Clasificatoria 5c5', 900: 'URF', 950: 'Bots del Apocalipsis', 960: 'Bots del Apocalipsis', 1020: 'Uno para todos', 1700: 'Arena', 1710: 'Arena',
         1750: 'Arena', 1900: 'URF (especial)', 2010: 'ARAM de nieve', 2020: 'URF a elección', 2300: 'Brawl', 2400: 'ARAM: Caos',
     },
@@ -632,7 +651,7 @@ const ES = {
     },
 };
 
-const PT = {
+const PT: Strings = {
     locale: 'pt-BR',
     ratio: (x) => `${x} vezes`,
     games: (v) => pluralize(v, 'partida'),
@@ -843,7 +862,7 @@ const PT = {
     previewText: (name, h, capped) => <>{name} passou <strong>{h}</strong> {h === 1 ? 'hora' : 'horas'} em Summoner's Rift {capped ? 'nas partidas recentes' : 'este ano'}. Confira as principais estatísticas.</>,
 
     queues: {
-        400: 'Normal Alternada', 420: 'Ranqueada Solo/Duo', 430: 'Normal às Cegas', 440: 'Ranqueada Flexível', 450: 'ARAM', 480: 'Partida Rápida',
+        400: 'Normal Alternada', 420: 'Ranqueada Solo/Duo', 430: 'Normal às Cegas', 440: 'Ranqueada Flexível', 450: 'ARAM', 480: 'Partida Rápida', 490: 'Partida Rápida',
         710: 'Ranqueada 5x5', 900: 'URF', 950: 'Bots do Juízo Final', 960: 'Bots do Juízo Final', 1020: 'Um por Todos', 1700: 'Arena', 1710: 'Arena',
         1750: 'Arena', 1900: 'URF (especial)', 2010: 'ARAM na neve', 2020: 'URF com escolha', 2300: 'Brawl', 2400: 'ARAM: Caos',
     },
@@ -931,7 +950,7 @@ const PT = {
     },
 };
 
-const VI = {
+const VI: Strings = {
     locale: 'vi',
     ratio: (x) => `${x} lần`,
     games: (v) => `${n(v)} trận`,
@@ -1142,7 +1161,7 @@ const VI = {
     previewText: (name, h, capped) => <>{name} đã chơi <strong>{h}</strong> giờ {capped ? 'trong các trận gần đây' : 'trong năm nay'}. Xem các chỉ số nổi bật.</>,
 
     queues: {
-        400: 'Thường cấm chọn', 420: 'Xếp hạng đơn/đôi', 430: 'Thường chọn ẩn', 440: 'Xếp hạng linh hoạt', 450: 'ARAM', 480: 'Đấu nhanh',
+        400: 'Thường cấm chọn', 420: 'Xếp hạng đơn/đôi', 430: 'Thường chọn ẩn', 440: 'Xếp hạng linh hoạt', 450: 'ARAM', 480: 'Đấu nhanh', 490: 'Đấu nhanh',
         710: 'Xếp hạng 5v5', 900: 'URF', 950: 'Đấu máy tận thế', 960: 'Đấu máy tận thế', 1020: 'Một cho tất cả', 1700: 'Đấu trường', 1710: 'Đấu trường',
         1750: 'Đấu trường', 1900: 'URF (đặc biệt)', 2010: 'ARAM tuyết', 2020: 'URF chọn tướng', 2300: 'Brawl', 2400: 'ARAM: Hỗn loạn',
     },
@@ -1230,7 +1249,7 @@ const VI = {
     },
 };
 
-const KO = {
+const KO: Strings = {
     locale: 'ko',
     ratio: (x) => `${x}배`,
     games: (v) => `${n(v)}게임`,
@@ -1442,7 +1461,7 @@ const KO = {
     previewText: (name, h, capped) => <>{name}님은 {capped ? '최근 게임에서' : '올해'} 협곡에서 <strong>{h}</strong>시간을 보냈어요. 주요 기록을 확인해 보세요.</>,
 
     queues: {
-        400: '일반 (드래프트)', 420: '솔로 랭크', 430: '일반 (블라인드)', 440: '자유 랭크', 450: '칼바람 나락', 480: '빠른 대전',
+        400: '일반 (드래프트)', 420: '솔로 랭크', 430: '일반 (블라인드)', 440: '자유 랭크', 450: '칼바람 나락', 480: '빠른 대전', 490: '빠른 대전',
         710: '랭크 5:5', 900: 'U.R.F.', 950: '파멸의 봇', 960: '파멸의 봇', 1020: '단일 챔피언', 1700: '아레나', 1710: '아레나',
         1750: '아레나', 1900: 'U.R.F. (특별)', 2010: '눈꽃 칼바람', 2020: '선택 U.R.F.', 2300: '난투', 2400: '칼바람: 대혼돈',
     },
@@ -1530,8 +1549,6 @@ const KO = {
     },
 };
 
-export const STAT_TEXT = { en: EN, es: ES, pt: PT, vi: VI, ko: KO };
-
 const CANONICAL_IDS = Object.fromEntries(Object.keys(CHAMPION_NAMES.en).map((id) => [id.toLowerCase(), id]));
 
 /**
@@ -1539,39 +1556,51 @@ const CANONICAL_IDS = Object.fromEntries(Object.keys(CHAMPION_NAMES.en).map((id)
  * a few ("FiddleSticks" in matches, "Fiddlesticks" in Data Dragon's names and
  * images). Unknown IDs come back as they are.
  */
-export function championId(id) {
+export function championId(id: string): string {
     return CANONICAL_IDS[String(id).toLowerCase()] || id;
 }
 
-// A champion newer than championNames.json shows its ID until the next build regenerates it.
-for (const [lang, t] of Object.entries(STAT_TEXT)) {
-    t.lang = lang;
-    t.champ = (id) => {
-        const key = championId(id);
-        return CHAMPION_NAMES[lang]?.[key] || CHAMPION_NAMES.en[key] || id;
+export interface StatText extends Strings {
+    lang: Lang;
+    /** A champion's name from Riot's ID. */
+    champ: (id: string) => string;
+}
+
+function forLang(lang: Lang, strings: Strings): StatText {
+    return {
+        ...strings,
+        lang,
+        // A champion newer than championNames.json shows its ID until the next build regenerates it.
+        champ: (id) => {
+            const key = championId(id);
+            return CHAMPION_NAMES[lang][key] || CHAMPION_NAMES.en[key] || id;
+        },
     };
 }
+
+export const STAT_TEXT: Record<Lang, StatText> = {
+    en: forLang('en', EN),
+    es: forLang('es', ES),
+    pt: forLang('pt', PT),
+    vi: forLang('vi', VI),
+    ko: forLang('ko', KO),
+};
 
 /** Every champion ID we have a name for, so the roster can count them without a download. */
 export const CHAMPION_IDS = Object.keys(CHAMPION_NAMES.en);
 
-/** The stat text for `lang`. */
-export function statText(lang) {
-    return STAT_TEXT[lang] || EN;
-}
-
 /** The stat text in the viewer's language (see usePageLang). */
 export function useStatText() {
-    return statText(usePageLang());
+    return STAT_TEXT[usePageLang()];
 }
 
 /** Short month names in this language: "Jan", "ene", "1월"... */
-export function monthNames(t) {
+export function monthNames(t: StatText) {
     return Array.from({ length: 12 }, (_, i) => new Date(2024, i, 1).toLocaleDateString(t.locale, { month: 'short' }));
 }
 
 /** Short weekday names, Monday first. */
-export function weekdayNames(t) {
+export function weekdayNames(t: StatText) {
     // 2024-01-01 was a Monday.
     return Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(t.locale, { weekday: 'short' }));
 }

@@ -1,6 +1,6 @@
 // Small badges for the week, worked out from the /weekly payload. Each is
 // { id, args }: the page words it in the viewer's language with
-// t.awards[id] (resources/statText.jsx), passing `args` to its detail line.
+// t.awards[id] (resources/statText.tsx), passing `args` to its detail line.
 // Kept separate from the page so they're easy to add to and to test.
 
 const MIN_GAMES_FOR_SHARE = 5;

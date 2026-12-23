@@ -1,7 +1,7 @@
 import { Bar } from 'react-chartjs-2';
 
 import { rankedBarData, rankedBarOptions, valueLabelPlugin } from './ChampGraph.jsx';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 /** Where some of the player's hours went, largest first. (Was a 7-slice
  *  doughnut whose slices were too similar in colour and size to read.) */

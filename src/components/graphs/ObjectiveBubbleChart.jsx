@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 
 import { theme } from '../../resources/theme.ts';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 // Drawn in this order. Names come from statText (t.objNames, and t.objShort
 // for bubbles too small to fit the full name, like the summary card on phones).

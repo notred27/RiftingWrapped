@@ -2,7 +2,7 @@ import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
 
 import { theme } from './chartTheme.js';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 ChartJS.register(Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 

@@ -9,7 +9,7 @@ import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
 import './KDAsection.css'
 import { formatHours, formatOne } from '../../resources/format.ts';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 function formatTimeDead(seconds, t) {
     const minutes = Math.round(seconds / 60);

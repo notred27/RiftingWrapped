@@ -1,4 +1,4 @@
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 export default function UserIntroFallback({ year }) {
     const t = useStatText();
     return (

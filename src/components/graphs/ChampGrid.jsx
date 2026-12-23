@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect, useMemo } from 'react';
 import './ChampGrid.css';
-import { championId, useStatText } from '../../resources/statText.jsx';
+import { championId, useStatText } from '../../resources/statText.tsx';
 
 export default function ChampGrid({
   allChampions = [],

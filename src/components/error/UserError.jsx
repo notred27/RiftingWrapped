@@ -1,4 +1,4 @@
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 export default function UserError({ error }) {
     const t = useStatText();
     const message = error?.message || "Unknown error";

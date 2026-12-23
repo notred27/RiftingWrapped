@@ -1,5 +1,5 @@
 import EmptySlide from '../layout/EmptySlide.jsx';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 /**
  * Per-slide error fallback. The API answers 404/422 when a player simply has no

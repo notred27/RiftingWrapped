@@ -4,7 +4,7 @@ import ErrorBoundary from '../error/ErrorBoundary.jsx';
 import StatDisplayError from '../error/StatDisplayError.jsx';
 import { trackEvent } from '../../resources/analytics.ts';
 import './SlideDeck.css';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 // Fraction of the deck's width, on each side, that counts as a "tap to navigate" zone.
 const TAP_ZONE_FRACTION = 0.3;

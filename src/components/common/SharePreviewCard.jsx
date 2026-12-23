@@ -1,6 +1,6 @@
 import './SharePreviewCard.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 const SharePreviewCard = ({ username, hoursPlayed, champName, shareUrl, matchCap, year = WRAP_YEAR, style }) => {
   const t = useStatText();

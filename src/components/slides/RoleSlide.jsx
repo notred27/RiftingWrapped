@@ -6,7 +6,7 @@ import StatCard from '../layout/StatCard.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
 
 import './LaneSection.css';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 
 export default function RoleSlide({ puuid }) {

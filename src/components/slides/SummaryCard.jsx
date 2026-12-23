@@ -12,7 +12,7 @@ import ObjectiveBubbleChart from "../graphs/ObjectiveBubbleChart.jsx"
 import SaveCardImage from "../common/SaveCardImage.jsx"
 import EmptySlide from "../layout/EmptySlide.jsx"
 import { trackEvent } from "../../resources/analytics.ts"
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 export default function SummaryCard({ year, visitor = false }) {
     const { champ, user, role, combatTotals, timeBreakdownStats, objectives, pings } = useStatsResources();

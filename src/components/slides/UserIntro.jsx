@@ -6,7 +6,7 @@ import { trackEvent } from "../../resources/analytics.ts";
 import './styles.css'
 import StatCard from "../layout/StatCard.jsx";
 import { NextSlide } from "../layout/SlideDeck.jsx";
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 /**
  * `waiting`: the player is still being processed, so there's no deck to swipe yet.

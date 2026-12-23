@@ -3,7 +3,7 @@ import { Chart as ChartJS, Tooltip, BarElement, CategoryScale, LinearScale } fro
 
 import { theme } from './chartTheme.js';
 import { highlightColors } from '../../resources/theme.ts';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 ChartJS.register(Tooltip, BarElement, CategoryScale, LinearScale);
 

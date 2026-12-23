@@ -1,4 +1,4 @@
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 /**
  * Shown in place of a slide when the player doesn't have the data it needs
  * (e.g. no ranked games, no pings), instead of rendering NaN / undefined or

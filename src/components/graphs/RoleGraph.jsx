@@ -10,7 +10,7 @@ import {
 
 import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, ROLE_ORDER } from '../../resources/roles.ts';
 import { theme } from './chartTheme.js';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale);
 

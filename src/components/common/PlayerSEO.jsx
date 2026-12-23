@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Helmet } from 'react-helmet-async';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 import ErrorBoundary from '../error/ErrorBoundary.jsx';
 

@@ -6,7 +6,7 @@ import StatGrid from '../layout/StatGrid.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
 
 import './styles.css'
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 
 const CalanderGraph = lazy(() => import('./../graphs/CalanderGraph.jsx'));

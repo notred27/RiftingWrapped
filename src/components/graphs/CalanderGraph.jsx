@@ -1,4 +1,4 @@
-import { monthNames, useStatText } from '../../resources/statText.jsx';
+import { monthNames, useStatText } from '../../resources/statText.tsx';
 
 /**
  * Days played per month. Same "highlight the top one" treatment as the other

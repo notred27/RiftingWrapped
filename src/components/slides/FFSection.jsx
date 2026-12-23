@@ -8,7 +8,7 @@ import FFGraph from "../graphs/FFGraph.jsx";
 
 import './styles.css'
 import { formatHours } from '../../resources/format.ts';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 export default function FFSection() {
     const { forfeit } = useStatsResources();

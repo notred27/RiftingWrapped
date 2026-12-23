@@ -9,7 +9,7 @@ import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
 import './KDAsection.css';
 import { formatOne } from '../../resources/format.ts';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 export default function KillsSlide({ puuid }) {
     const { highestKillGames, combatTotals } = useStatsResources();

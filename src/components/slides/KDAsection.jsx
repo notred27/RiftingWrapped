@@ -6,7 +6,7 @@ import EmptySlide from '../layout/EmptySlide.jsx';
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
 import './KDAsection.css'
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 const pct = (part, whole) => (whole > 0 ? Math.round(part / whole * 1000) / 10 : 0);
 

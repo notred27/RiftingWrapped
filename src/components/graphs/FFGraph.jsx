@@ -1,7 +1,7 @@
 import { Bar } from 'react-chartjs-2';
 
 import { rankedBarData, rankedBarOptions, valueLabelPlugin } from './ChampGraph.jsx';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 export default function FFGraph({ youFFd, enemiesFFd }) {
     const t = useStatText();

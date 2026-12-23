@@ -1,5 +1,5 @@
 import './CoverageNote.css';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 /**
  * Says so when a player's stats don't cover the whole year: while sign-ups are

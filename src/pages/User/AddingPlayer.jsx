@@ -15,7 +15,7 @@ import { clearCached } from '../../resources/fetchCached.ts';
 import './PlayerStats.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 import { KOFI_URL } from '../../resources/kofi.ts';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 const POLL_INTERVAL_MS = 2000;
 // Processing can take hours or days, so poll less often after a while.

@@ -8,7 +8,7 @@ import {
 } from 'chart.js';
 
 import { theme } from './chartTheme.js';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 ChartJS.register(BarElement, Tooltip, CategoryScale, LinearScale);
 

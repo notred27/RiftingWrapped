@@ -3,7 +3,7 @@ import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 import ObjectiveBubbleChart from './../graphs/ObjectiveBubbleChart.jsx';
 import StatCard from '../layout/StatCard.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
-import { useStatText } from '../../resources/statText.jsx';
+import { useStatText } from '../../resources/statText.tsx';
 
 
 export default function ObjectiveSlide() {

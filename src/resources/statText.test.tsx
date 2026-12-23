@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, test } from 'vitest';
 
-import { LOCALES, isStatPage, pageLang, preferredLang } from './locales.tsx';
-import { CHAMPION_IDS, STAT_TEXT, championId, monthNames, weekdayNames } from './statText.jsx';
+import { LANGS, isStatPage, pageLang, preferredLang } from './locales.tsx';
+import { CHAMPION_IDS, STAT_TEXT, championId, monthNames, weekdayNames } from './statText.tsx';
 
 /** Every key, nested ones too ("awards.kills", "roles.Top"). */
-function keys(obj, prefix = '') {
+function keys(obj: object, prefix = ''): string[] {
     return Object.entries(obj).flatMap(([k, v]) => (
         v && typeof v === 'object' && !Array.isArray(v) && !v.$$typeof ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]
     )).sort();
@@ -14,15 +14,15 @@ function keys(obj, prefix = '') {
 describe('stat page text', () => {
     it('has every string in every language', () => {
         const en = keys(STAT_TEXT.en);
-        for (const lang of Object.keys(LOCALES)) expect(keys(STAT_TEXT[lang]), lang).toEqual(en);
+        for (const lang of LANGS) expect(keys(STAT_TEXT[lang]), lang).toEqual(en);
     });
 
     it('has six time labels and every award in each language', () => {
-        for (const lang of Object.keys(LOCALES)) {
+        for (const lang of LANGS) {
             expect(STAT_TEXT[lang].timeLabels, lang).toHaveLength(6);
             for (const [title, detail] of Object.values(STAT_TEXT[lang].awards)) {
                 expect(typeof title).toBe('string');
-                expect(typeof detail(3, 5, 'Ahri')).toBe('string');
+                expect(typeof (detail as (...args: unknown[]) => unknown)(3, 5, 'Ahri')).toBe('string');
             }
         }
     });
@@ -64,7 +64,7 @@ describe('stat page language', () => {
         expect(preferredLang()).toBe('ko');
         expect(pageLang('/player/abc')).toBe('ko');
         localStorage.removeItem('rw-lang');
-        delete navigator.languages;
+        Reflect.deleteProperty(navigator, 'languages');
         if (original) Object.defineProperty(Navigator.prototype, 'languages', original);
     });
 });
