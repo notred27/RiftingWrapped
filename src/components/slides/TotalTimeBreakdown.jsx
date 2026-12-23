@@ -9,11 +9,7 @@ import StatCard from "../layout/StatCard.jsx";
 import { useStatText } from '../../resources/statText.jsx';
 
 
-/**
- * Last slide. For the player themselves it's "share your Wrapped"; for a
- * friend who arrived from a shared link (`isOwner` false) it leads with
- * "make your own" instead, which is how shared links turn into new sign-ups.
- */
+/** Last slide: "share your Wrapped" for the player, "make your own" for a visitor. */
 export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
     const { cardPreview, timeBreakdownStats } = useStatsResources();
     const cardInfo = cardPreview.read();
@@ -24,8 +20,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
 
 
 
-    // Served by the API's share page (proxied through the site's domain), which
-    // gives Discord/X/etc. a preview image of these stats, then redirects here.
+    // The API's share page: link preview, then a redirect here.
     const shareUrl = `https://www.riftingwrapped.com/s/${year}/${puuid}` + (t.lang === 'en' ? '' : `/${t.lang}`); // preview text in the sharer's language
     const shareText = isOwner
         ? t.shareTextOwner(totalTime)
@@ -39,7 +34,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
         try {
             await navigator.share({ title: t.myWrapped, text: shareText, url: shareUrl });
         } catch {
-            // User dismissed the share sheet - nothing to do.
+            // Share sheet dismissed.
         }
     };
 
@@ -80,7 +75,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
                 />
             }
         >
-            {/* stopPropagation: taps here must not also trigger the deck's edge-tap navigation */}
+            {/* stopPropagation: keeps taps from changing slide */}
             <div className="share-actions" onClick={(e) => e.stopPropagation()}>
                 <div className="share-actions__primary">
                     {!isOwner &&
@@ -98,8 +93,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
                     </button>
                 </div>
 
-                {/* Buttons, not links: Analytics records where an outside link
-                    leads, and these addresses carry the player ID. */}
+                {/* Buttons, not links: Analytics records link addresses, and these carry the player ID. */}
                 {isOwner && <div className="share-actions__networks">
                     {networks.map(n => (
                         <button
@@ -113,7 +107,6 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }) {
                     ))}
                 </div>}
 
-                {/* The recap that keeps changing: a reason to come back after the year's Wrapped. */}
                 {isOwner &&
                     <Link
                         className="weekly-cta"

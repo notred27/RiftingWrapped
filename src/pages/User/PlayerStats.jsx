@@ -52,9 +52,7 @@ function PlayerStats() {
 	const fromShare = searchParams.get('from') === 'share';
 	const fromReadyEmail = searchParams.get('utm_source') === 'ready_email';
 
-	// The player themselves, or a friend following a shared link? Owners are
-	// remembered when they search for themselves (and when they open the
-	// "your Wrapped is ready" email, possibly on another device).
+	// The ready email may open on a device that doesn't know its owner yet.
 	const isOwner = useMemo(() => {
 		if (fromReadyEmail) rememberMyPlayer(puuid);
 		return isMyPlayer(puuid);
@@ -92,8 +90,6 @@ function PlayerStats() {
 
 							<LaneSection puuid={puuid} />
 							<TimeSpentSlide puuid = {puuid} />
-							{/* Summary first, then the ask to share: people see the payoff
-							    before being asked to post it. */}
 							<SummaryCard year={year} visitor={!isOwner} />
 
 							<TotalTimeBreakdown puuid={puuid} year={year} isOwner={isOwner} />

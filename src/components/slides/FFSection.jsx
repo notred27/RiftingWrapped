@@ -22,9 +22,7 @@ export default function FFSection() {
     const youFFd = ffData.numSurrenders - ffData.numSurrendersWon;
     const enemiesFFd = ffData.numSurrendersWon;
 
-    // Estimate time saved: surrendered games vs. your average full-length game.
-    // This can come out negative (surrendered games that still ran long), in
-    // which case the tile is left out rather than showing "-2.49 hrs".
+    // Surrendered games vs. an average full-length one. Can be negative; the tile is then left out.
     const fullGames = ffData.numGames - ffData.numSurrenders;
     const avgFullGame = fullGames > 0 ? ffData.totalNonSurrenderTime / fullGames : 0;
     const hoursSaved = (avgFullGame * ffData.numSurrenders - ffData.totalSurrenderTime) / 3600;

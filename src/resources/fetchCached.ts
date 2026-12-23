@@ -1,12 +1,11 @@
 import { HttpError } from './HttpError.ts';
 
-/** GET `url` as JSON, kept in local storage under `key`. `T` is trusted, not checked: use the route's type from types/api.ts. */
+/** GET `url` as JSON, cached in local storage. `T` is trusted, not checked. */
 export async function fetchCached<T>(url: string, key: string, ttl = 30 * 60 * 1000): Promise<T> {
 	let cached: { data: T; timestamp: number } | null = null;
 	try {
 		cached = JSON.parse(localStorage.getItem(key) || 'null');
 	} catch (e) {
-		// corrupted cache or storage unavailable: drop it
 		console.warn('fetchCached: bad cache for', key, e);
 		forget(key);
 		cached = null;
@@ -23,21 +22,19 @@ export async function fetchCached<T>(url: string, key: string, ttl = 30 * 60 * 1
 		return Promise.resolve(cached.data);
 	}
 
-	// Start the fetch immediately and return the promise
 	return fetch(url)
 		.then((res) => {
 			if (!res.ok) throw new HttpError(res.status);
 			return res.json() as Promise<T>;
 		})
 		.then((data) => {
-			// ensure data is cacheable (arrays/objects)
 			const isNonEmptyArray = Array.isArray(data) && data.length > 0;
 			const isObject = data && typeof data === 'object' && !Array.isArray(data);
 			if (isNonEmptyArray || isObject) {
 				try {
 					localStorage.setItem(key, JSON.stringify({ data, timestamp: now }));
 				} catch {
-					// storage full or blocked: the data is still good, just not cached
+					// storage full or blocked: just not cached
 				}
 			} else {
 				forget(key);
@@ -50,21 +47,17 @@ function forget(key: string) {
 	try {
 		localStorage.removeItem(key);
 	} catch {
-		// storage unavailable - nothing to remove
+		// storage unavailable
 	}
 }
 
-/**
- * Drop every cached response whose key mentions `fragment` (e.g. a puuid).
- * Used when a player's Wrapped finishes processing, so numbers cached while
- * it was still in progress aren't shown as their final stats.
- */
+/** Drop every cached response whose key contains `fragment` (e.g. a puuid). */
 export function clearCached(fragment: string) {
 	try {
 		for (const key of Object.keys(localStorage)) {
 			if (key.includes(fragment)) localStorage.removeItem(key);
 		}
 	} catch {
-		// storage unavailable (private mode etc.) - nothing cached to clear
+		// storage unavailable
 	}
 }

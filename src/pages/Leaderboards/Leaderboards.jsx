@@ -15,7 +15,7 @@ import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 const CACHE_MS = 10 * 60 * 1000;
-export const BOARD_NAME_MAX = 40;     // as the API's BOARD_NAME_MAX      // the API rebuilds boards every 10 minutes
+export const BOARD_NAME_MAX = 40;     // as the API's BOARD_NAME_MAX
 
 const PERIODS = [
     { id: 'week', label: 'This week' },
@@ -30,7 +30,7 @@ const BOARDS = [
     { id: 'kda', title: 'Best KDA', value: (p) => p.kda.toFixed(2), rate: true },
 ];
 
-/** The week/year choice, kept in the URL (?period=week) so links keep it. */
+/** The week/year choice, kept in the URL. */
 export function usePeriod() {
     const [params, setParams] = useSearchParams();
     const period = params.get('period') === 'week' ? 'week' : 'year';
@@ -38,7 +38,6 @@ export function usePeriod() {
     return [period, setPeriod];
 }
 
-/** Query string for an API call for `period`. */
 export function periodQuery(period) {
     return period === 'year' ? `period=year&year=${WRAP_YEAR}` : 'period=week';
 }
@@ -120,7 +119,7 @@ export function BoardGrid({ data, period }) {
     );
 }
 
-/** The signed-in player's friends boards, from the API (/me). null while loading. */
+/** The signed-in player's friends boards. null while loading. */
 function useMyBoards(session) {
     const [state, setState] = useState({ token: null, boards: null, error: null });
     const token = session?.token ?? null;
@@ -155,7 +154,6 @@ function FriendsBoards() {
         setCreating(true);
         setError(null);
         try {
-            // You're its owner and first member: the API takes both from your sign-in.
             const res = await authFetch('/boards', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -183,7 +181,7 @@ function FriendsBoards() {
                 {!session && riotSignInEnabled && <RiotSignInButton placement="leaderboards" options={{ returnTo: '/leaderboards' }} />}
             </div>
             {session && (
-                // Never navigates; the action keeps the typed name out of Analytics' form events.
+                // Never navigates; keeps the typed name out of Analytics' form events.
                 <form className="lb-create" action="/leaderboards" onSubmit={createBoard}>
                     <input
                         className="lb-create__name"

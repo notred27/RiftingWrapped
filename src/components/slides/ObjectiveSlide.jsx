@@ -11,8 +11,6 @@ export default function ObjectiveSlide() {
 
     const roleArr = role.read()
     const t = useStatText();
-    // Copy rather than mutate: these objects come from the shared resource cache,
-    // so writing to them leaks into every other slide that reads the same data.
     const { _id, numGames: _numGames, ...objectiveCounts } = objectives.read()[0] ?? {};
     const riftGames = roleArr.filter(r => r._id !== "").reduce((sum, r) => sum + r.count, 0);
 

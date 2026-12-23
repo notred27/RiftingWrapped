@@ -1,9 +1,8 @@
 /**
- * What the Flask API (backend/flask/app.py) sends back. Nothing checks these
- * against the API, so change them in the same PR as the route they describe.
+ * What the Flask API (backend/flask/app.py) returns. Not checked against it:
+ * change both in the same PR.
  *
- * Stats grouped over all of a player's matches come as a list of one row, or an
- * empty list when they have no matches: read them as `rows[0]` and handle undefined.
+ * Year totals come as a list of one row, or an empty list for a player with no matches.
  */
 
 /** Flask writes stored dates like "Sat, 30 May 2026 07:07:01 GMT". */
@@ -11,7 +10,7 @@ export type HttpDate = string;
 /** "2026-12-14T00:00:00+00:00" */
 export type IsoDate = string;
 
-/** The body of any failed request. `code` and `retryAfter` only come with some sign-up errors. */
+/** Any failed request. `code` and `retryAfter` only come with some sign-up errors. */
 export interface ApiErrorBody {
     error: string;
     message: string;
@@ -32,7 +31,7 @@ export interface Player {
     region: string;
     status: PlayerStatus;
     level?: number | null;
-    /** Image URL. Missing or null if Data Dragon was down at sign-up. */
+    /** Missing or null if Data Dragon was down at sign-up. */
     icon?: string | null;
     totalMatches?: number;
     processedMatches?: number;
@@ -46,7 +45,6 @@ export interface Player {
     name_seen_at?: HttpDate;
 }
 
-/** A player as listed on boards. */
 export type PlayerRef = Pick<Player, 'puuid' | 'displayName' | 'tag' | 'region' | 'icon'>;
 
 /** GET /users/search */
@@ -88,7 +86,7 @@ export type NotifyResponse = { ready: true } | { subscribed: true };
 export interface RegisteredPlayer {
     puuid: string;
     region: string;
-    /** The region that was picked, when the account turned out to be on another. */
+    /** The region picked, if the API corrected it. */
     corrected_from: string | null;
     status: 'starting';
     matched_count: number;
@@ -114,11 +112,11 @@ export type RiotSignInResponse = (RegisteredPlayer | ExistingPlayerBody) & {
 
 // ---- Wrapped stats ----
 
-/** Riot's position. "" for modes without one, such as ARAM. */
+/** "" for modes without positions, such as ARAM. */
 export type Position = 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'UTILITY' | '';
 
 export interface MatchStats {
-    /** Riot's champion ID ("MonkeyKing"), not the name people see. */
+    /** Riot's ID ("MonkeyKing"), not the display name. */
     champion: string;
     kills: number;
     deaths: number;
@@ -146,7 +144,7 @@ export interface MatchStats {
         | 'getBackPings' | 'needVisionPings' | 'onMyWayPings' | 'pushPings',
         number
     > & {
-        /** No longer stored; only on games that kept it. */
+        /** Only on older games. */
         commandPings?: number;
     };
     epicMonsters: Record<'barons' | 'dragons' | 'riftHeralds' | 'voidGrubs' | 'atakhan', number>;
@@ -290,7 +288,7 @@ export interface KdaExtremes {
     worstKDA: Match | NoMatch;
 }
 
-/** The stats behind a Wrapped, by their key in /summary. Each also has its own route. */
+/** By key in /summary. Each also has its own route. */
 export interface SummaryStats {
     date: MonthlyGames[];
     forfeit: ForfeitStats[];
@@ -314,7 +312,7 @@ export interface SummaryStats {
     kda: KdaExtremes;
 }
 
-/** Sent in place of a stat that failed, or that the player has no data for. */
+/** Sent in place of a stat that failed or has no data. */
 export interface SummaryPartError {
     __error__: { status: number; message: string };
 }
@@ -420,7 +418,6 @@ export interface Me {
         /** Whether the signed-in player owns it. */
         owner: boolean;
         count: number;
-        /** The first few members. */
         names: string[];
     }[];
 }

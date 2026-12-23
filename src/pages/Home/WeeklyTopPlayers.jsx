@@ -7,8 +7,7 @@ import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 const SHOWN = 5;
 
-// Home's "Most games this week" panel. Same request and cache key as the
-// leaderboards page's week view, so opening one warms the other.
+// Same cache key as the leaderboards page's week view, so opening one warms the other.
 export default function WeeklyTopPlayers() {
     const [players, setPlayers] = useState(null);
     const [failed, setFailed] = useState(false);
@@ -26,11 +25,10 @@ export default function WeeklyTopPlayers() {
         return () => { cancelled = true; };
     }, []);
 
-    if (failed) return null;    // the search is the page's job; don't show a broken panel next to it
+    if (failed) return null;
 
     return (
         <aside className="hero-lb" aria-labelledby="hero-lb-title">
-            {/* Two columns on desktop (intro and footer left, list right); one column on phones, list in the middle. */}
             <div className="hero-lb__head">
                 <h2 id="hero-lb-title">Most games this week</h2>
                 <p className="hero-lb__desc">Who's played the most games since Monday, updated every 10 minutes.</p>

@@ -20,7 +20,7 @@ function show(read: (r: StatsResources) => unknown) {
 
 beforeEach(() => {
 	localStorage.clear();
-	vi.spyOn(console, 'error').mockImplementation(() => {});     // React logs what the boundary catches
+	vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 afterEach(() => vi.restoreAllMocks());
 

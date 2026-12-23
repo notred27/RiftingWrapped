@@ -10,8 +10,6 @@ export default function LaneSection() {
     const { pings } = useStatsResources();
     const t = useStatText();
 
-    // Copy rather than delete off the cached object - this data is shared with
-    // every other slide that reads `pings`.
     const { 'Command Ping': _commandPing, ...pingArr } = pings.read()[0] ?? {};
 
     const totalPings = Object.values(pingArr).reduce((sum, count) => sum + (parseInt(count, 10) || 0), 0);

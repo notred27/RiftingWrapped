@@ -11,7 +11,7 @@
     "noEmit": true,
     "skipLibCheck": true,
 
-    // Files still in JS can be imported but aren't checked. Remove once src/ is all TS.
+    // Remove once src/ is all TS.
     "allowJs": true,
     "checkJs": false,
 

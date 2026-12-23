@@ -1,4 +1,4 @@
-/** A failed API response. `status` lets a page tell "not found" or "no data" from a real failure. */
+/** A failed API response. */
 export class HttpError extends Error {
     status: number;
 

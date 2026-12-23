@@ -32,8 +32,7 @@ export default function SummaryCard({ year, visitor = false }) {
     const topRole = roleArr[0];
 
     const combatStats = combatTotals.read()[0];
-    // Overall record across every game this year (wins are split by KDA in
-    // matchTotals: positive-KDA wins + negative-KDA wins).
+    // Despite the names, these are win counts, split by KDA.
     const totalGames = combatStats?.numGames ?? 0;
     const totalWins = (combatStats?.positiveWR ?? 0) + (combatStats?.negativeWR ?? 0);
     const winRate = totalGames ? Math.round((totalWins / totalGames) * 100) : 0;
@@ -98,8 +97,6 @@ export default function SummaryCard({ year, visitor = false }) {
                     <div id="role-stats" className="stat-card">
                         <div className="stat-label">{t.favoriteRole}</div>
                         <div className="role-stats__body">
-                            {/* The donut's centre already names the top role, so
-                                underneath is the overall record rather than the role again. */}
                             {topRole?.games
                                 ? <div className="role-stats__donut"><RoleGraph roles={roleArr} /></div>
                                 : <div className="stat-number">{t.noLane}</div>}
@@ -146,13 +143,13 @@ export default function SummaryCard({ year, visitor = false }) {
 
                 <div className="card-footer">
                     <img src="/favicon-32x32.png" alt="logo" style={{ height: "16px", width: "16px", paddingBottom: "var(--space-1)" }} />
-                    {/* The saved image travels without the deck's note. */}
+                    {/* Repeated here because the saved image leaves out the deck's note. */}
                     <div>riftingwrapped.com{userInfo.matchCap ? t.recentOnly : ''}</div>
                 </div>
             </div>
 
             <SaveCardImage targetRef={cardRef} username={userInfo.displayName} year={year} />
-            {/* stopPropagation: a tap here must not also trigger the deck's edge-tap navigation */}
+            {/* stopPropagation: keeps taps from changing slide */}
             <Link className="intro-link" to={`/player/${userInfo.puuid}/week`} onClick={(e) => { e.stopPropagation(); trackEvent('weekly_cta_click', { from: 'summary_slide', owner: !visitor }); }}>
                 {visitor ? t.seeTheirWeekLink(userInfo.displayName) : t.seeYourWeekLink}
             </Link>

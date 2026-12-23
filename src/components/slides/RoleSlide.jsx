@@ -23,7 +23,6 @@ export default function RoleSlide({ puuid }) {
     return (
         <StatCard
             eyebrow={t.roleEyebrow}
-            /* Title takes the lane's donut color so the slide's one fact reads in one color. */
             title={<span style={{ color: ROLE_COLORS[playedRoles[0].label] }}>{t.roles[playedRoles[0].label]}</span>}
             subtitle={t.roleSubtitle}
         >

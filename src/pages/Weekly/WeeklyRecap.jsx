@@ -75,9 +75,8 @@ function useWeeklyRecap(puuid, weeksAgo) {
 	return state.key === key ? state : { recap: null, error: null };
 }
 
-// "Since your last visit" is worked out once per page load, then the visit is
-// recorded - so moving between weeks (or a StrictMode double effect) doesn't
-// compare the player against the snapshot this same visit just wrote.
+// Worked out once per page load: the visit is recorded straight after, so a second
+// run would compare the player with this same visit.
 const sinceThisLoad = new Map();
 function sinceLastVisit(puuid, recap) {
 	if (!sinceThisLoad.has(puuid)) {
@@ -164,7 +163,7 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 		<>
 			{since && recap.isCurrentWeek && (
 				<section className="wk-since" aria-label={t.sinceAria}>
-					{/* "Added", not "played": a backfill or late processing can add older games. */}
+					{/* "Added", not "played": a backfill can add older games. */}
 					<span className="wk-since__label">{t.sinceLabel(timeAgo(since.at, t))}</span>
 					<span className="wk-since__stats">
 						+{t.games(since.games)} · +{hours(since.seconds, t)} · +{t.wins(since.wins)}
@@ -226,14 +225,11 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 	);
 }
 
-/**
- * Shares /s/week/<puuid>/<Monday>, which Amplify proxies to the API's share page:
- * a link preview with this week's numbers, then this week's recap.
- */
+/** Shares /s/week/<puuid>/<Monday>, which Amplify proxies to the API's share page. */
 function ShareWeekButton({ puuid, recap }) {
 	const [copied, setCopied] = useState(false);
 	const t = useStatText();
-	// weekStart is the viewer's local Monday ("2026-12-14T00:00:00-05:00"): keep its date.
+	// Already the viewer's local Monday: just keep its date.
 	const url = `https://www.riftingwrapped.com/s/week/${puuid}/${recap.weekStart.slice(0, 10)}` + (t.lang === 'en' ? '' : `/${t.lang}`);
 	const w = recap.thisWeek;
 	const text = t.weekShareText(t.games(w.games), winRate(w));
@@ -262,7 +258,7 @@ function ShareWeekButton({ puuid, recap }) {
 	);
 }
 
-/** `unit` writes the change with its unit ("3 pts", "1.5 hrs"); none for a plain number. */
+/** `unit` writes the change with its unit ("3 pts"). */
 function Tile({ label, value, delta, unit }) {
 	const t = useStatText();
 	let chip = null;
@@ -380,7 +376,7 @@ function YearProgress({ recap, matchCap }) {
 				<div><span className="wk-year__value">{recap.weeklyStreak}</span><span className="wk-muted">{t.weeksInARow(recap.weeklyStreak)}</span></div>
 				<div><span className="wk-year__value">{recap.activeWeeks}</span><span className="wk-muted">{t.activeWeeks}</span></div>
 			</div>
-			{/* A year-end pace from part of the year's games would be far too low. */}
+			{/* Too low when only part of the year's games are loaded. */}
 			{!matchCap && recap.paceHours !== null && recap.paceHours !== undefined && (
 				<p className="wk-pace">{t.pace(t.hrs(recap.paceHours), recap.year)}</p>
 			)}

@@ -6,8 +6,7 @@ import { formatOne } from '../../resources/format.js';
 import { championId, useStatText } from '../../resources/statText.jsx';
 
 
-// Only used if the current Data Dragon version can't be loaded. Icons for
-// champions released after this patch won't exist at this version.
+// Fallback when the current Data Dragon version can't be loaded.
 const FALLBACK_DDRAGON_VERSION = "16.19.1";
 
 function championImgUrl(champion, version) {
@@ -19,18 +18,15 @@ function useDdragonVersion() {
 	try {
 		return lolVersion.read()[0] || FALLBACK_DDRAGON_VERSION;
 	} catch (thrown) {
-		// Still loading: let Suspense wait for it, as it does for the other data.
+		// Still loading: let Suspense handle it.
 		if (thrown instanceof Promise) throw thrown;
-		// Data Dragon unreachable: show what icons we can rather than failing the slide.
 		return FALLBACK_DDRAGON_VERSION;
 	}
 }
 
 
 
-/* Match ids are "<PLATFORM>_<number>" (e.g. "EUN1_1234567890"), so the platform
-   the game was played on comes from the id itself. Without this every match link
-   pointed at /na/ regardless of where the player actually plays. */
+/* Match ids start with the platform: "EUN1_1234567890". */
 const PLATFORM_TO_REGION = {
 	NA1: "na",
 	EUW1: "euw",
@@ -54,9 +50,7 @@ const PLATFORM_TO_REGION = {
 
 function TableEntryInner({ match }) {
 	const stats = match.stats;
-	// The match link needs the player's Riot ID. Read it from the player record
-	// rather than the match: only some older match documents stored a copy,
-	// so links for every other match came out as ".../undefined-undefined/...".
+	// Riot ID from the player record: most match documents don't store it.
 	const { user } = useStatsResources();
 	const player = user.read();
 	const ddragonVersion = useDdragonVersion();
@@ -92,7 +86,6 @@ function TableEntryInner({ match }) {
 
 
 			<img loading="lazy" src={champUrl} alt={t.champ(stats.champion)} className="champion-icon-table" />
-			{/* {roleIconUrl && <span className="roleIcon"><img loading="lazy" src={roleIconUrl} alt={`${stats.position} icon`} /></span>} */}
 
 			<div className="compact-entry-meta">
 				<span className="compact-entry-date">{dateStr} · {t.min(durationMinutes)}</span>

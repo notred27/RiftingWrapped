@@ -20,14 +20,8 @@ const TYPE_CONFIG = {
 
 const HEAT_MAX = 5;
 
-// Turn the API's events into heatmap.js points for a map drawn at `size` px.
-//
-// The API sends counts per cell of a grid laid over the map:
-//   { grid: 40, kills: { "<row * grid + col>": count }, deaths: { ... } }
-// (older API versions sent every event: { kills: [{ x, y }], ... }; both work).
-// Each cell is drawn once at its centre. A point adds 1/HEAT_MAX opacity, so n
-// events in one cell are drawn as value HEAT_MAX * (1 - (1 - 1/HEAT_MAX)^n),
-// which is what n stacked points would have looked like.
+// Heatmap.js points for a map drawn at `size` px, from counts per grid cell (key = row * grid + col)
+// or, from older API versions, a list of {x, y} events. The value formula matches n stacked points.
 function toHeatPoints(mapData, type, size) {
     const events = type === 'kills' ? mapData.kills : mapData.deaths;
     if (!events) return [];
@@ -63,14 +57,11 @@ export default function HeatmapOverlay({ type = 'kills' }) {
 
     const config = TYPE_CONFIG[type] || TYPE_CONFIG.kills;
 
-    // Measure the container and re-measure whenever it resizes (grid column
-    // width changes at the mobile breakpoint, window resize, etc.)
     useEffect(() => {
         if (!containerRef.current) return;
 
         const observer = new ResizeObserver((entries) => {
             const { width, height } = entries[0].contentRect;
-            // Container is a forced square (aspect-ratio: 1 in CSS), so width === height
             const next = Math.round(Math.min(width, height));
             if (next > 0) setSize(next);
         });
@@ -86,7 +77,7 @@ export default function HeatmapOverlay({ type = 'kills' }) {
         containerRef.current.innerHTML = '';
         heatmapRef.current = h337.create({
             container: containerRef.current,
-            radius: Math.max(4, Math.round(size * 0.033)), // scales with container, ~10px at 300px
+            radius: Math.max(4, Math.round(size * 0.033)),
             maxOpacity: 0.6,
             minOpacity: 0.3,
             blur: 0.85,
@@ -96,7 +87,6 @@ export default function HeatmapOverlay({ type = 'kills' }) {
         if (mapData) {
             heatmapRef.current.setData({ max: HEAT_MAX, data: toHeatPoints(mapData, type, size) });
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [size, config.gradient]);
 
 

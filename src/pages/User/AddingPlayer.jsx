@@ -18,8 +18,7 @@ import { KOFI_URL } from '../../resources/kofi.js';
 import { useStatText } from '../../resources/statText.jsx';
 
 const POLL_INTERVAL_MS = 2000;
-// Once a user has been queued, their wrap can take hours or even days. Hammering
-// the API every 2s for that long isn't useful, so back off after a while.
+// Processing can take hours or days, so poll less often after a while.
 const SLOW_POLL_INTERVAL_MS = 15000;
 const SLOW_POLL_AFTER_MS = 2 * 60 * 1000;
 
@@ -45,7 +44,7 @@ export default function AddingPlayer() {
     const { puuid } = useParams();
     const [searchParams] = useSearchParams();
     const year = searchParams.get('year') || String(WRAP_YEAR);
-    // Picked "This week" on the home page: open the weekly recap, not the year's Wrapped.
+    // Picked "This week" on the home page.
     const wantsWeek = searchParams.get('recap') === 'week';
 
     const nav = useNavigate();
@@ -73,7 +72,7 @@ export default function AddingPlayer() {
                 const response = await fetch(`${apiUrl}/users/${puuid}`);
                 if (cancelled) return;
                 if (response.status === 404) {
-                    // Deleted player or a bad link: polling would spin forever, so show the search-again message.
+                    // Deleted player or a bad link: stop polling.
                     setUserData({ status: "failed" });
                     return;
                 }
@@ -82,8 +81,7 @@ export default function AddingPlayer() {
 
                 if (isWrapReady(data.status)) {
                     trackEvent('wrap_ready', { from: 'adding_player', mode: wantsWeek ? 'week' : 'year' });
-                    // Stats seen before processing finished (e.g. an earlier visit to
-                    // the player page) are stale now.
+                    // Anything cached before processing finished is stale now.
                     clearCached(puuid);
                     nav(wantsWeek ? `/player/${puuid}/week` : `/player/${puuid}?year=${year}`, { replace: true });
                     return;
@@ -95,7 +93,6 @@ export default function AddingPlayer() {
                 setUserData(data);
                 if (data.status === "failed") return;
 
-                // Place in line, once the player's matches are queued.
                 if (data.status === "pending") {
                     const q = await fetch(`${apiUrl}/users/${puuid}/queue?year=${year}`).then(r => r.ok ? r.json() : null).catch(() => null);
                     if (!cancelled) setQueue(q);
@@ -124,7 +121,7 @@ export default function AddingPlayer() {
             const res = await fetch(`${import.meta.env.REACT_APP_API_ENDPOINT}/users/${puuid}/notify?year=${year}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, lang: t.lang }),   // the email is written in this language
+                body: JSON.stringify({ email, lang: t.lang }),
             });
             const body = await res.json().catch(() => ({}));
             if (!res.ok) {
@@ -159,7 +156,7 @@ export default function AddingPlayer() {
                 <meta name="robots" content="noindex" />
             </Helmet>
             <UserResourceProvider puuid={puuid} year={year}>
-                {/* An unknown player 404s here; keep the placeholder header so the status below still shows. */}
+                {/* An unknown player 404s here; the status below must still show. */}
                 <ErrorBoundary fallback={() => <UserIntroFallback year={year} />}>
                     <Suspense fallback={<UserIntroFallback year={year} />}>
                         <div className="fade-in">
@@ -231,8 +228,7 @@ export default function AddingPlayer() {
                         ? <p className="notify-form__done" role="status">
                             {t.emailDone(email)}
                         </p>
-                        // Never navigates (see requestEmail); the action is what Analytics
-                        // records for the form, which would otherwise carry the player ID.
+                        // Never navigates; keeps the player ID out of Analytics' form events.
                         : <form className="notify-form" action="/addPlayer" onSubmit={requestEmail}>
                             <input
                                 type="email"
@@ -262,7 +258,6 @@ export default function AddingPlayer() {
                 </div>
             }
 
-            {/* After everything a waiting player needs, so it never competes with the email form. */}
             {status && !isFinished && status !== "failed" &&
                 <div className="adding-player__support">
                     <p className="adding-player__note">
@@ -280,7 +275,6 @@ export default function AddingPlayer() {
                 </div>
             }
 
-            {/* Under the things a waiting player can act on, and only for someone actually waiting. */}
             {status && !isFinished && <AdSlot slot={import.meta.env.REACT_APP_ADSENSE_SLOT_WAITING} />}
         </div>
     );

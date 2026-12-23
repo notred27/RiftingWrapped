@@ -9,12 +9,8 @@ import { NextSlide } from "../layout/SlideDeck.jsx";
 import { useStatText } from '../../resources/statText.jsx';
 
 /**
- * `waiting` is for the page shown while a new player's matches are still being
- * processed: there's no deck to swipe through yet, so the "let's dive in"
- * headline and swipe cue are left out.
- *
- * `visitor` is for someone viewing another player's Wrapped (usually from a
- * shared link): their intro wording changes and it offers to make their own.
+ * `waiting`: the player is still being processed, so there's no deck to swipe yet.
+ * `visitor`: someone viewing another player's Wrapped.
  */
 export default function UserIntro({ year, waiting = false, visitor = false }) {
     const { user } = useStatsResources();
@@ -24,9 +20,6 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
 
     return (
         <StatCard className="intro-card">
-            {/* <span className="intro-badge">
-                <span className="capsule">Rifting Wrapped {year}</span>
-            </span> */}
 
             <div className="intro-avatar-wrap">
                 <img
@@ -45,14 +38,14 @@ export default function UserIntro({ year, waiting = false, visitor = false }) {
                     {visitor ? t.introHeadlineVisitor : t.introHeadline}
                 </p>
 
-                {/* A real button: a mouse can't swipe. Touch screens keep the swipe wording. */}
+                {/* A mouse can't swipe, so it gets a button. */}
                 <button type="button" className="intro-swipe-cue" onClick={(e) => { e.stopPropagation(); next?.(); }}>
                     <span className="intro-swipe-cue__touch">{t.swipe}</span>
                     <span className="intro-swipe-cue__mouse">{t.clickNext}</span>
                     <span className="intro-swipe-cue__chevron" aria-hidden="true">›</span>
                 </button>
 
-                {/* stopPropagation: a tap on these must not also trigger the deck's edge-tap navigation */}
+                {/* stopPropagation: keeps taps from changing slide */}
                 {visitor
                     ? <div className="intro-visitor-cta" onClick={(e) => e.stopPropagation()}>
                         <Link className="intro-link" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'intro_slide' })}>

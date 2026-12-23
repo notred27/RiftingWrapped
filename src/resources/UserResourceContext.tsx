@@ -54,8 +54,7 @@ function createUserResource(puuid: string, year: Year, {
 					continue;
 				}
 
-				// "starting" players have no profile yet; past that, a missing icon
-				// (ddragon was down at sign-up) must not block the page.
+				// Past "starting", a missing icon must not block the page.
 				if (user && (user.icon || user.status !== "starting")) {
 					return resolve(user);
 				}
@@ -70,7 +69,7 @@ function createUserResource(puuid: string, year: Year, {
 	return wrapPromise(promise);
 }
 
-// Every stats endpoint the Wrapped deck reads, by resource name.
+// API route, extra query and cache key suffix for each stat.
 const STAT_RESOURCES: Record<StatName, [endpoint: string, extraQuery?: string, suffix?: string]> = {
 	date: ['matchesByDate'],
 	forfeit: ['forfeit'],
@@ -97,14 +96,7 @@ const STAT_RESOURCES: Record<StatName, [endpoint: string, extraQuery?: string, s
 
 type SummaryResult = { ok: true; data: Partial<PlayerSummary> } | { ok: false; error: unknown };
 
-/**
- * The deck needs seventeen stat payloads. /summary answers all of them in one
- * response, so a viewer makes one request instead of seventeen - this matters
- * most for shared links, where every new visitor pays the full set.
- *
- * The request is started at most once per provider, and each resource below
- * reads its own slice of it.
- */
+/** One /summary request, started on first use, answers every stat. */
 function createSummaryLoader(puuid: string, year: Year) {
 	let promise: Promise<SummaryResult> | null = null;
 	return () => (promise ??= fetchCached<Partial<PlayerSummary>>(
@@ -128,16 +120,13 @@ async function readSummaryPart<K extends StatName>(
 	if (result.ok) {
 		const part: SummaryStats[K] | SummaryPartError | undefined = result.data?.[name];
 		if (isPartError(part)) {
-			// A stat this player has no data for. Carry the status the individual
-			// endpoint would have returned so the slide renders the same empty
-			// state rather than an error.
+			// Keep the API's status, so the slide shows its empty state instead of an error.
 			throw new HttpError(part.__error__.status, part.__error__.message || 'No data available for this stat');
 		}
 		if (part !== undefined) return part;
 	}
 
-	// API predates /summary (or didn't include this key): fall back to the
-	// single endpoint so the frontend and API can deploy in either order.
+	// The API may predate this key: the frontend and API deploy separately.
 	const [endpoint, extraQuery = '', suffix = ''] = STAT_RESOURCES[name];
 	return fetchCached<SummaryStats[K]>(
 		`${import.meta.env.REACT_APP_API_ENDPOINT}/${endpoint}/${puuid}?year=${year}${extraQuery}`,
@@ -146,15 +135,9 @@ async function readSummaryPart<K extends StatName>(
 }
 
 /**
- * Resources are created (and fetched) on first use. The waiting page
- * (/addPlayer) shares this provider just to show the player's name and icon;
- * fetching every stats endpoint there cached a half-processed player's numbers
- * for 30 minutes, and the finished Wrapped then showed those (e.g. 11 games
- * instead of 512).
- *
- * `prefetch` starts every request immediately instead - the Wrapped deck
- * mounts only the slides near the current one, so without it each later
- * slide would wait on its own request when swiped to.
+ * Resources are fetched on first use: the waiting page shares this provider and
+ * must not cache a half-processed player's stats. `prefetch` starts them all at
+ * once, for the deck, which only mounts the slides near the current one.
  */
 export function UserResourceProvider({ puuid, year, prefetch = false, children }: {
 	puuid: string | undefined;
@@ -164,7 +147,7 @@ export function UserResourceProvider({ puuid, year, prefetch = false, children }
 }) {
 	const resources = useMemo(() => {
 		if (!puuid) return null;
-		const resources = {} as StatsResources;     // filled in by lazy() below
+		const resources = {} as StatsResources;
 		const made: Partial<Record<keyof StatsResources, Resource<unknown>>> = {};
 		const lazy = <K extends keyof StatsResources>(name: K, create: () => StatsResources[K]) => Object.defineProperty(resources, name, {
 			enumerable: true,

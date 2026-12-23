@@ -28,11 +28,7 @@ import ErrorBoundary from '../error/ErrorBoundary.jsx';
 import StatDisplayError from '../error/StatDisplayError.jsx';
 import { NextSlide } from '../layout/SlideDeck.jsx';
 
-/**
- * Mirrors how SlideDeck actually mounts a slide: inside an ErrorBoundary whose
- * fallback is StatDisplayError. Rendering UserIntro bare would just let the
- * thrown error escape, which tests nothing a user would ever see.
- */
+/** Mounted as SlideDeck does, inside its error boundary. */
 function renderSlide() {
   return render(
     <MemoryRouter>

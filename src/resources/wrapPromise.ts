@@ -1,4 +1,4 @@
-/** Data read during render: throws the promise while loading (for Suspense), or the error if it failed. */
+/** Suspense data: read() throws the promise while loading, or its error if it failed. */
 export interface Resource<T> {
 	read(): T;
 }
