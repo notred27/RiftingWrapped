@@ -3,7 +3,7 @@ import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import TotalTimeGraph from "../graphs/TotalTimeGraph.jsx"
 import StatCard from "../layout/StatCard.jsx";
 import StatGrid from "../layout/StatGrid.jsx";
-import EmptySlide from "../layout/EmptySlide.jsx";
+import EmptySlide from "../layout/EmptySlide.tsx";
 import { useStatText } from '../../resources/statText.tsx';
 
 const hours = (seconds) => Math.floor((seconds || 0) / 3600);

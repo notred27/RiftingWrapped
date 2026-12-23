@@ -1,5 +1,7 @@
 import { useStatText } from '../../resources/statText.tsx';
-export default function UserError({ error }) {
+import type { CaughtError } from './ErrorBoundary.tsx';
+
+export default function UserError({ error }: { error: CaughtError }) {
     const t = useStatText();
     const message = error?.message || "Unknown error";
 

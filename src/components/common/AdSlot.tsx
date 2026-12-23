@@ -7,7 +7,7 @@ import './AdSlot.css';
 export const ADSENSE_CLIENT = 'ca-pub-1051273762093956';
 const SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
 
-let scriptPromise = null;
+let scriptPromise: Promise<void> | null = null;
 
 // Loads Google's ad script the first time a slot appears, so pages without ads never
 // contact Google for it. In the EEA, the UK and Switzerland, the script also brings up
@@ -20,7 +20,7 @@ function loadAdScript() {
 			script.async = true;
 			script.crossOrigin = 'anonymous';
 			script.src = SCRIPT_SRC;
-			script.onload = resolve;
+			script.onload = () => resolve();
 			script.onerror = () => {
 				scriptPromise = null;      // blocked or offline: a later slot may try again
 				reject(new Error('ad script failed to load'));
@@ -36,8 +36,8 @@ function loadAdScript() {
  * AdSense) is set, so the site stays ad-free until each placement is configured, and
  * nothing when the ad script is blocked (ad blockers) or the page is being pre-rendered.
  */
-export default function AdSlot({ slot, className = '' }) {
-	const ref = useRef(null);
+export default function AdSlot({ slot, className = '' }: { slot?: string; className?: string }) {
+	const ref = useRef<HTMLModElement>(null);
 	const [blocked, setBlocked] = useState(false);
 
 	// The build's pre-render browser reports webdriver; its snapshot must stay ad-free.

@@ -1,9 +1,9 @@
-import TableEntry from './../common/TableEntry.jsx';
+import TableEntry from './../common/TableEntry.tsx';
 import MapOverlay from './../graphs/MapOverlay.jsx';
 
 import StatCard from '../layout/StatCard.jsx';
 import StatGrid from '../layout/StatGrid.jsx';
-import EmptySlide from '../layout/EmptySlide.jsx';
+import EmptySlide from '../layout/EmptySlide.tsx';
 
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
@@ -11,7 +11,7 @@ import './KDAsection.css';
 import { formatOne } from '../../resources/format.ts';
 import { useStatText } from '../../resources/statText.tsx';
 
-export default function KillsSlide({ puuid }) {
+export default function KillsSlide() {
     const { highestKillGames, combatTotals } = useStatsResources();
 
     const combatStats = combatTotals.read()[0];
@@ -39,7 +39,7 @@ export default function KillsSlide({ puuid }) {
 
             <div>
                 <p className="slide-label">{t.mostKillGames}</p>
-                {highestKillGamesData.map((game, idx) => <TableEntry key={`Highest_Kill_Entry_${idx}`} puuid={puuid} match={game} />)}
+                {highestKillGamesData.map((game, idx) => <TableEntry key={`Highest_Kill_Entry_${idx}`} match={game} />)}
             </div>
         </StatCard>
     );

@@ -1,23 +1,25 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type KeyboardEvent } from "react";
+
+import type { PlayerSearchResult } from "../../types/api.ts";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_LIMIT = 5;
 
-export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRegion = "NA1" }) {
+export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRegion = "NA1" }: { placeholder?: string; defaultRegion?: string }) {
     const [query, setQuery] = useState("");
     const [visible, setVisible] = useState(false);
     const [highlightIndex, setHighlightIndex] = useState(-1);
-    const [results, setResults] = useState([]);
+    const [results, setResults] = useState<PlayerSearchResult[]>([]);
 
-    const containerRef = useRef(null);
-    const inputRef = useRef(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     // Ask the API for the top matches once typing pauses. Each new keystroke
     // cancels the pending timer and any request still in flight, so a slow
     // older response can't overwrite a newer one.
     useEffect(() => {
         const trimmed = query.trim();
-        if (!trimmed.split("#")[0].trim()) {
+        if (!trimmed.split("#")[0]?.trim()) {
             setResults([]);
             return;
         }
@@ -30,7 +32,7 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
                 setResults(await resp.json());
                 setHighlightIndex(-1);
             } catch (err) {
-                if (err.name !== "AbortError") setResults([]);   // suggestions are optional: typing a full ID still works
+                if (!(err instanceof Error && err.name === "AbortError")) setResults([]);   // suggestions are optional: typing a full ID still works
             }
         }, SEARCH_DEBOUNCE_MS);
         return () => {
@@ -41,9 +43,9 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
 
     // close when clicking outside
     useEffect(() => {
-        function onDocClick(e) {
+        function onDocClick(e: MouseEvent) {
             if (!containerRef.current) return;
-            if (!containerRef.current.contains(e.target)) {
+            if (!containerRef.current.contains(e.target as Node)) {
                 setVisible(false);
             }
         }
@@ -51,17 +53,17 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
         return () => document.removeEventListener("mousedown", onDocClick);
     }, []);
 
-    function selectUser(user) {
+    function selectUser(user: PlayerSearchResult) {
         const name = (user.displayName ?? "") + "#" + (user.tag ?? "");
         setQuery(name);
         setVisible(false);
         setResults([]);
         setHighlightIndex(-1);
-        document.getElementById("regionSelect").value = user.region;
+        (document.getElementById("regionSelect") as HTMLSelectElement).value = user.region;
 
     }
 
-    function onKeyDown(e) {
+    function onKeyDown(e: KeyboardEvent) {
         if (!visible) return;
         if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -71,20 +73,17 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
             setHighlightIndex((h) => Math.max(h - 1, 0));
         } else if (e.key === "Enter") {
             e.preventDefault();
-            if (highlightIndex >= 0 && results[highlightIndex]) {
-                selectUser(results[highlightIndex]);
-            } else if (results.length === 1) {
-                selectUser(results[0]);
-            }
+            const picked = results[highlightIndex] ?? (results.length === 1 ? results[0] : undefined);
+            if (picked) selectUser(picked);
         } else if (e.key === "Escape") {
             setVisible(false);
         }
     }
 
-    function renderRow(user) {
+    function renderRow(user: PlayerSearchResult) {
         return (
             <div style={{ color: "var(--text-color)", display: "flex", flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
-                <img alt="user-icon" src={user.icon} style={{ width: "25px", height: "25px", borderRadius: "4px", marginRight: "var(--space-1)" }} />
+                <img alt="user-icon" src={user.icon ?? undefined} style={{ width: "25px", height: "25px", borderRadius: "4px", marginRight: "var(--space-1)" }} />
                 <span>{user.displayName}#{user.tag ?? ""}</span>
                 <span style={{
                     border: "1px solid rgba(255, 255, 255, 0.15)",

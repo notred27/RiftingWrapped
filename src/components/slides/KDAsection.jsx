@@ -1,7 +1,7 @@
-import TableEntry from '../common/TableEntry.jsx';
+import TableEntry from '../common/TableEntry.tsx';
 import KDAgraph from '../graphs/KDAgraph.jsx'
 import StatCard from '../layout/StatCard.jsx';
-import EmptySlide from '../layout/EmptySlide.jsx';
+import EmptySlide from '../layout/EmptySlide.tsx';
 
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
@@ -10,7 +10,7 @@ import { useStatText } from '../../resources/statText.tsx';
 
 const pct = (part, whole) => (whole > 0 ? Math.round(part / whole * 1000) / 10 : 0);
 
-export default function KDAsection({ puuid }) {
+export default function KDAsection() {
     const { combatTotals, killFreq, deathFreq, kda } = useStatsResources();
 
     const combatStats = combatTotals.read()[0];
@@ -44,13 +44,13 @@ export default function KDAsection({ puuid }) {
                 {kdaGames.bestKDA?.stats && (
                     <div className="kda-split__col">
                         <p className="slide-label">{t.bestKda}</p>
-                        <TableEntry puuid={puuid} match={kdaGames.bestKDA} />
+                        <TableEntry match={kdaGames.bestKDA} />
                     </div>
                 )}
                 {kdaGames.worstKDA?.stats && (
                     <div className="kda-split__col">
                         <p className="slide-label">{t.worstKda}</p>
-                        <TableEntry puuid={puuid} match={kdaGames.worstKDA} />
+                        <TableEntry match={kdaGames.worstKDA} />
                     </div>
                 )}
             </div>

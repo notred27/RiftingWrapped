@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { likelyEU, onOpenConsentSettings, setConsent, storedConsent } from '../../resources/consent.ts';
+import { likelyEU, onOpenConsentSettings, setConsent, storedConsent, type Consent } from '../../resources/consent.ts';
 import './ConsentBanner.css';
 
 // Asks EU/UK visitors before Google Analytics may set cookies. Accept and
@@ -14,7 +14,7 @@ export default function ConsentBanner() {
 
 	if (!open) return null;
 
-	const choose = (choice) => {
+	const choose = (choice: Consent) => {
 		setConsent(choice);
 		setOpen(false);
 	};

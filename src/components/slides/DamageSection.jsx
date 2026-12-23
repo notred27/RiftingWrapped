@@ -3,7 +3,7 @@ import { useStatsResources } from "./../../resources/UserResourceContext.tsx";
 
 import StatCard from '../layout/StatCard.jsx';
 import StatGrid from '../layout/StatGrid.jsx';
-import EmptySlide from '../layout/EmptySlide.jsx';
+import EmptySlide from '../layout/EmptySlide.tsx';
 import { useStatText } from '../../resources/statText.tsx';
 
 const StackedDamageChart = lazy(() => import('./../graphs/StackedDamageChart.jsx'));

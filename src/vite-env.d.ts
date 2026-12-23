@@ -8,6 +8,8 @@ interface ViteTypeOptions {
 interface Window {
     /** Google Analytics (index.html). Missing when blocked or not loaded yet. */
     gtag?: (...args: unknown[]) => void;
+    /** AdSense's request queue (AdSlot.tsx). */
+    adsbygoogle?: object[];
 }
 
 interface ImportMetaEnv {

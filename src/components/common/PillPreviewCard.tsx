@@ -1,8 +1,9 @@
 import './PillPreviewCard.css';
+import type { SpotlightCard } from '../../types/api.ts';
 
 // Spotlight card in the Home carousel: champion splash, the player's name in a
 // chip, and their hours as the headline number.
-export default function PillPreviewCard({ username, icon, hoursPlayed, champName, shareUrl }) {
+export default function PillPreviewCard({ username, icon, hoursPlayed, champName, shareUrl }: SpotlightCard) {
     return (
         <a
             className="player-card"
@@ -16,7 +17,7 @@ export default function PillPreviewCard({ username, icon, hoursPlayed, champName
                 alt=""
             />
             <span className="player-card__name">
-                <img className="player-card__icon" src={icon} alt="" />
+                <img className="player-card__icon" src={icon ?? undefined} alt="" />
                 {username}
             </span>
             <span className="player-card__hours">

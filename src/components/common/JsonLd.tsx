@@ -7,7 +7,7 @@ import { KOFI_URL } from '../../resources/kofi.ts';
  * block, not executable script, so the site's script-src CSP doesn't apply.
  * "<" is escaped so no string in the data can close the tag early.
  */
-export default function JsonLd({ data }) {
+export default function JsonLd({ data }: { data: object }) {
     return (
         <Helmet defer={false}>
             <script type="application/ld+json">
@@ -37,16 +37,19 @@ export const ORGANIZATION = {
     sameAs: [KOFI_URL, 'https://github.com/notred27/RiftingWrapped'],
 };
 
+type Crumb = [name: string, path: string];
+
 /**
  * A BreadcrumbList from the home page down to this one, e.g.
  * breadcrumbs([['FAQ', '/faq']]) for "Rifting Wrapped > FAQ". `home` is the
  * landing page to start from (/es for Spanish pages).
  */
-export function breadcrumbs(trail, home = '/') {
+export function breadcrumbs(trail: Crumb[], home = '/') {
+    const crumbs: Crumb[] = [['Rifting Wrapped', home], ...trail];
     return {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
-        itemListElement: [['Rifting Wrapped', home], ...trail].map(([name, path], i) => ({
+        itemListElement: crumbs.map(([name, path], i) => ({
             '@type': 'ListItem',
             position: i + 1,
             name,
@@ -56,6 +59,6 @@ export function breadcrumbs(trail, home = '/') {
 }
 
 /** Breadcrumb markup for a page one level below the home page. */
-export function Breadcrumbs({ name, path, home }) {
+export function Breadcrumbs({ name, path, home }: { name: string; path: string; home?: string }) {
     return <JsonLd data={breadcrumbs([[name, path]], home)} />;
 }

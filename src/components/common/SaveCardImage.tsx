@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
 import { toBlob } from "html-to-image";
 
@@ -15,7 +15,7 @@ const PRERENDER_DELAY_MS = 2500;
 const TRANSPARENT_PIXEL =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
-function renderCard(node) {
+function renderCard(node: HTMLElement) {
     const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg-color").trim() || "#0a0e14";
     return toBlob(node, {
         pixelRatio: Math.max(2, window.devicePixelRatio || 1),
@@ -25,7 +25,7 @@ function renderCard(node) {
     });
 }
 
-function downloadBlob(blob, filename) {
+function downloadBlob(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -36,20 +36,24 @@ function downloadBlob(blob, filename) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function fileSlug(name) {
+function fileSlug(name: string) {
     return (name || "my").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase() || "my";
 }
 
-export default function SaveCardImage({ targetRef, username, year }) {
+export default function SaveCardImage({ targetRef, username, year }: {
+    targetRef: RefObject<HTMLElement>;
+    username: string;
+    year: number | string;
+}) {
     const [busy, setBusy] = useState(false);
     const t = useStatText();
-    const [error, setError] = useState(null);
-    const blobRef = useRef(null);
+    const [error, setError] = useState<string | null>(null);
+    const blobRef = useRef<Blob | null>(null);
 
     const filename = `${fileSlug(username)}-rifting-wrapped-${year}.png`;
     const shareText = t.shareImageText(year);
 
-    const makeFile = (blob) => new File([blob], filename, { type: "image/png" });
+    const makeFile = (blob: Blob) => new File([blob], filename, { type: "image/png" });
 
     // Can this browser share image files (mostly mobile)? Probe with an empty
     // PNG since canShare needs a real File to answer.
@@ -87,7 +91,7 @@ export default function SaveCardImage({ targetRef, username, year }) {
                 await navigator.share({ files: [makeFile(blob)], title: t.myWrapped, text: shareText });
                 trackEvent("share", { method: "image_native" });
             } catch (err) {
-                if (err?.name === "AbortError") return; // user closed the share sheet
+                if (err instanceof Error && err.name === "AbortError") return; // user closed the share sheet
                 // Share was blocked (e.g. the tap "expired" while rendering):
                 // fall back to saving the file so the tap still does something.
                 downloadBlob(blob, filename);

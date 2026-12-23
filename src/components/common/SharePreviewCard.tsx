@@ -1,8 +1,15 @@
+import type { CSSProperties } from 'react';
+
 import './SharePreviewCard.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 import { useStatText } from '../../resources/statText.tsx';
+import type { CardPreview } from '../../types/api.ts';
 
-const SharePreviewCard = ({ username, hoursPlayed, champName, shareUrl, matchCap, year = WRAP_YEAR, style }) => {
+const SharePreviewCard = ({ username, hoursPlayed, champName, shareUrl, matchCap, year = WRAP_YEAR, style }: CardPreview & {
+  shareUrl: string;
+  year?: number | string;
+  style?: CSSProperties;
+}) => {
   const t = useStatText();
   return (
     <div className="share-preview" style={style} aria-label={t.previewTitle(username, year)} aria-hidden="false" >

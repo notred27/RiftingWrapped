@@ -1,15 +1,16 @@
-import React, { useMemo } from "react";
+import React, { useMemo, type KeyboardEvent } from "react";
 
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import "./TableEntry.css";
 import { formatOne } from '../../resources/format.ts';
 import { championId, useStatText } from '../../resources/statText.tsx';
+import type { Match, QueueId } from '../../types/api.ts';
 
 
 // Fallback when the current Data Dragon version can't be loaded.
 const FALLBACK_DDRAGON_VERSION = "16.19.1";
 
-function championImgUrl(champion, version) {
+function championImgUrl(champion: string, version: string) {
 	return `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${championId(champion)}.png`;
 }
 
@@ -27,7 +28,7 @@ function useDdragonVersion() {
 
 
 /* Match ids start with the platform: "EUN1_1234567890". */
-const PLATFORM_TO_REGION = {
+const PLATFORM_TO_REGION: Record<string, string> = {
 	NA1: "na",
 	EUW1: "euw",
 	EUN1: "eune",
@@ -48,13 +49,14 @@ const PLATFORM_TO_REGION = {
 	ME1: "me",
 };
 
-function TableEntryInner({ match }) {
+function TableEntry({ match }: { match: Match }) {
 	const stats = match.stats;
 	// Riot ID from the player record: most match documents don't store it.
 	const { user } = useStatsResources();
 	const player = user.read();
 	const ddragonVersion = useDdragonVersion();
 	const t = useStatText();
+	const queueName: string | undefined = t.queues[match.queueId as QueueId];
 
 	const { dateStr, durationMinutes, champUrl, kdaDisplay } = useMemo(() => {
 		const date = new Date(match.matchInfo.gameCreated);
@@ -76,10 +78,17 @@ function TableEntryInner({ match }) {
 		);
 	};
 
+	const onKeyDown = (e: KeyboardEvent) => {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+		e.preventDefault();     // Space would scroll the page
+		if (!e.repeat) openMatch();
+	};
+
 	return (
 		<div
 			className="compact-entry"
 			onClick={openMatch}
+			onKeyDown={onKeyDown}
 			role="button"
 			tabIndex={0}
 		>
@@ -94,7 +103,7 @@ function TableEntryInner({ match }) {
 
 
 			<div className="compact-entry-meta" style={{textAlign:"right"}}>
-				<span className="compact-entry-date">{t.queues[match.queueId]}</span>
+				<span className="compact-entry-date">{queueName}</span>
 				<span className="compact-entry-kda">{t.kda(kdaDisplay)}</span>
 			</div>
 		
@@ -102,19 +111,4 @@ function TableEntryInner({ match }) {
 	);
 }
 
-const TableEntry = React.memo(TableEntryInner, (prevProps, nextProps) => {
-	if (prevProps.match === nextProps.match && prevProps.puuid === nextProps.puuid && prevProps.variant === nextProps.variant) return true;
-
-	const a = prevProps.match.stats;
-	const b = nextProps.match.stats;
-	return (
-		prevProps.puuid === nextProps.puuid &&
-		prevProps.variant === nextProps.variant &&
-		a.kills === b.kills &&
-		a.deaths === b.deaths &&
-		a.assists === b.assists &&
-		a.champion === b.champion
-	);
-});
-
-export default TableEntry;
+export default React.memo(TableEntry);

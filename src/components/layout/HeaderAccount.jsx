@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
-import RiotSignInButton from '../common/RiotSignInButton.jsx';
+import RiotSignInButton from '../common/RiotSignInButton.tsx';
 import { trackEvent } from '../../resources/analytics';
 import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
 import { clearSession } from '../../resources/session.ts';

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
-import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
-import StatDisplayError from '../../components/error/StatDisplayError.jsx';
+import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
+import StatDisplayError from '../../components/error/StatDisplayError.tsx';
 
 
 /**

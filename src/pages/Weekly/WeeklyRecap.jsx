@@ -4,9 +4,9 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
-import CoverageNote from '../../components/common/CoverageNote.jsx';
-import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
-import UserError from '../../components/error/UserError.jsx';
+import CoverageNote from '../../components/common/CoverageNote.tsx';
+import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
+import UserError from '../../components/error/UserError.tsx';
 import { trackEvent } from '../../resources/analytics.ts';
 import { fetchCached } from '../../resources/fetchCached.ts';
 import { changesSince, readLastVisit, recordVisit } from '../../resources/lastVisit.ts';

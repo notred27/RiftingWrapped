@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
+import { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import { Link } from 'react-router-dom';
 
 import "./Policy.css";

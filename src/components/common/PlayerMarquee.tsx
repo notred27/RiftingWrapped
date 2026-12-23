@@ -1,14 +1,14 @@
-import { Suspense } from 'react';
+import { Suspense, type CSSProperties } from 'react';
 
-import ErrorBoundary from '../error/ErrorBoundary';
-import SpotlightMarqueeContent from './SpotlightMarqueeContent.jsx'
+import ErrorBoundary from '../error/ErrorBoundary.tsx';
+import SpotlightMarqueeContent from './SpotlightMarqueeContent.tsx'
 
 // import PillPreviewCard from './PillPreviewCard';
 // const demoCards = [ /* ...your existing fallback data... */ ];
 
 
 
-const placeholderStyle = {
+const placeholderStyle: CSSProperties = {
     textAlign: 'center',
     color: 'var(--text-muted-color)',
     fontSize: 'var(--fs-xs)',

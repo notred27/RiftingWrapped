@@ -1,9 +1,9 @@
-import TableEntry from './../common/TableEntry.jsx';
+import TableEntry from './../common/TableEntry.tsx';
 import MapOverlay from './../graphs/MapOverlay.jsx';
 
 import StatCard from '../layout/StatCard.jsx';
 import StatGrid from '../layout/StatGrid.jsx';
-import EmptySlide from '../layout/EmptySlide.jsx';
+import EmptySlide from '../layout/EmptySlide.tsx';
 
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
@@ -16,7 +16,7 @@ function formatTimeDead(seconds, t) {
     return minutes < 300 ? t.min(minutes) : formatHours(seconds / 3600, t.hrs);
 }
 
-export default function DeathsSlide({ puuid }) {
+export default function DeathsSlide() {
     const { highestDeathGames, combatTotals } = useStatsResources();
 
     const combatStats = combatTotals.read()[0];
@@ -43,7 +43,7 @@ export default function DeathsSlide({ puuid }) {
 
             <div>
                 <p className="slide-label">{t.mostDeathGames}</p>
-                {highestDeathGamesData.map((game, idx) => <TableEntry key={`Highest_Death_Entry_${idx}`} puuid={puuid} match={game} />)}
+                {highestDeathGamesData.map((game, idx) => <TableEntry key={`Highest_Death_Entry_${idx}`} match={game} />)}
             </div>
         </StatCard>
     );

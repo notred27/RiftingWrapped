@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import { trackEvent } from "../../resources/analytics.ts";
 
-import SharePreviewCard from "../common/SharePreviewCard.jsx";
+import SharePreviewCard from "../common/SharePreviewCard.tsx";
 import StatCard from "../layout/StatCard.jsx";
 import { useStatText } from '../../resources/statText.tsx';
 

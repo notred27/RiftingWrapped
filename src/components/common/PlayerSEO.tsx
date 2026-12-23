@@ -3,19 +3,20 @@ import { useEffect, useState } from "react";
 import { Helmet } from 'react-helmet-async';
 import { useStatText } from '../../resources/statText.tsx';
 
-import ErrorBoundary from '../error/ErrorBoundary.jsx';
+import ErrorBoundary from '../error/ErrorBoundary.tsx';
+import type { CardPreview } from '../../types/api.ts';
 
 
-export default function PlayerSEO({ puuid, year }) {
+export default function PlayerSEO({ puuid, year }: { puuid: string | undefined; year: number | string }) {
     const t = useStatText();
-    const [playerData, setPlayerData] = useState(null);
+    const [playerData, setPlayerData] = useState<CardPreview | null>(null);
 
     useEffect(() => {
         async function fetchPlayerData() {
             try {
                 const response = await fetch(`${import.meta.env.REACT_APP_API_ENDPOINT}/get_card_preview/${puuid}?year=${year}`);
-                const data = await response.json();
-                setPlayerData(data);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                setPlayerData(await response.json());
             } catch (err) {
                 console.error('Failed to fetch player data', err);
             }

@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
+import { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import "./Policy.css";
 
 const LAST_UPDATED = "December 19, 2026";

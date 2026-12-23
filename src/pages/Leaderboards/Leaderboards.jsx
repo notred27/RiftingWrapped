@@ -2,7 +2,7 @@ import './Leaderboards.css';
 
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
+import { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { trackEvent } from '../../resources/analytics.ts';
@@ -11,7 +11,7 @@ import { isMyPlayer } from '../../resources/myPlayers.ts';
 import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
 import { authFetch, clearSession } from '../../resources/session.ts';
 import { useSession } from '../../resources/useSession.ts';
-import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
+import RiotSignInButton from '../../components/common/RiotSignInButton.tsx';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 const CACHE_MS = 10 * 60 * 1000;

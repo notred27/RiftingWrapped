@@ -3,14 +3,14 @@ import { Suspense, useEffect, useMemo } from "react";
 import { useParams, useSearchParams } from 'react-router-dom';
 
 import { UserResourceProvider, useStatsResources } from "../../resources/UserResourceContext.tsx";
-import CoverageNote from '../../components/common/CoverageNote.jsx';
+import CoverageNote from '../../components/common/CoverageNote.tsx';
 import { isMyPlayer, rememberMyPlayer } from '../../resources/myPlayers.ts';
 import { trackEvent } from '../../resources/analytics.ts';
-import PlayerSEO from '../../components/common/PlayerSEO.jsx';
+import PlayerSEO from '../../components/common/PlayerSEO.tsx';
 
-import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
+import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
 
-import UserError from '../../components/error/UserError.jsx';
+import UserError from '../../components/error/UserError.tsx';
 
 import UserIntro from '../../components/slides/UserIntro.jsx';
 import UserIntroFallback from '../../components/slides/UserIntroFallback.jsx';
@@ -79,13 +79,13 @@ function PlayerStats() {
 							<DateSection />
 							<DamageSection />
 
-							<KillsSlide puuid={puuid} year={year} />
-							<KDAsection puuid={puuid} year={year} />
-							<DeathsSlide puuid={puuid} year={year} />
+							<KillsSlide />
+							<KDAsection />
+							<DeathsSlide />
 							<FFSection />
 
 							<RoleSlide puuid={puuid} />
-							<CsSlide puuid={puuid} />
+							<CsSlide />
 							<ObjectiveSlide puuid={puuid} />
 
 							<LaneSection puuid={puuid} />

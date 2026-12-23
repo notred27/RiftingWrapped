@@ -1,13 +1,13 @@
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
-import TableEntry from './../common/TableEntry.jsx';
+import TableEntry from './../common/TableEntry.tsx';
 import StatCard from '../layout/StatCard.jsx';
 import StatGrid from '../layout/StatGrid.jsx';
-import EmptySlide from '../layout/EmptySlide.jsx';
+import EmptySlide from '../layout/EmptySlide.tsx';
 import { useStatText } from '../../resources/statText.tsx';
 
 
-export default function CsSlide({ puuid }) {
+export default function CsSlide() {
     const { cs } = useStatsResources();
     const csArr = cs.read();
     const t = useStatText();
@@ -27,7 +27,7 @@ export default function CsSlide({ puuid }) {
             media={csArr.bestCs?.length > 0 && (
                 <>
                     <p className="slide-label">{t.bestCs}</p>
-                    {csArr.bestCs.map((game, idx) => <TableEntry key={`Highest_CS_Entry_${idx}`} puuid={puuid} match={game} />)}
+                    {csArr.bestCs.map((game, idx) => <TableEntry key={`Highest_CS_Entry_${idx}`} match={game} />)}
                 </>
             )}
         >

@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async';
 
 import { Link } from 'react-router-dom';
 
-import JsonLd, { Breadcrumbs } from '../../components/common/JsonLd.jsx';
+import JsonLd, { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import { LOCALES, alternateLinks, localePath } from '../../resources/locales.tsx';
 import { FAQ_TEXT } from './faqText.js';
 

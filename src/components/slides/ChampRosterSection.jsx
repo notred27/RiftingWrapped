@@ -5,7 +5,7 @@ import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import ChampGrid from '../graphs/ChampGrid.jsx';
 import StatCard from '../layout/StatCard.jsx';
 import { calcTopChamps } from './ChampSection.jsx';
-import EmptySlide from '../layout/EmptySlide.jsx';
+import EmptySlide from '../layout/EmptySlide.tsx';
 import { CHAMPION_IDS, useStatText } from '../../resources/statText.tsx';
 
 

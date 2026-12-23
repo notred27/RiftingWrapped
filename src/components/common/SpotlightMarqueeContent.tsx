@@ -1,7 +1,7 @@
 import Marquee from 'react-fast-marquee';
 
 import { createSpotlightResource } from '../../resources/SpotlightResource.ts';
-import PillPreviewCard from './PillPreviewCard';
+import PillPreviewCard from './PillPreviewCard.tsx';
 
 export default function SpotlightMarqueeContent() {
     const players = createSpotlightResource().read();

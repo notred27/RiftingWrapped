@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import ErrorBoundary from '../components/error/ErrorBoundary.jsx';
+import ErrorBoundary from '../components/error/ErrorBoundary.tsx';
 import { UserResourceProvider, useStatsResources, type StatsResources } from './UserResourceContext.tsx';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });

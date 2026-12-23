@@ -9,8 +9,8 @@ import { filterByRole } from "../../resources/roles.ts"
 import RoleGraph from "../graphs/RoleGraph.jsx"
 import MapOverlay from "../graphs/MapOverlay.jsx"
 import ObjectiveBubbleChart from "../graphs/ObjectiveBubbleChart.jsx"
-import SaveCardImage from "../common/SaveCardImage.jsx"
-import EmptySlide from "../layout/EmptySlide.jsx"
+import SaveCardImage from "../common/SaveCardImage.tsx"
+import EmptySlide from "../layout/EmptySlide.tsx"
 import { trackEvent } from "../../resources/analytics.ts"
 import { useStatText } from '../../resources/statText.tsx';
 

@@ -1,12 +1,16 @@
-import { trackEvent } from '../../resources/analytics';
-import { startRiotSignIn } from '../../resources/riotSignIn.ts';
+import { trackEvent } from '../../resources/analytics.ts';
+import { startRiotSignIn, type SignInOptions } from '../../resources/riotSignIn.ts';
 
 /**
  * The red "Sign in with Riot" button. `options` go to startRiotSignIn and come
- * back on the callback page ({mode, lang, region, returnTo}); pass a function
- * to read them at click time. `placement` says where it was clicked, for Analytics.
+ * back on the callback page; pass a function to read them at click time. `placement` says where it was clicked, for Analytics.
  */
-export default function RiotSignInButton({ label = 'Sign in with Riot', options = {}, placement, className = '' }) {
+export default function RiotSignInButton({ label = 'Sign in with Riot', options = {}, placement, className = '' }: {
+    label?: string;
+    options?: SignInOptions | (() => SignInOptions);
+    placement: string;
+    className?: string;
+}) {
     return (
         <button
             type="button"

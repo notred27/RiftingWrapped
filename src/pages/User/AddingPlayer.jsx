@@ -5,8 +5,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import UserIntro from '../../components/slides/UserIntro.jsx';
 import UserIntroFallback from '../../components/slides/UserIntroFallback.jsx';
-import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
-import AdSlot from '../../components/common/AdSlot.jsx';
+import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
+import AdSlot from '../../components/common/AdSlot.tsx';
 
 import { UserResourceProvider } from "../../resources/UserResourceContext.tsx";
 import { trackEvent } from '../../resources/analytics.ts';

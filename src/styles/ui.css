@@ -133,7 +133,7 @@
     font-weight: 600;
 }
 
-/* "Sign in with Riot" (components/common/RiotSignInButton.jsx): Riot red (#D1363A, from riotgames.com) with the white fist mark. */
+/* "Sign in with Riot" (components/common/RiotSignInButton.tsx): Riot red (#D1363A, from riotgames.com) with the white fist mark. */
 .riot-signin-btn {
     display: inline-flex;
     align-items: center;

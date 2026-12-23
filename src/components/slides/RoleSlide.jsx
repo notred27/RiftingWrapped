@@ -3,7 +3,7 @@ import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, filterByRole } from '../../resources/
 
 import RoleGraph from './../graphs/RoleGraph.jsx';
 import StatCard from '../layout/StatCard.jsx';
-import EmptySlide from '../layout/EmptySlide.jsx';
+import EmptySlide from '../layout/EmptySlide.tsx';
 
 import './LaneSection.css';
 import { useStatText } from '../../resources/statText.tsx';

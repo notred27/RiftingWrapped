@@ -1,13 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
 
-import AdSlot, { ADSENSE_CLIENT } from './AdSlot.jsx';
+import AdSlot, { ADSENSE_CLIENT } from './AdSlot.tsx';
 
 const adScripts = () => [...document.head.querySelectorAll('script')].filter((s) => s.src.includes('adsbygoogle.js'));
 
 // jsdom never fetches scripts, so each test decides how the load ends.
-function settleScript(event) {
+function settleScript(event: string) {
 	const script = adScripts().at(-1);
-	script.dispatchEvent(new Event(event));
+	script?.dispatchEvent(new Event(event));
 }
 
 beforeEach(() => {
@@ -30,7 +31,7 @@ test('renders a labelled ad unit and asks Google to fill it once the script load
 	expect(ins).toHaveAttribute('data-ad-slot', '1234567890');
 
 	expect(adScripts()).toHaveLength(1);
-	expect(adScripts()[0].src).toContain(`client=${ADSENSE_CLIENT}`);
+	expect(adScripts()[0]?.src).toContain(`client=${ADSENSE_CLIENT}`);
 	expect(window.adsbygoogle).toHaveLength(0);       // not before the script is ready
 	settleScript('load');
 	await waitFor(() => expect(window.adsbygoogle).toHaveLength(1));
@@ -39,7 +40,7 @@ test('renders a labelled ad unit and asks Google to fill it once the script load
 test('tells Google the generic page address, never a player ID', () => {
 	window.history.pushState({}, '', '/addPlayer/abc123secretpuuid');
 	const { container } = render(<AdSlot slot="1234567890" />);
-	const url = container.querySelector('ins').getAttribute('data-page-url');
+	const url = container.querySelector('ins')?.getAttribute('data-page-url');
 	expect(url).toBe(`${window.location.origin}/addPlayer/:puuid`);
 	expect(url).not.toContain('abc123secretpuuid');
 	window.history.pushState({}, '', '/');
@@ -47,7 +48,7 @@ test('tells Google the generic page address, never a player ID', () => {
 
 test('removes the slot when the ad script is blocked', async () => {
 	vi.resetModules();
-	const { default: FreshAdSlot } = await import('./AdSlot.jsx');
+	const { default: FreshAdSlot } = await import('./AdSlot.tsx');
 	render(<FreshAdSlot slot="1234567890" />);
 	settleScript('error');
 	await waitFor(() => expect(screen.queryByLabelText('Advertisement')).not.toBeInTheDocument());
