@@ -11,9 +11,12 @@ import { theme } from '../../resources/theme.ts';
 ChartJS.register(Tooltip, Legend);
 
 ChartJS.defaults.font.family = theme.fontBody;
-// Canvas text is baked in when drawn: redraw any chart painted before Lato
-// finished loading so it doesn't keep the fallback font.
-document.fonts?.ready.then(() => Object.values(ChartJS.instances).forEach((chart) => chart.draw()));
+// Canvas text keeps the fallback font if it's drawn before Lato loads. Chart.js
+// caches label widths by font name, so the name has to change to re-measure them.
+document.fonts?.addEventListener('loadingdone', () => {
+	ChartJS.defaults.font.family += ', sans-serif';
+	Object.values(ChartJS.instances).forEach((chart) => chart.update('none'));
+});
 ChartJS.defaults.font.size = 12;
 ChartJS.defaults.color = theme.axis;
 ChartJS.defaults.borderColor = theme.grid;
