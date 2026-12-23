@@ -1,6 +1,6 @@
 import TableEntry from '../common/TableEntry.tsx';
 import KDAgraph from '../graphs/KDAgraph.jsx'
-import StatCard from '../layout/StatCard.jsx';
+import StatCard from '../layout/StatCard.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';

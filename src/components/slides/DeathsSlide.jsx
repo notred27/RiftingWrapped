@@ -1,8 +1,8 @@
 import TableEntry from './../common/TableEntry.tsx';
 import MapOverlay from './../graphs/MapOverlay.jsx';
 
-import StatCard from '../layout/StatCard.jsx';
-import StatGrid from '../layout/StatGrid.jsx';
+import StatCard from '../layout/StatCard.tsx';
+import StatGrid from '../layout/StatGrid.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';

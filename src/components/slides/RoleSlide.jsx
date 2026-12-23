@@ -2,7 +2,7 @@ import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, filterByRole } from '../../resources/roles.ts';
 
 import RoleGraph from './../graphs/RoleGraph.jsx';
-import StatCard from '../layout/StatCard.jsx';
+import StatCard from '../layout/StatCard.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 
 import './LaneSection.css';

@@ -5,7 +5,7 @@ import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import { trackEvent } from "../../resources/analytics.ts";
 
 import SharePreviewCard from "../common/SharePreviewCard.tsx";
-import StatCard from "../layout/StatCard.jsx";
+import StatCard from "../layout/StatCard.tsx";
 import { useStatText } from '../../resources/statText.tsx';
 
 

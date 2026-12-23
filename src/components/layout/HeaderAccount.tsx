@@ -2,28 +2,30 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 import RiotSignInButton from '../common/RiotSignInButton.tsx';
-import { trackEvent } from '../../resources/analytics';
+import { trackEvent } from '../../resources/analytics.ts';
 import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
 import { clearSession } from '../../resources/session.ts';
 import { useSession } from '../../resources/useSession.ts';
+import type { Lang } from '../../resources/locales.tsx';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
+import type { ChromeText } from './chromeText.ts';
 
 /**
  * Top right of the header: the signed-in player with a menu of their pages, or
  * "Sign in" on every page (the home pages also have one by the search box).
  */
-export default function HeaderAccount({ t, lang }) {
+export default function HeaderAccount({ t, lang }: { t: ChromeText; lang: Lang }) {
     const session = useSession();
     const { pathname, search } = useLocation();
     const [open, setOpen] = useState(false);
-    const ref = useRef(null);
+    const ref = useRef<HTMLDivElement>(null);
 
     // Close on navigation, a click elsewhere, or Escape.
     useEffect(() => setOpen(false), [pathname]);
     useEffect(() => {
         if (!open) return undefined;
-        const onClick = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
-        const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+        const onClick = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
         document.addEventListener('mousedown', onClick);
         document.addEventListener('keydown', onKey);
         return () => {

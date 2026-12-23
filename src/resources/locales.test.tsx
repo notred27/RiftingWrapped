@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { LANGS, LOCALES, TRANSLATED, alternateLinks, guessLatamRegion, langFromPath, localePath } from './locales.tsx';
-import { CHROME_TEXT } from '../components/layout/chromeText.js';
+import { CHROME_TEXT } from '../components/layout/chromeText.ts';
 import { HOME_TEXT } from '../pages/Home/homeText.js';
 import { FAQ_TEXT } from '../pages/Policy/faqText.js';
 

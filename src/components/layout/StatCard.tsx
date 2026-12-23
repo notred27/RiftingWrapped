@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
 import StatDisplayError from '../../components/error/StatDisplayError.tsx';
 
@@ -18,7 +18,15 @@ import StatDisplayError from '../../components/error/StatDisplayError.tsx';
  * `media` splits into two columns - header and detail on the left, media on
  * the right - so desktop uses the width instead of leaving it empty.
  */
-export default function StatCard({ lead, eyebrow, title, subtitle, media, children, className = '' }) {
+export default function StatCard({ lead, eyebrow, title, subtitle, media, children, className = '' }: {
+    lead?: ReactNode;
+    eyebrow?: ReactNode;
+    title?: ReactNode;
+    subtitle?: ReactNode;
+    media?: ReactNode;
+    children?: ReactNode;
+    className?: string;
+}) {
     const hasHead = lead || eyebrow || title || subtitle;
     const classes = ['slide-card', media ? 'slide-card--split' : '', className].filter(Boolean).join(' ');
 

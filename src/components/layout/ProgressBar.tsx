@@ -1,4 +1,4 @@
-export default function ProgressBar({ total, current }) {
+export default function ProgressBar({ total, current }: { total: number; current: number }) {
     return (
         <div className="progress-bar">
             {Array.from({ length: total }).map((_, i) => (

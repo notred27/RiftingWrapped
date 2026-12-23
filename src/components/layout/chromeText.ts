@@ -1,39 +1,45 @@
+import type { Lang } from '../../resources/locales.tsx';
+
+const EN = {
+    signIn: 'Sign in',
+    accountMenu: 'Account menu',
+    myWrapped: 'My Wrapped',
+    thisWeek: 'This week',
+    myBoards: 'My boards',
+    signOut: 'Sign out',
+    logoAlt: 'Rifting Wrapped logo',
+    leaderboards: 'Leaderboards',
+    faqShort: 'FAQ',
+    tagline: 'LoL stats in review',
+    copyright: (y: number) => `© ${y} Rifting Wrapped. All rights reserved.`,
+    forPlayers: 'For players',
+    yearlyReview: 'Yearly review',
+    howItWorks: 'How it works',
+    faq: 'FAQ',
+    explore: 'Explore',
+    champStats: 'Champ stats',
+    playerStats: 'Player stats',
+    comingSoon: 'Coming soon',
+    legal: 'Legal',
+    privacy: 'Privacy policy',
+    terms: 'Terms of service',
+    cookies: 'Cookie settings',
+    supportUs: 'Support us',
+    kofi: 'Buy us a Ko-fi',
+    about: 'About me and this project',
+    language: 'Language',
+    disclaimer: 'All data used in Rifting Wrapped comes from public League of Legends match data. Rifting Wrapped isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+};
+
+export type ChromeText = typeof EN;
+
 /**
  * Header and footer text in each language (resources/locales.tsx). The page's
  * language comes from its path: /ko and /ko/faq are Korean, everything else
  * is English, so the header and footer always match the page they're on.
  */
-export const CHROME_TEXT = {
-    en: {
-        signIn: 'Sign in',
-        accountMenu: 'Account menu',
-        myWrapped: 'My Wrapped',
-        thisWeek: 'This week',
-        myBoards: 'My boards',
-        signOut: 'Sign out',
-        logoAlt: 'Rifting Wrapped logo',
-        leaderboards: 'Leaderboards',
-        faqShort: 'FAQ',
-        tagline: 'LoL stats in review',
-        copyright: (y) => `© ${y} Rifting Wrapped. All rights reserved.`,
-        forPlayers: 'For players',
-        yearlyReview: 'Yearly review',
-        howItWorks: 'How it works',
-        faq: 'FAQ',
-        explore: 'Explore',
-        champStats: 'Champ stats',
-        playerStats: 'Player stats',
-        comingSoon: 'Coming soon',
-        legal: 'Legal',
-        privacy: 'Privacy policy',
-        terms: 'Terms of service',
-        cookies: 'Cookie settings',
-        supportUs: 'Support us',
-        kofi: 'Buy us a Ko-fi',
-        about: 'About me and this project',
-        language: 'Language',
-        disclaimer: 'All data used in Rifting Wrapped comes from public League of Legends match data. Rifting Wrapped isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
-    },
+export const CHROME_TEXT: Record<Lang, ChromeText> = {
+    en: EN,
     es: {
         signIn: 'Iniciar sesión',
         accountMenu: 'Menú de la cuenta',

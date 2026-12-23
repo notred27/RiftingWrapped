@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import { useStatsResources } from "./../../resources/UserResourceContext.tsx";
 import { trackEvent } from "../../resources/analytics.ts";
 import './styles.css'
-import StatCard from "../layout/StatCard.jsx";
-import { NextSlide } from "../layout/SlideDeck.jsx";
+import StatCard from "../layout/StatCard.tsx";
+import { NextSlide } from "../layout/SlideDeck.tsx";
 import { useStatText } from '../../resources/statText.tsx';
 
 /**

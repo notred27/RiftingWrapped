@@ -1,8 +1,8 @@
 import { Suspense, lazy } from 'react';
 import { useStatsResources } from "./../../resources/UserResourceContext.tsx";
 
-import StatCard from '../layout/StatCard.jsx';
-import StatGrid from '../layout/StatGrid.jsx';
+import StatCard from '../layout/StatCard.tsx';
+import StatGrid from '../layout/StatGrid.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 
 import './styles.css'

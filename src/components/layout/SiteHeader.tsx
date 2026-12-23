@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 import { localePath, usePageLang } from '../../resources/locales.tsx';
-import HeaderAccount from './HeaderAccount.jsx';
-import { CHROME_TEXT } from './chromeText.js';
+import HeaderAccount from './HeaderAccount.tsx';
+import { CHROME_TEXT } from './chromeText.ts';
 import './SiteHeader.css';
 
 export default function SiteHeader() {
-    const headerRef = useRef(null);
+    const headerRef = useRef<HTMLElement>(null);
     const lang = usePageLang();
     const t = CHROME_TEXT[lang];
 

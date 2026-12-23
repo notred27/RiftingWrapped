@@ -28,7 +28,7 @@ import './PlayerStats.css'
 
 
 
-import SlideDeck from "../../components/layout/SlideDeck.jsx";
+import SlideDeck from "../../components/layout/SlideDeck.tsx";
 
 import KillsSlide from "../../components/slides/KillsSlide.jsx";
 import DeathsSlide from "../../components/slides/DeathsSlide.jsx";

@@ -4,8 +4,8 @@ import { Helmet } from 'react-helmet-async';
 import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router-dom';
 
 import ConsentBanner from './components/common/ConsentBanner.tsx';
-import SiteFooter from './components/layout/SiteFooter.jsx';
-import SiteHeader from './components/layout/SiteHeader.jsx';
+import SiteFooter from './components/layout/SiteFooter.tsx';
+import SiteHeader from './components/layout/SiteHeader.tsx';
 import { usePageTracking } from './resources/usePageTracking.ts';
 import { LOCALES, TRANSLATED } from './resources/locales.tsx';
 

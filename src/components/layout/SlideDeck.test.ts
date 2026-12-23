@@ -1,4 +1,6 @@
-import { project, rubberband, pickTarget } from './SlideDeck.jsx';
+import { expect, test } from 'vitest';
+
+import { project, rubberband, pickTarget } from './SlideDeck.tsx';
 
 const W = 400;
 

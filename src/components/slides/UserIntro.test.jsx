@@ -26,7 +26,7 @@ vi.mock('../../resources/analytics.ts', () => ({
 import UserIntro from './UserIntro';
 import ErrorBoundary from '../error/ErrorBoundary.tsx';
 import StatDisplayError from '../error/StatDisplayError.tsx';
-import { NextSlide } from '../layout/SlideDeck.jsx';
+import { NextSlide } from '../layout/SlideDeck.tsx';
 
 /** Mounted as SlideDeck does, inside its error boundary. */
 function renderSlide() {

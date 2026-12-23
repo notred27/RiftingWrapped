@@ -1,7 +1,7 @@
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
 import ObjectiveBubbleChart from './../graphs/ObjectiveBubbleChart.jsx';
-import StatCard from '../layout/StatCard.jsx';
+import StatCard from '../layout/StatCard.tsx';
 import EmptySlide from '../layout/EmptySlide.tsx';
 import { useStatText } from '../../resources/statText.tsx';
 

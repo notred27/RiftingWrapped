@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { openConsentSettings } from '../../resources/consent.ts';
 import { KOFI_URL } from '../../resources/kofi.ts';
 import { LanguageLinks, isStatPage, localePath, usePageLang } from '../../resources/locales.tsx';
-import { CHROME_TEXT } from './chromeText.js';
+import { CHROME_TEXT } from './chromeText.ts';
 import './SiteFooter.css';
 
 export default function SiteFooter() {
