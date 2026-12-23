@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
-import { trackEvent } from "../../resources/analytics.js";
+import { trackEvent } from "../../resources/analytics.ts";
 
 import SharePreviewCard from "../common/SharePreviewCard.jsx";
 import StatCard from "../layout/StatCard.jsx";

@@ -8,7 +8,7 @@ import EmptySlide from '../layout/EmptySlide.jsx';
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
 import './KDAsection.css';
-import { formatOne } from '../../resources/format.js';
+import { formatOne } from '../../resources/format.ts';
 import { useStatText } from '../../resources/statText.jsx';
 
 export default function KillsSlide({ puuid }) {

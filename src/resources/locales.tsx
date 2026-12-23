@@ -16,7 +16,17 @@ import { Link, useLocation } from 'react-router-dom';
  */
 export const SITE = 'https://www.riftingwrapped.com';
 
-export const LOCALES = {
+export type Lang = 'en' | 'es' | 'pt' | 'vi' | 'ko';
+
+interface Locale {
+    prefix: string;
+    hreflang: string;
+    name: string;
+    /** The server picked by default in the search box. */
+    region: () => string;
+}
+
+export const LOCALES: Record<Lang, Locale> = {
     en: { prefix: '', hreflang: 'en', name: 'English', region: () => 'NA1' },
     es: { prefix: '/es', hreflang: 'es-419', name: 'Español', region: guessLatamRegion },
     pt: { prefix: '/pt', hreflang: 'pt-BR', name: 'Português', region: () => 'BR1' },
@@ -24,7 +34,12 @@ export const LOCALES = {
     ko: { prefix: '/ko', hreflang: 'ko', name: '한국어', region: () => 'KR' },
 };
 
-export const TRANSLATED = Object.keys(LOCALES).filter((l) => l !== 'en');
+export const LANGS = Object.keys(LOCALES) as Lang[];
+export const TRANSLATED = LANGS.filter((l) => l !== 'en');
+
+function isLang(value: string | null | undefined): value is Lang {
+    return LANGS.includes(value as Lang);
+}
 
 // LAS covers Argentina, Chile, Uruguay and Paraguay; LAN the rest of Latin America.
 const LAS_ZONES = /^America\/(Argentina\/|Buenos_Aires|Cordoba|Santiago|Punta_Arenas|Montevideo|Asuncion)|^Pacific\/Easter/;
@@ -38,15 +53,15 @@ export function guessLatamRegion() {
 }
 
 /** The path of `page` ('' for home, '/faq') in language `lang`. */
-export function localePath(lang, page = '') {
+export function localePath(lang: Lang, page = ''): string {
     return (LOCALES[lang].prefix + page) || '/';
 }
 
 /** <link> tags for a translated page: its canonical URL and every language version. */
-export function alternateLinks(lang, page = '') {
+export function alternateLinks(lang: Lang, page = '') {
     return [
         <link key="canonical" rel="canonical" href={SITE + localePath(lang, page)} />,
-        ...Object.keys(LOCALES).map((l) => (
+        ...LANGS.map((l) => (
             <link key={l} rel="alternate" hrefLang={LOCALES[l].hreflang} href={SITE + localePath(l, page)} />
         )),
         <link key="x-default" rel="alternate" hrefLang="x-default" href={SITE + localePath('en', page)} />,
@@ -54,7 +69,7 @@ export function alternateLinks(lang, page = '') {
 }
 
 /** The language of the page at `pathname`: a translated prefix (/ko, /ko/faq), else English. */
-export function langFromPath(pathname) {
+export function langFromPath(pathname: string): Lang {
     const first = '/' + (pathname.split('/')[1] || '');
     return TRANSLATED.find((l) => LOCALES[l].prefix === first) || 'en';
 }
@@ -63,27 +78,27 @@ const LANG_KEY = 'rw-lang';
 const STAT_PAGES = /^\/(player|addPlayer|auth\/riot)(\/|$)/;
 
 /** Does the page at `pathname` follow the viewer's language rather than its path? */
-export function isStatPage(pathname) {
+export function isStatPage(pathname: string): boolean {
     return STAT_PAGES.test(pathname);
 }
 
 /** The viewer's language: the last one they chose here, else the browser's first one we have, else English. */
-export function preferredLang() {
+export function preferredLang(): Lang {
     try {
         const saved = localStorage.getItem(LANG_KEY);
-        if (LOCALES[saved]) return saved;
+        if (isLang(saved)) return saved;
     } catch { /* storage blocked */ }
     const langs = typeof navigator === 'undefined' ? [] : (navigator.languages?.length ? navigator.languages : [navigator.language]);
     for (const l of langs) {
         const base = String(l || '').toLowerCase().split('-')[0];
-        if (LOCALES[base]) return base;
+        if (isLang(base)) return base;
     }
     return 'en';
 }
 
 /** Remember a language choice (opening a landing page, or the footer's links on a stat page). */
-export function rememberLang(lang) {
-    if (!LOCALES[lang]) return;
+export function rememberLang(lang: string): void {
+    if (!isLang(lang)) return;
     try {
         if (localStorage.getItem(LANG_KEY) === lang) return;
         localStorage.setItem(LANG_KEY, lang);
@@ -92,16 +107,16 @@ export function rememberLang(lang) {
 }
 
 /** The language of the page at `pathname`. */
-export function pageLang(pathname) {
+export function pageLang(pathname: string): Lang {
     return isStatPage(pathname) ? preferredLang() : langFromPath(pathname);
 }
 
 /** pageLang for the current page, updating when the viewer picks another language. */
-export function usePageLang() {
+export function usePageLang(): Lang {
     const { pathname } = useLocation();
-    const [, refresh] = useReducer((n) => n + 1, 0);
+    const [, refresh] = useReducer((n: number) => n + 1, 0);
     useEffect(() => {
-        const onStorage = (e) => { if (!e.key || e.key === LANG_KEY) refresh(); };
+        const onStorage = (e: StorageEvent) => { if (!e.key || e.key === LANG_KEY) refresh(); };
         window.addEventListener(LANG_KEY, refresh);
         window.addEventListener('storage', onStorage);
         return () => {
@@ -116,10 +131,16 @@ export function usePageLang() {
  * A row of links to the same page in every language. On a stat page (`inPlace`)
  * they're buttons that switch the language without leaving the page.
  */
-export function LanguageLinks({ current, page = '', label = 'Language', inPlace = false }) {
+export function LanguageLinks({ current, page = '', label = 'Language', inPlace = false }: {
+    current: Lang;
+    page?: string;
+    label?: string;
+    inPlace?: boolean;
+}) {
     return (
         <nav className="lang-links" aria-label={label}>
-            {Object.entries(LOCALES).map(([l, { name, hreflang }]) => {
+            {LANGS.map((l) => {
+                const { name, hreflang } = LOCALES[l];
                 if (l === current) return <span key={l} aria-current="page">{name}</span>;
                 if (inPlace) {
                     return <button key={l} type="button" className="lang-links__pick" lang={hreflang} onClick={() => rememberLang(l)}>{name}</button>;

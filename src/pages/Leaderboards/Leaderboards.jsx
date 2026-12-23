@@ -5,14 +5,14 @@ import { Helmet } from 'react-helmet-async';
 import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
-import { trackEvent } from '../../resources/analytics.js';
+import { trackEvent } from '../../resources/analytics.ts';
 import { fetchCached } from '../../resources/fetchCached.ts';
-import { isMyPlayer } from '../../resources/myPlayers.js';
+import { isMyPlayer } from '../../resources/myPlayers.ts';
 import { riotSignInEnabled } from '../../resources/riotSignIn.js';
 import { authFetch, clearSession } from '../../resources/session.js';
 import { useSession } from '../../resources/useSession.js';
 import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
-import { WRAP_YEAR } from '../../resources/wrapYear.js';
+import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 const CACHE_MS = 10 * 60 * 1000;
 export const BOARD_NAME_MAX = 40;     // as the API's BOARD_NAME_MAX

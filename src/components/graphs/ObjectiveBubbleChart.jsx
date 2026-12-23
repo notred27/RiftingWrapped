@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 
-import { theme } from '../../resources/theme.js';
+import { theme } from '../../resources/theme.ts';
 import { useStatText } from '../../resources/statText.jsx';
 
 // Drawn in this order. Names come from statText (t.objNames, and t.objShort

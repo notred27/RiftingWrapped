@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-import { trackReturnVisit } from './analytics.js';
+import { trackReturnVisit } from './analytics.ts';
 
 // Player IDs and board codes are replaced with a placeholder so GA groups all
 // player pages together instead of creating one row per player (and never
@@ -13,7 +13,7 @@ const DYNAMIC_ROUTES = [
 	{ prefix: '/b/', group: 'Board Invite', path: '/b/:boardId' },
 ];
 
-const STATIC_GROUPS = {
+const STATIC_GROUPS: Record<string, string> = {
 	'/': 'Home',
 	'/leaderboards': 'Leaderboards',
 	'/faq': 'FAQ',
@@ -23,7 +23,7 @@ const STATIC_GROUPS = {
 	'/privacy': 'Legal',
 };
 
-export function classify(pathname) {
+export function classify(pathname: string): { group: string; path: string } {
 	const shared = pathname.match(/^\/s\/([^/]+)\/./);
 	if (shared) return { group: 'Share Link', path: `/s/${shared[1]}/:puuid` };
 	// Must run before the generic /player/ prefix, which would swallow it.
@@ -35,7 +35,7 @@ export function classify(pathname) {
 	return { group: STATIC_GROUPS[pathname] ?? 'Other', path: pathname };
 }
 
-function pageParams(pathname, search) {
+function pageParams(pathname: string, search: string) {
 	const { group, path } = classify(pathname);
 	return {
 		page_location: `${window.location.origin}${path}${search}`,

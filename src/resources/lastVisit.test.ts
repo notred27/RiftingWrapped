@@ -1,4 +1,6 @@
-import { changesSince, readLastVisit, recordVisit } from './lastVisit.js';
+import { beforeEach, expect, test } from 'vitest';
+
+import { changesSince, readLastVisit, recordVisit } from './lastVisit.ts';
 import { weeklyAwards } from '../pages/Weekly/weeklyAwards.js';
 
 const totals = { games: 100, wins: 55, seconds: 180000 };
@@ -15,7 +17,7 @@ test('records a visit and keeps it through refreshes in the same session', () =>
 test('replaces a visit once the session gap has passed', () => {
 	localStorage.setItem('rw-last-visit-p1', JSON.stringify({ at: Date.now() - 13 * 3600e3, year: 2026, ...totals }));
 	recordVisit('p1', 2026, { ...totals, games: 105 });
-	expect(readLastVisit('p1').games).toBe(105);
+	expect(readLastVisit('p1')?.games).toBe(105);
 });
 
 test('changesSince reports new games and ignores empty or cross-year changes', () => {

@@ -1,4 +1,6 @@
-import { trackReturnVisit } from './analytics.js';
+import { beforeEach, expect, test, vi } from 'vitest';
+
+import { trackReturnVisit } from './analytics.ts';
 
 const DAY = 86400000;
 const START = 1700000000000;

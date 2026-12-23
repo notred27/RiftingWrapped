@@ -5,13 +5,13 @@ import { Link } from "react-router-dom";
 
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import { calcTopChamps } from "./ChampSection.jsx"
-import { filterByRole } from "../../resources/roles.js"
+import { filterByRole } from "../../resources/roles.ts"
 import RoleGraph from "../graphs/RoleGraph.jsx"
 import MapOverlay from "../graphs/MapOverlay.jsx"
 import ObjectiveBubbleChart from "../graphs/ObjectiveBubbleChart.jsx"
 import SaveCardImage from "../common/SaveCardImage.jsx"
 import EmptySlide from "../layout/EmptySlide.jsx"
-import { trackEvent } from "../../resources/analytics.js"
+import { trackEvent } from "../../resources/analytics.ts"
 import { useStatText } from '../../resources/statText.jsx';
 
 export default function SummaryCard({ year, visitor = false }) {

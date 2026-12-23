@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { classify } from '../../resources/usePageTracking.js';
+import { classify } from '../../resources/usePageTracking.ts';
 import './AdSlot.css';
 
 // Our AdSense publisher ID. It is public: it is also in the <meta> tag in index.html and in ads.txt.

@@ -5,7 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
-import { trackEvent } from '../../resources/analytics.js';
+import { trackEvent } from '../../resources/analytics.ts';
 import { riotSignInEnabled } from '../../resources/riotSignIn.js';
 import { authFetch } from '../../resources/session.js';
 import { useSession } from '../../resources/useSession.js';

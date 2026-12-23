@@ -6,7 +6,7 @@ import { trackEvent } from '../../resources/analytics';
 import { riotSignInEnabled } from '../../resources/riotSignIn.js';
 import { clearSession } from '../../resources/session.js';
 import { useSession } from '../../resources/useSession.js';
-import { WRAP_YEAR } from '../../resources/wrapYear.js';
+import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 /**
  * Top right of the header: the signed-in player with a menu of their pages, or

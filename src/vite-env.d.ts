@@ -5,6 +5,11 @@ interface ViteTypeOptions {
     strictImportMetaEnv: unknown;
 }
 
+interface Window {
+    /** Google Analytics (index.html). Missing when blocked or not loaded yet. */
+    gtag?: (...args: unknown[]) => void;
+}
+
 interface ImportMetaEnv {
     readonly REACT_APP_API_ENDPOINT: string;
     readonly REACT_APP_WRAP_YEAR?: string;

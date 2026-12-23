@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect, createContext, Children, Susp
 import ProgressBar from './ProgressBar.jsx';
 import ErrorBoundary from '../error/ErrorBoundary.jsx';
 import StatDisplayError from '../error/StatDisplayError.jsx';
-import { trackEvent } from '../../resources/analytics.js';
+import { trackEvent } from '../../resources/analytics.ts';
 import './SlideDeck.css';
 import { useStatText } from '../../resources/statText.jsx';
 

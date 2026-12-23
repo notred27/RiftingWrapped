@@ -24,7 +24,7 @@ export default function ObjectiveSlide() {
         <StatCard
             eyebrow={t.objEyebrow}
             title={t.objectives((Math.floor(totalObjectives / riftGames * 10) / 10).toLocaleString())}
-            subtitle={t.objSubtitle(t.objectives(totalObjectives.toLocaleString()), riftGames.toLocaleString())}
+            subtitle={t.objSubtitle(t.objectives(totalObjectives.toLocaleString()), riftGames)}
             media={
                 <ObjectiveBubbleChart objectives={{
                     barons: objectiveCounts.barons,

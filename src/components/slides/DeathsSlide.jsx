@@ -8,7 +8,7 @@ import EmptySlide from '../layout/EmptySlide.jsx';
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
 import './KDAsection.css'
-import { formatHours, formatOne } from '../../resources/format.js';
+import { formatHours, formatOne } from '../../resources/format.ts';
 import { useStatText } from '../../resources/statText.jsx';
 
 function formatTimeDead(seconds, t) {

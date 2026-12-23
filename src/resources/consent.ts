@@ -3,8 +3,10 @@
 const KEY = 'rw-consent';
 const OPEN_EVENT = 'rw-open-consent';
 
+export type Consent = 'granted' | 'denied';
+
 /** 'granted', 'denied', or null when this browser hasn't chosen yet. */
-export function storedConsent() {
+export function storedConsent(): Consent | null {
 	try {
 		const value = localStorage.getItem(KEY);
 		return value === 'granted' || value === 'denied' ? value : null;
@@ -28,7 +30,7 @@ export function analyticsAllowed() {
 	return choice ? choice === 'granted' : !likelyEU();
 }
 
-export function setConsent(choice) {
+export function setConsent(choice: Consent) {
 	try {
 		localStorage.setItem(KEY, choice);
 	} catch { /* storage blocked: the choice lasts for this page only */ }
@@ -39,7 +41,7 @@ export function setConsent(choice) {
 // Google Analytics' cookies (_ga, _ga_<id>) sit on the site's top domain, so
 // expire them on the host and on each parent domain.
 function clearAnalyticsCookies() {
-	const names = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n.startsWith('_ga'));
+	const names = document.cookie.split(';').map((c) => (c.split('=')[0] ?? '').trim()).filter((n) => n.startsWith('_ga'));
 	const parts = location.hostname.split('.');
 	for (const name of names) {
 		document.cookie = `${name}=; Max-Age=0; path=/`;
@@ -55,7 +57,7 @@ export function openConsentSettings() {
 	window.dispatchEvent(new Event(OPEN_EVENT));
 }
 
-export function onOpenConsentSettings(handler) {
+export function onOpenConsentSettings(handler: () => void) {
 	window.addEventListener(OPEN_EVENT, handler);
 	return () => window.removeEventListener(OPEN_EVENT, handler);
 }

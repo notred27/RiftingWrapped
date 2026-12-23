@@ -3,7 +3,7 @@
  * d3). Values are read from the :root tokens in index.html so there is a
  * single source of truth; the fallbacks only matter in tests / SSR.
  */
-function cssVar(name, fallback) {
+function cssVar(name: string, fallback: string) {
 	if (typeof window === 'undefined' || !window.getComputedStyle) return fallback;
 	const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 	return v || fallback;
@@ -29,7 +29,7 @@ export const theme = {
 };
 
 /** Highlight-the-top-one colouring used by every single-series bar chart. */
-export function highlightColors(values) {
+export function highlightColors(values: number[]) {
 	const max = Math.max(...values);
 	let used = false;
 	return values.map((v) => {
@@ -39,9 +39,4 @@ export function highlightColors(values) {
 		}
 		return theme.muted;
 	});
-}
-
-/** "1 game" / "3 games" - count formatted with its unit pluralised. */
-export function plural(count, singular, pluralForm = `${singular}s`) {
-	return `${Number(count).toLocaleString()} ${count === 1 ? singular : pluralForm}`;
 }

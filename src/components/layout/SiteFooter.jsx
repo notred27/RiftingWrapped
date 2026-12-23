@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 
-import { openConsentSettings } from '../../resources/consent.js';
-import { KOFI_URL } from '../../resources/kofi.js';
-import { LanguageLinks, isStatPage, localePath, usePageLang } from '../../resources/locales.jsx';
+import { openConsentSettings } from '../../resources/consent.ts';
+import { KOFI_URL } from '../../resources/kofi.ts';
+import { LanguageLinks, isStatPage, localePath, usePageLang } from '../../resources/locales.tsx';
 import { CHROME_TEXT } from './chromeText.js';
 import './SiteFooter.css';
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { toBlob } from "html-to-image";
 
-import { trackEvent } from "../../resources/analytics.js";
+import { trackEvent } from "../../resources/analytics.ts";
 import { useStatText } from '../../resources/statText.jsx';
 
 // Charts and heatmaps animate in; wait for them to settle before the

@@ -7,7 +7,7 @@ import EmptySlide from "../layout/EmptySlide.jsx";
 import FFGraph from "../graphs/FFGraph.jsx";
 
 import './styles.css'
-import { formatHours } from '../../resources/format.js';
+import { formatHours } from '../../resources/format.ts';
 import { useStatText } from '../../resources/statText.jsx';
 
 export default function FFSection() {

@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { fetchCached } from '../../resources/fetchCached';
 import { trackEvent } from '../../resources/analytics';
 import { isWrapReady } from '../../resources/playerStatus';
-import { rememberMyPlayer } from '../../resources/myPlayers.js';
+import { rememberMyPlayer } from '../../resources/myPlayers.ts';
 import { findOrRegisterPlayer, parseRiotId } from '../../resources/findOrRegisterPlayer.js';
 import { riotSignInEnabled } from '../../resources/riotSignIn.js';
 import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
@@ -19,14 +19,14 @@ import JsonLd, { ORGANIZATION } from '../../components/common/JsonLd.jsx';
 import AdSlot from '../../components/common/AdSlot.jsx';
 import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
 import KofiBadge from './KofiBadge.jsx';
-import { KOFI_URL } from '../../resources/kofi.js';
+import { KOFI_URL } from '../../resources/kofi.ts';
 import { HOME_TEXT } from './homeText.js';
-import { LOCALES, alternateLinks, localePath, rememberLang } from '../../resources/locales.jsx';
+import { LOCALES, alternateLinks, localePath, rememberLang } from '../../resources/locales.tsx';
 
 
 import bg_image from '../../images/Jax_0.webp';
 import './Home.css';
-import { WRAP_YEAR } from '../../resources/wrapYear.js';
+import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 const SITE_URL = 'https://www.riftingwrapped.com/';
 
@@ -64,7 +64,7 @@ const HOME_JSON_LD = {
 
 
 
-/** The home page, in English or one of the translated landing pages (`lang`, see resources/locales.jsx). */
+/** The home page, in English or one of the translated landing pages (`lang`, see resources/locales.tsx). */
 /** The message for a failed sign-up (a SignUpError's code) in the page's language. */
 function signUpErrorText(err, t, riotId) {
     switch (err?.code) {

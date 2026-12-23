@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { likelyEU, onOpenConsentSettings, setConsent, storedConsent } from '../../resources/consent.js';
+import { likelyEU, onOpenConsentSettings, setConsent, storedConsent } from '../../resources/consent.ts';
 import './ConsentBanner.css';
 
 // Asks EU/UK visitors before Google Analytics may set cookies. Accept and

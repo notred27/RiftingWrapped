@@ -1,5 +1,7 @@
-import { analyticsAllowed, likelyEU, setConsent, storedConsent } from './consent.js';
-import { trackReturnVisit } from './analytics.js';
+import { beforeEach, expect, test, vi } from 'vitest';
+
+import { analyticsAllowed, likelyEU, setConsent, storedConsent } from './consent.ts';
+import { trackReturnVisit } from './analytics.ts';
 
 const DAY = 86400000;
 

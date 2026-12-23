@@ -6,8 +6,8 @@ import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } fr
 import ConsentBanner from './components/common/ConsentBanner.jsx';
 import SiteFooter from './components/layout/SiteFooter.jsx';
 import SiteHeader from './components/layout/SiteHeader.jsx';
-import { usePageTracking } from './resources/usePageTracking.js';
-import { LOCALES, TRANSLATED } from './resources/locales.jsx';
+import { usePageTracking } from './resources/usePageTracking.ts';
+import { LOCALES, TRANSLATED } from './resources/locales.tsx';
 
 const Home = lazy(() => import('./pages/Home/Home.jsx'));
 const FAQ = lazy(() => import('./pages/Policy/FAQ.jsx'));

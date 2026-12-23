@@ -5,7 +5,7 @@
 const KEY = 'rw-my-players';
 const MAX = 20;
 
-function read() {
+function read(): string[] {
 	try {
 		const list = JSON.parse(localStorage.getItem(KEY) || '[]');
 		return Array.isArray(list) ? list : [];
@@ -14,7 +14,7 @@ function read() {
 	}
 }
 
-export function rememberMyPlayer(puuid) {
+export function rememberMyPlayer(puuid: string | undefined) {
 	if (!puuid) return;
 	try {
 		const list = [puuid, ...read().filter((p) => p !== puuid)].slice(0, MAX);
@@ -29,6 +29,6 @@ export function lastMyPlayer() {
 	return read()[0] ?? null;
 }
 
-export function isMyPlayer(puuid) {
+export function isMyPlayer(puuid: string) {
 	return read().includes(puuid);
 }

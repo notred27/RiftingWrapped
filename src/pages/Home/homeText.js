@@ -1,4 +1,4 @@
-// Home page text in each language of src/resources/locales.jsx. Every
+// Home page text in each language of src/resources/locales.tsx. Every
 // language must have every key (homeText.test.js checks).
 export const HOME_TEXT = {
     en: {

@@ -1,5 +1,5 @@
 /**
- * Header and footer text in each language (resources/locales.jsx). The page's
+ * Header and footer text in each language (resources/locales.tsx). The page's
  * language comes from its path: /ko and /ko/faq are Korean, everything else
  * is English, so the header and footer always match the page they're on.
  */

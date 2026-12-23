@@ -4,7 +4,7 @@ language. The frontend adds the sharer's language to the link
 (/s/<year>/<puuid>/<lang>), since link-preview crawlers send no useful
 language of their own. The page it opens still uses the viewer's language.
 
-Keep the languages in step with src/resources/locales.jsx.
+Keep the languages in step with src/resources/locales.tsx.
 """
 import json
 from pathlib import Path

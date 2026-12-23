@@ -1,5 +1,5 @@
 import { useStatsResources } from '../../resources/UserResourceContext.tsx';
-import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, filterByRole } from '../../resources/roles.js';
+import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, filterByRole } from '../../resources/roles.ts';
 
 import RoleGraph from './../graphs/RoleGraph.jsx';
 import StatCard from '../layout/StatCard.jsx';

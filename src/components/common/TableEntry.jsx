@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import "./TableEntry.css";
-import { formatOne } from '../../resources/format.js';
+import { formatOne } from '../../resources/format.ts';
 import { championId, useStatText } from '../../resources/statText.jsx';
 
 

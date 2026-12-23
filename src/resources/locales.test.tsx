@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { LOCALES, TRANSLATED, alternateLinks, guessLatamRegion, langFromPath, localePath } from './locales.jsx';
+import { LANGS, LOCALES, TRANSLATED, alternateLinks, guessLatamRegion, langFromPath, localePath } from './locales.tsx';
 import { CHROME_TEXT } from '../components/layout/chromeText.js';
 import { HOME_TEXT } from '../pages/Home/homeText.js';
 import { FAQ_TEXT } from '../pages/Policy/faqText.js';
@@ -9,19 +9,19 @@ import { FAQ_TEXT } from '../pages/Policy/faqText.js';
 describe('translated landing pages', () => {
     it('have every home page string in every language', () => {
         const keys = Object.keys(HOME_TEXT.en).sort();
-        for (const lang of Object.keys(LOCALES)) expect(Object.keys(HOME_TEXT[lang]).sort(), lang).toEqual(keys);
+        for (const lang of LANGS) expect(Object.keys(HOME_TEXT[lang]).sort(), lang).toEqual(keys);
     });
 
     it('have a full FAQ in every translated language', () => {
         for (const lang of TRANSLATED) {
             expect(FAQ_TEXT[lang].items, lang).toHaveLength(FAQ_TEXT.es.items.length);
-            for (const k of ['title', 'description', 'heading', 'subtitle', 'back']) expect(FAQ_TEXT[lang][k], `${lang} ${k}`).toBeTruthy();
+            for (const k of ['title', 'description', 'heading', 'subtitle', 'back'] as const) expect(FAQ_TEXT[lang][k], `${lang} ${k}`).toBeTruthy();
         }
     });
 
     it('have the header and footer in every language', () => {
         const keys = Object.keys(CHROME_TEXT.en).sort();
-        for (const lang of Object.keys(LOCALES)) expect(Object.keys(CHROME_TEXT[lang]).sort(), lang).toEqual(keys);
+        for (const lang of LANGS) expect(Object.keys(CHROME_TEXT[lang]).sort(), lang).toEqual(keys);
     });
 
     it('take the header and footer language from the path', () => {
@@ -47,9 +47,9 @@ describe('translated landing pages', () => {
     });
 
     it('pick LAS for players in Argentina or Chile and LAN elsewhere', () => {
-        const zone = (tz) => {
+        const zone = (tz: string) => {
             const real = Intl.DateTimeFormat;
-            Intl.DateTimeFormat = () => ({ resolvedOptions: () => ({ timeZone: tz }) });
+            Intl.DateTimeFormat = (() => ({ resolvedOptions: () => ({ timeZone: tz }) })) as unknown as typeof real;
             try { return guessLatamRegion(); } finally { Intl.DateTimeFormat = real; }
         };
         expect(zone('America/Argentina/Buenos_Aires')).toBe('LA2');

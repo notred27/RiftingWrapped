@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { trackEvent } from '../../resources/analytics.js';
+import { trackEvent } from '../../resources/analytics.ts';
 import { fetchCached } from '../../resources/fetchCached.ts';
-import { WRAP_YEAR } from '../../resources/wrapYear.js';
+import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 const SHOWN = 5;
 

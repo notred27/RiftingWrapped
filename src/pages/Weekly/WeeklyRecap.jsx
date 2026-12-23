@@ -7,13 +7,13 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import CoverageNote from '../../components/common/CoverageNote.jsx';
 import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
 import UserError from '../../components/error/UserError.jsx';
-import { trackEvent } from '../../resources/analytics.js';
+import { trackEvent } from '../../resources/analytics.ts';
 import { fetchCached } from '../../resources/fetchCached.ts';
-import { changesSince, readLastVisit, recordVisit } from '../../resources/lastVisit.js';
-import { isMyPlayer } from '../../resources/myPlayers.js';
+import { changesSince, readLastVisit, recordVisit } from '../../resources/lastVisit.ts';
+import { isMyPlayer } from '../../resources/myPlayers.ts';
 import { UserResourceProvider, useStatsResources } from '../../resources/UserResourceContext.tsx';
 import { weeklyAwards } from './weeklyAwards.js';
-import { WRAP_YEAR } from '../../resources/wrapYear.js';
+import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 import { championId, useStatText, weekdayNames } from '../../resources/statText.jsx';
 
 const MAX_WEEKS_AGO = 60;             // keep in step with WEEKLY_MAX_WEEKS_AGO in backend/flask/app.py
@@ -371,10 +371,10 @@ function YearProgress({ recap, matchCap }) {
 		<section className="wk-card">
 			<h3 className="wk-card__title">{t.yearSoFar(recap.year)}</h3>
 			<div className="wk-year">
-				<div><span className="wk-year__value">{ytd.games.toLocaleString()}</span><span className="wk-muted">{t.gamesLower}</span></div>
+				<div><span className="wk-year__value">{ytd.games.toLocaleString()}</span><span className="wk-muted">{t.gamesLower(ytd.games)}</span></div>
 				<div><span className="wk-year__value">{hours(ytd.seconds, t)}</span><span className="wk-muted">{t.onTheRift}</span></div>
 				<div><span className="wk-year__value">{recap.weeklyStreak}</span><span className="wk-muted">{t.weeksInARow(recap.weeklyStreak)}</span></div>
-				<div><span className="wk-year__value">{recap.activeWeeks}</span><span className="wk-muted">{t.activeWeeks}</span></div>
+				<div><span className="wk-year__value">{recap.activeWeeks}</span><span className="wk-muted">{t.activeWeeks(recap.activeWeeks)}</span></div>
 			</div>
 			{/* Too low when only part of the year's games are loaded. */}
 			{!matchCap && recap.paceHours !== null && recap.paceHours !== undefined && (

@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 
 import JsonLd, { Breadcrumbs } from '../../components/common/JsonLd.jsx';
-import { LOCALES, alternateLinks, localePath } from '../../resources/locales.jsx';
+import { LOCALES, alternateLinks, localePath } from '../../resources/locales.tsx';
 import { FAQ_TEXT } from './faqText.js';
 
 import "./Policy.css"
@@ -64,7 +64,7 @@ const EN = {
 };
 
 
-/** The FAQ, in English or one of the translated languages (`lang`, see resources/locales.jsx). */
+/** The FAQ, in English or one of the translated languages (`lang`, see resources/locales.tsx). */
 export default function FAQ({ lang = 'en', items }) {
     const t = lang === 'en' ? EN : FAQ_TEXT[lang];
     items = items ?? (lang === 'en' ? DEFAULT_FAQ : t.items);

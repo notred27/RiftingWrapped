@@ -1,6 +1,7 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, test } from 'vitest';
 
-import { LOCALES, isStatPage, pageLang, preferredLang } from './locales.jsx';
+import { LOCALES, isStatPage, pageLang, preferredLang } from './locales.tsx';
 import { CHAMPION_IDS, STAT_TEXT, championId, monthNames, weekdayNames } from './statText.jsx';
 
 /** Every key, nested ones too ("awards.kills", "roles.Top"). */
@@ -24,6 +25,15 @@ describe('stat page text', () => {
                 expect(typeof detail(3, 5, 'Ahri')).toBe('string');
             }
         }
+    });
+
+    it('uses the singular at 1', () => {
+        const { en, es, pt } = STAT_TEXT;
+        expect([en, es, pt].map((t) => t.gamesLower(1))).toEqual(['game', 'partida', 'partida']);
+        expect([en, es, pt].map((t) => t.activeWeeks(1))).toEqual(['active week', 'semana activa', 'semana ativa']);
+        expect(en.activeWeeks(2)).toBe('active weeks');
+        expect(renderToStaticMarkup(en.objSubtitle(en.objectives('3'), 1))).toContain('across 1 Summoner&#x27;s Rift game');
+        expect(renderToStaticMarkup(en.objSubtitle(en.objectives('3'), 1))).not.toContain('games');
     });
 
     it('names months and weekdays in the language', () => {

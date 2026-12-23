@@ -5,11 +5,11 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { trackEvent } from '../../resources/analytics';
 import { isWrapReady } from '../../resources/playerStatus';
-import { rememberMyPlayer } from '../../resources/myPlayers.js';
+import { rememberMyPlayer } from '../../resources/myPlayers.ts';
 import { finishRiotSignIn, takePendingSignIn } from '../../resources/riotSignIn.js';
 import { HOME_TEXT } from '../Home/homeText.js';
-import { LOCALES, localePath } from '../../resources/locales.jsx';
-import { WRAP_YEAR } from '../../resources/wrapYear.js';
+import { LOCALES, localePath } from '../../resources/locales.tsx';
+import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 /** Where Riot sends the visitor back after "Sign in with Riot": trade the code, then open their recap. */
 export default function RiotCallback() {

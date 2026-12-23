@@ -1,6 +1,6 @@
 import { fetchCached } from "./fetchCached.ts";
 import wrapPromise from './wrapPromise.ts';
-import { WRAP_YEAR } from './wrapYear.js';
+import { WRAP_YEAR } from './wrapYear.ts';
 
 let cachedResource = null;
 let cachedForCount = null;

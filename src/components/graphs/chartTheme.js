@@ -1,6 +1,6 @@
 import { Chart as ChartJS, Tooltip, Legend } from 'chart.js';
 
-import { theme } from '../../resources/theme.js';
+import { theme } from '../../resources/theme.ts';
 
 /*
  * Chart.js defaults shared by every canvas chart, so fonts, axis ink, grid

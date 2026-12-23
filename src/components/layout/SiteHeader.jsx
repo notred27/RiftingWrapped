@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
-import { localePath, usePageLang } from '../../resources/locales.jsx';
+import { localePath, usePageLang } from '../../resources/locales.tsx';
 import HeaderAccount from './HeaderAccount.jsx';
 import { CHROME_TEXT } from './chromeText.js';
 import './SiteHeader.css';

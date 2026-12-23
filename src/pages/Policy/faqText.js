@@ -1,4 +1,4 @@
-// FAQ page in the translated languages of src/resources/locales.jsx. The
+// FAQ page in the translated languages of src/resources/locales.tsx. The
 // English FAQ lives in FAQ.jsx. Each language answers the same questions.
 export const FAQ_TEXT = {
     es: {

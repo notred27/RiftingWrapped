@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 
-import { KOFI_URL } from '../../resources/kofi.js';
+import { KOFI_URL } from '../../resources/kofi.ts';
 
 /**
  * Structured data for search engines, rendered into <head>. It is a data

@@ -8,7 +8,7 @@ import {
   CategoryScale,
 } from 'chart.js';
 
-import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, ROLE_ORDER } from '../../resources/roles.js';
+import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, ROLE_ORDER } from '../../resources/roles.ts';
 import { theme } from './chartTheme.js';
 import { useStatText } from '../../resources/statText.jsx';
 

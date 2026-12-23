@@ -4,8 +4,8 @@ import { useParams, useSearchParams } from 'react-router-dom';
 
 import { UserResourceProvider, useStatsResources } from "../../resources/UserResourceContext.tsx";
 import CoverageNote from '../../components/common/CoverageNote.jsx';
-import { isMyPlayer, rememberMyPlayer } from '../../resources/myPlayers.js';
-import { trackEvent } from '../../resources/analytics.js';
+import { isMyPlayer, rememberMyPlayer } from '../../resources/myPlayers.ts';
+import { trackEvent } from '../../resources/analytics.ts';
 import PlayerSEO from '../../components/common/PlayerSEO.jsx';
 
 import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
@@ -37,7 +37,7 @@ import CsSlide from "../../components/slides/CsSlide.jsx";
 import ObjectiveSlide from "../../components/slides/ObjectiveSlide.jsx";
 import TimeSpentSlide from "../../components/slides/TimeSpentSlide.jsx";
 import SummaryCard from "../../components/slides/SummaryCard.jsx";
-import { WRAP_YEAR } from '../../resources/wrapYear.js';
+import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 
 function DeckCoverage({ year }) {

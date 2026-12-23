@@ -18,7 +18,7 @@ vi.mock('../../resources/UserResourceContext.tsx', () => ({
   },
 }));
 
-vi.mock('../../resources/analytics.js', () => ({
+vi.mock('../../resources/analytics.ts', () => ({
   __esModule: true,
   trackEvent: vi.fn(),
 }));

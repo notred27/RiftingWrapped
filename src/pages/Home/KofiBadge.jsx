@@ -1,5 +1,5 @@
 import './KofiBadge.css';
-import { KOFI_URL } from '../../resources/kofi.js';
+import { KOFI_URL } from '../../resources/kofi.ts';
 
 // A plain link rather than Ko-fi's overlay script: nothing is requested from Ko-fi
 // until someone clicks, and the Content-Security-Policy doesn't need to allow it.

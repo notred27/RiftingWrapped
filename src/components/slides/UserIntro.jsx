@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { Link } from "react-router-dom";
 
 import { useStatsResources } from "./../../resources/UserResourceContext.tsx";
-import { trackEvent } from "../../resources/analytics.js";
+import { trackEvent } from "../../resources/analytics.ts";
 import './styles.css'
 import StatCard from "../layout/StatCard.jsx";
 import { NextSlide } from "../layout/SlideDeck.jsx";
