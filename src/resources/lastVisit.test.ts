@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from 'vitest';
 
 import { changesSince, readLastVisit, recordVisit } from './lastVisit.ts';
-import { weeklyAwards } from '../pages/Weekly/weeklyAwards.js';
+import { weeklyAwards } from '../pages/Weekly/weeklyAwards.ts';
 
 const totals = { games: 100, wins: 55, seconds: 180000 };
 
@@ -41,5 +41,5 @@ test('weeklyAwards picks out standout weeks', () => {
 	};
 	const ids = weeklyAwards(recap).map((a) => a.id);
 	expect(ids).toEqual(['pb-week', 'win-streak', 'deathless', 'one-trick', 'winning']);
-	expect(weeklyAwards({ thisWeek: { games: 0 } })).toEqual([]);
+	expect(weeklyAwards({ ...recap, thisWeek: { ...recap.thisWeek, games: 0 } })).toEqual([]);
 });

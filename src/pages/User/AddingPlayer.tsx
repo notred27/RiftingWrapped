@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 
 import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -15,7 +15,8 @@ import { clearCached } from '../../resources/fetchCached.ts';
 import './PlayerStats.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 import { KOFI_URL } from '../../resources/kofi.ts';
-import { useStatText } from '../../resources/statText.tsx';
+import { useStatText, type StatText } from '../../resources/statText.tsx';
+import type { ApiErrorBody, Player, QueuePosition } from '../../types/api.ts';
 
 const POLL_INTERVAL_MS = 2000;
 // Processing can take hours or days, so poll less often after a while.
@@ -23,8 +24,8 @@ const SLOW_POLL_INTERVAL_MS = 15000;
 const SLOW_POLL_AFTER_MS = 2 * 60 * 1000;
 
 /** "about 25 minutes", "about 1 hr 10 min", "less than a minute" (in the page's language) */
-function formatWait(minutes, t) {
-    if (minutes == null) return null;
+function formatWait(minutes: number | null, t: StatText) {
+    if (minutes === null) return null;
     if (minutes <= 1) return t.waitLessThanMinute;
     if (minutes < 60) return t.waitMinutes(minutes);
     return t.waitHours(Math.floor(minutes / 60), minutes % 60);
@@ -41,7 +42,7 @@ function LoadingDots() {
 }
 
 export default function AddingPlayer() {
-    const { puuid } = useParams();
+    const { puuid = '' } = useParams();
     const [searchParams] = useSearchParams();
     const year = searchParams.get('year') || String(WRAP_YEAR);
     // Picked "This week" on the home page.
@@ -50,19 +51,19 @@ export default function AddingPlayer() {
     const nav = useNavigate();
     const t = useStatText();
 
-    const [userData, setUserData] = useState({});
-    const [queue, setQueue] = useState(null);
+    const [userData, setUserData] = useState<Partial<Player>>({});
+    const [queue, setQueue] = useState<QueuePosition | null>(null);
     const [copied, setCopied] = useState(false);
     const [email, setEmail] = useState("");
-    const [notify, setNotify] = useState({ state: "idle", message: "" });
+    const [notify, setNotify] = useState<{ state: "idle" | "sending" | "subscribed" | "error"; message: string }>({ state: "idle", message: "" });
 
-    const status = userData.status;
+    const { status, processedMatches, totalMatches, matchCap } = userData;
     const isFinished = isWrapReady(status) || status === "failed";
 
     useEffect(() => {
         if (isFinished) return;
 
-        let timeoutId;
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
         let cancelled = false;
         const startedAt = Date.now();
 
@@ -76,7 +77,7 @@ export default function AddingPlayer() {
                     setUserData({ status: "failed" });
                     return;
                 }
-                const data = await response.json();
+                const data: Player = await response.json();
                 if (cancelled) return;
 
                 if (isWrapReady(data.status)) {
@@ -114,7 +115,7 @@ export default function AddingPlayer() {
         };
     }, [isFinished, puuid, year, nav, wantsWeek]);
 
-    const requestEmail = async (e) => {
+    const requestEmail = async (e: FormEvent) => {
         e.preventDefault();
         setNotify({ state: "sending", message: "" });
         try {
@@ -123,7 +124,7 @@ export default function AddingPlayer() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, lang: t.lang }),
             });
-            const body = await res.json().catch(() => ({}));
+            const body: Partial<ApiErrorBody> = await res.json().catch(() => ({}));
             if (!res.ok) {
                 setNotify({ state: "error", message: body.message || t.saveFailed });
                 return;
@@ -145,7 +146,7 @@ export default function AddingPlayer() {
         }
     };
 
-    const hasProgress = status === "pending" && userData.processedMatches !== undefined && userData.totalMatches;
+    const hasProgress = status === "pending" && processedMatches !== undefined && totalMatches;
     const inLine = status === "pending" && queue?.inQueue && queue.playersAhead > 0;
     const wait = queue?.inQueue ? formatWait(queue.estimatedMinutes, t) : null;
 
@@ -189,12 +190,12 @@ export default function AddingPlayer() {
                 {hasProgress && !inLine && <>
                     <p className="adding-player__title loading-text">{t.processing}<LoadingDots /></p>
                     <p className="adding-player__count">
-                        {t.processed(userData.processedMatches, userData.totalMatches)}
+                        {t.processed(processedMatches, totalMatches)}
                     </p>
                     <progress
                         className="adding-player__progress"
-                        value={userData.processedMatches}
-                        max={userData.totalMatches}
+                        value={processedMatches}
+                        max={totalMatches}
                     />
                     {wait && <p className="adding-player__note">{t.timeLeft(wait)}</p>}
                 </>}
@@ -205,9 +206,9 @@ export default function AddingPlayer() {
                     </p>
                 }
 
-                {status === "pending" && userData.matchCap &&
+                {status === "pending" && matchCap &&
                     <p className="adding-player__note">
-                        {t.capNote(userData.matchCap, year)}
+                        {t.capNote(matchCap, year)}
                     </p>
                 }
 
@@ -224,7 +225,7 @@ export default function AddingPlayer() {
                         {t.noNeedToWait}
                     </p>
 
-                    {status !== "failed" && (notify.state === "subscribed"
+                    {notify.state === "subscribed"
                         ? <p className="notify-form__done" role="status">
                             {t.emailDone(email)}
                         </p>
@@ -244,7 +245,7 @@ export default function AddingPlayer() {
                                 {notify.state === "sending" ? t.saving : t.emailMe}
                             </button>
                         </form>
-                    )}
+                    }
                     {notify.state === "error" && <p className="notify-form__error" role="alert">{notify.message}</p>}
                     {notify.state !== "subscribed" &&
                         <p className="notify-form__fine-print">
@@ -258,7 +259,7 @@ export default function AddingPlayer() {
                 </div>
             }
 
-            {status && !isFinished && status !== "failed" &&
+            {status && !isFinished &&
                 <div className="adding-player__support">
                     <p className="adding-player__note">
                         {t.kofiNote}

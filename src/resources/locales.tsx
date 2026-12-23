@@ -37,7 +37,7 @@ export const LOCALES: Record<Lang, Locale> = {
 export const LANGS = Object.keys(LOCALES) as Lang[];
 export const TRANSLATED = LANGS.filter((l) => l !== 'en');
 
-function isLang(value: string | null | undefined): value is Lang {
+export function isLang(value: string | null | undefined): value is Lang {
     return LANGS.includes(value as Lang);
 }
 

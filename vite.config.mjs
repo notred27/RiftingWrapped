@@ -19,5 +19,5 @@ export default defineConfig({
     // Amplify and scripts/prerender.mjs read build/. Fonts stay as files: the
     // Content-Security-Policy in customHttp.yml blocks data: URIs.
     build: { outDir: 'build', assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
-    test: { include: ['src/**/*.test.{js,jsx,ts,tsx}'], environment: 'jsdom', globals: true, setupFiles: 'src/setupTests.js' },
+    test: { include: ['src/**/*.test.{ts,tsx}'], environment: 'jsdom', globals: true, setupFiles: 'src/setupTests.ts' },
 });

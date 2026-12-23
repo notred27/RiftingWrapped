@@ -1,5 +1,5 @@
 import ReactDOM from 'react-dom/client';
-import App from './App';
+import App from './App.tsx';
 // The site's two typefaces, served from our own domain so no visitor's address
 // goes to Google Fonts. Only these weights are used; Bricolage Grotesque stops
 // at 800, which also covers --weight-black.
@@ -16,7 +16,7 @@ import './styles/ui.css';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
+const root = ReactDOM.createRoot(document.getElementById('root')!);
 root.render(
 	<HelmetProvider>
 		<Router>

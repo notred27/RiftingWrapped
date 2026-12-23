@@ -9,19 +9,19 @@ import SiteHeader from './components/layout/SiteHeader.tsx';
 import { usePageTracking } from './resources/usePageTracking.ts';
 import { LOCALES, TRANSLATED } from './resources/locales.tsx';
 
-const Home = lazy(() => import('./pages/Home/Home.jsx'));
-const FAQ = lazy(() => import('./pages/Policy/FAQ.jsx'));
-const TOS = lazy(() => import('./pages/Policy/TOS.jsx'));
-const Privacy = lazy(() => import('./pages/Policy/Privacy.jsx'));
-const HowItWorks = lazy(() => import('./pages/Policy/HowItWorks.jsx'));
-const About = lazy(() => import('./pages/Policy/About.jsx'));
-const AddingPlayer = lazy(() => import('./pages/User/AddingPlayer.jsx'));
-const RiotCallback = lazy(() => import('./pages/User/RiotCallback.jsx'));
-const PlayerStats = lazy(() => import('./pages/User/PlayerStats.jsx'));
-const WeeklyRecap = lazy(() => import('./pages/Weekly/WeeklyRecap.jsx'));
-const Leaderboards = lazy(() => import('./pages/Leaderboards/Leaderboards.jsx'));
-const FriendBoard = lazy(() => import('./pages/Leaderboards/FriendBoard.jsx'));
-const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const Home = lazy(() => import('./pages/Home/Home.tsx'));
+const FAQ = lazy(() => import('./pages/Policy/FAQ.tsx'));
+const TOS = lazy(() => import('./pages/Policy/TOS.tsx'));
+const Privacy = lazy(() => import('./pages/Policy/Privacy.tsx'));
+const HowItWorks = lazy(() => import('./pages/Policy/HowItWorks.tsx'));
+const About = lazy(() => import('./pages/Policy/About.tsx'));
+const AddingPlayer = lazy(() => import('./pages/User/AddingPlayer.tsx'));
+const RiotCallback = lazy(() => import('./pages/User/RiotCallback.tsx'));
+const PlayerStats = lazy(() => import('./pages/User/PlayerStats.tsx'));
+const WeeklyRecap = lazy(() => import('./pages/Weekly/WeeklyRecap.tsx'));
+const Leaderboards = lazy(() => import('./pages/Leaderboards/Leaderboards.tsx'));
+const FriendBoard = lazy(() => import('./pages/Leaderboards/FriendBoard.tsx'));
+const NotFound = lazy(() => import('./pages/NotFound.tsx'));
 
 
 
@@ -42,7 +42,7 @@ function WeekShareRedirect() {
     const monday = new Date(`${start}T00:00:00`);
     const now = new Date();
     const thisMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
-    const weeksAgo = Math.max(0, Math.round((thisMonday - monday) / (7 * 24 * 3600 * 1000))) || 0;
+    const weeksAgo = Math.max(0, Math.round((thisMonday.getTime() - monday.getTime()) / (7 * 24 * 3600 * 1000))) || 0;
     return <Navigate to={`/player/${puuid}/week?${weeksAgo ? `week=${weeksAgo}&` : ''}from=share`} replace />;
 }
 

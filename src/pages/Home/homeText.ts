@@ -1,38 +1,43 @@
-// Home page text in each language of src/resources/locales.tsx. Every
-// language must have every key (homeText.test.js checks).
-export const HOME_TEXT = {
-    en: {
-        title: (y) => `Rifting Wrapped ${y} | League of Legends Wrapped & LoL Stats`,
-        description: (y) => `Your League of Legends Wrapped and ${y} recap: top champions, best and worst games, hours played and a shareable year in review. Free LoL stats, updated daily.`,
-        ogDescription: (y) => `Your LoL year in review: top champions, best (and worst) games, and exactly how many hours you've spent on the Rift in ${y}.`,
-        noticeLabel: 'High traffic:',
-        notice: 'every Wrapped currently starts from your 50 most recent games. Because of very high demand, new Wrappeds in every region can take several hours to a few days to be ready. Add your email on the next page and we\'ll let you know when yours is done. We hope to add older games once traffic settles.',
-        noticeKofi: 'Want to help us keep up? Support the servers on Ko-fi.',
-        heading: 'Your Stats on the Rift, ',
-        headingAccent: 'Unwrapped',
-        intro: (y) => `How many hours have you really spent on League? Enter your Riot ID for a LoL recap of your champs, best and worst games, and time on the Rift: your ${y} year in review, or just this week. Updated daily.`,
-        modeLabel: 'Recap length',
-        modeYear: (y) => `${y} Wrapped`,
-        modeWeek: 'This week',
-        submitYear: 'Unwrap my stats',
-        submitWeek: 'Unwrap my week',
-        placeholder: 'Game Name#Tag',
-        idHelp: 'Enter your Riot ID as Game Name#Tag (e.g. Faker#KR1).',
-        registering: (n) => `Registering ${n}... this can take a minute.`,
-        loading: (n) => `Loading ${n}'s stats…`,
-        busyWait: (s) => `Riot's servers are busy. Trying again in ${s}s…`,
-        errNoRiotId: (id) => `Riot has no account named ${id}. Check the spelling and the tag after the # (shown under your name in the League client).`,
-        errWrongRegion: (id) => `${id} exists, but has no League account on this server. Pick the server you play on and try again.`,
-        errBusy: "Riot's servers are still busy. Please try again in a few minutes.",
-        errTooMany: 'Too many searches from your network. Please wait a few minutes and try again.',
-        errGeneric: "Something went wrong signing you up. Please try again in a minute.",
-        join: (c) => `Join over ${c} players already tracking their stats`,
-        riotSignIn: 'Sign in with Riot',
-        riotOr: 'or',
-        riotSigningIn: 'Signing you in with Riot…',
-        riotSignInFailed: "Riot sign-in didn't finish. Please try again, or search by Riot ID instead.",
-        riotSignInBack: 'Back to the home page',
-    },
+import type { Lang } from '../../resources/locales.tsx';
+
+const EN = {
+    title: (y: number) => `Rifting Wrapped ${y} | League of Legends Wrapped & LoL Stats`,
+    description: (y: number) => `Your League of Legends Wrapped and ${y} recap: top champions, best and worst games, hours played and a shareable year in review. Free LoL stats, updated daily.`,
+    ogDescription: (y: number) => `Your LoL year in review: top champions, best (and worst) games, and exactly how many hours you've spent on the Rift in ${y}.`,
+    noticeLabel: 'High traffic:',
+    notice: 'every Wrapped currently starts from your 50 most recent games. Because of very high demand, new Wrappeds in every region can take several hours to a few days to be ready. Add your email on the next page and we\'ll let you know when yours is done. We hope to add older games once traffic settles.',
+    noticeKofi: 'Want to help us keep up? Support the servers on Ko-fi.',
+    heading: 'Your Stats on the Rift, ',
+    headingAccent: 'Unwrapped',
+    intro: (y: number) => `How many hours have you really spent on League? Enter your Riot ID for a LoL recap of your champs, best and worst games, and time on the Rift: your ${y} year in review, or just this week. Updated daily.`,
+    modeLabel: 'Recap length',
+    modeYear: (y: number) => `${y} Wrapped`,
+    modeWeek: 'This week',
+    submitYear: 'Unwrap my stats',
+    submitWeek: 'Unwrap my week',
+    placeholder: 'Game Name#Tag',
+    idHelp: 'Enter your Riot ID as Game Name#Tag (e.g. Faker#KR1).',
+    registering: (n: string) => `Registering ${n}... this can take a minute.`,
+    loading: (n: string) => `Loading ${n}'s stats…`,
+    busyWait: (s: number) => `Riot's servers are busy. Trying again in ${s}s…`,
+    errNoRiotId: (id: string) => `Riot has no account named ${id}. Check the spelling and the tag after the # (shown under your name in the League client).`,
+    errWrongRegion: (id: string) => `${id} exists, but has no League account on this server. Pick the server you play on and try again.`,
+    errBusy: "Riot's servers are still busy. Please try again in a few minutes.",
+    errTooMany: 'Too many searches from your network. Please wait a few minutes and try again.',
+    errGeneric: "Something went wrong signing you up. Please try again in a minute.",
+    join: (c: number | string) => `Join over ${c} players already tracking their stats`,
+    riotSignIn: 'Sign in with Riot',
+    riotOr: 'or',
+    riotSigningIn: 'Signing you in with Riot…',
+    riotSignInFailed: "Riot sign-in didn't finish. Please try again, or search by Riot ID instead.",
+    riotSignInBack: 'Back to the home page',
+};
+
+export type HomeText = typeof EN;
+
+/** Home page text in each language of src/resources/locales.tsx. */
+export const HOME_TEXT: Record<Lang, HomeText> = {
+    en: EN,
     es: {
         title: (y) => `Rifting Wrapped ${y} | Tu resumen del año en League of Legends`,
         description: (y) => `Tu League of Legends Wrapped ${y}: campeones más jugados, mejores y peores partidas, horas jugadas y un resumen del año para compartir. Estadísticas de LoL gratis, actualizadas a diario.`,

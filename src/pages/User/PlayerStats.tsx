@@ -40,13 +40,13 @@ import SummaryCard from "../../components/slides/SummaryCard.tsx";
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 
-function DeckCoverage({ year }) {
+function DeckCoverage({ year }: { year: string }) {
 	const { user } = useStatsResources();
 	return <CoverageNote matchCap={user.read().matchCap} year={year} />;
 }
 
 function PlayerStats() {
-	const { puuid } = useParams();
+	const { puuid = '' } = useParams();
 	const [searchParams] = useSearchParams();
 	const year = searchParams.get('year') || String(WRAP_YEAR);
 	const fromShare = searchParams.get('from') === 'share';

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import { Link } from 'react-router-dom';
@@ -9,7 +10,7 @@ const GITHUB_URL = "https://github.com/notred27";
 const REPO_URL = "https://github.com/notred27/RiftingWrapped";
 const PORTFOLIO_URL = "https://mreidy.com";
 
-function External({ href, children }) {
+function External({ href, children }: { href: string; children: ReactNode }) {
     return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 

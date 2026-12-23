@@ -12,41 +12,44 @@ import { fetchCached } from '../../resources/fetchCached.ts';
 import { changesSince, readLastVisit, recordVisit } from '../../resources/lastVisit.ts';
 import { isMyPlayer } from '../../resources/myPlayers.ts';
 import { UserResourceProvider, useStatsResources } from '../../resources/UserResourceContext.tsx';
-import { weeklyAwards } from './weeklyAwards.js';
+import { weeklyAwards } from './weeklyAwards.ts';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
-import { championId, useStatText, weekdayNames } from '../../resources/statText.tsx';
+import { championId, useStatText, weekdayNames, type StatText } from '../../resources/statText.tsx';
+import type { WeekDetails, WeekGame, WeeklyRecap as Recap, WeekTotals } from '../../types/api.ts';
+
+type SinceLastVisit = ReturnType<typeof changesSince>;
 
 const MAX_WEEKS_AGO = 60;             // keep in step with WEEKLY_MAX_WEEKS_AGO in backend/flask/app.py
 const RECAP_CACHE_MS = 10 * 60 * 1000;
 
-function clampWeek(raw) {
+function clampWeek(raw: string | null) {
 	const n = parseInt(raw ?? '0', 10);
 	return Number.isFinite(n) ? Math.min(Math.max(n, 0), MAX_WEEKS_AGO) : 0;
 }
 
-function hours(seconds, t) {
+function hours(seconds: number, t: StatText) {
 	const h = seconds / 3600;
 	if (h > 0 && h < 10) return t.hrs(h.toLocaleString(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 	return t.hrs(Math.round(h));
 }
 
-function winRate(t) {
-	return t.games ? Math.round((t.wins / t.games) * 100) : 0;
+function winRate({ games, wins }: Pick<WeekTotals, 'games' | 'wins'>) {
+	return games ? Math.round((wins / games) * 100) : 0;
 }
 
 /** "Nov 16 – 22" or "Nov 30 – Dec 6", in the viewer's time zone and language. */
-function weekLabel(startIso, endIso, t) {
+function weekLabel(startIso: string, endIso: string, t: StatText) {
 	const start = new Date(startIso);
 	const last = new Date(new Date(endIso).getTime() - 1);
 	try {
 		return new Intl.DateTimeFormat(t.locale, { month: 'short', day: 'numeric' }).formatRange(start, last);
 	} catch {
-		const day = (d) => d.toLocaleDateString(t.locale, { month: 'short', day: 'numeric' });
+		const day = (d: Date) => d.toLocaleDateString(t.locale, { month: 'short', day: 'numeric' });
 		return `${day(start)} – ${day(last)}`;
 	}
 }
 
-function timeAgo(ms, t) {
+function timeAgo(ms: number, t: StatText) {
 	const rtf = new Intl.RelativeTimeFormat(t.locale, { numeric: 'auto' });
 	const minutes = Math.round((Date.now() - ms) / 60000);
 	if (minutes < 60) return rtf.format(-minutes, 'minute');
@@ -54,14 +57,14 @@ function timeAgo(ms, t) {
 	return rtf.format(-Math.round(minutes / (60 * 24)), 'day');
 }
 
-function useWeeklyRecap(puuid, weeksAgo) {
+function useWeeklyRecap(puuid: string, weeksAgo: number) {
 	const tz = new Date().getTimezoneOffset();
 	const key = `${puuid}|${weeksAgo}|${tz}`;
-	const [state, setState] = useState({ key: null, recap: null, error: null });
+	const [state, setState] = useState<{ key: string | null; recap: Recap | null; error: unknown }>({ key: null, recap: null, error: null });
 
 	useEffect(() => {
 		let cancelled = false;
-		fetchCached(
+		fetchCached<Recap>(
 			`${import.meta.env.REACT_APP_API_ENDPOINT}/weekly/${encodeURIComponent(puuid)}?week=${weeksAgo}&tz=${tz}`,
 			`weekly-${puuid}-${weeksAgo}-${tz}`,
 			RECAP_CACHE_MS
@@ -77,22 +80,22 @@ function useWeeklyRecap(puuid, weeksAgo) {
 
 // Worked out once per page load: the visit is recorded straight after, so a second
 // run would compare the player with this same visit.
-const sinceThisLoad = new Map();
-function sinceLastVisit(puuid, recap) {
+const sinceThisLoad = new Map<string, SinceLastVisit>();
+function sinceLastVisit(puuid: string, recap: Recap): SinceLastVisit {
 	if (!sinceThisLoad.has(puuid)) {
 		sinceThisLoad.set(puuid, changesSince(readLastVisit(puuid), recap.year, recap.yearToDate));
 		recordVisit(puuid, recap.year, recap.yearToDate);
 	}
-	return sinceThisLoad.get(puuid);
+	return sinceThisLoad.get(puuid) ?? null;
 }
 
 export default function WeeklyRecap() {
-	const { puuid } = useParams();
+	const { puuid = '' } = useParams();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const weeksAgo = clampWeek(searchParams.get('week'));
 	const isOwner = useMemo(() => isMyPlayer(puuid), [puuid]);
 
-	const setWeek = (n) => setSearchParams(n ? { week: String(n) } : {}, { replace: true });
+	const setWeek = (n: number) => setSearchParams(n ? { week: String(n) } : {}, { replace: true });
 	const t = useStatText();
 
 	return (
@@ -113,13 +116,13 @@ export default function WeeklyRecap() {
 	);
 }
 
-function WeeklyContent({ puuid, weeksAgo, setWeek, isOwner }) {
+function WeeklyContent({ puuid, weeksAgo, setWeek, isOwner }: { puuid: string; weeksAgo: number; setWeek: (weeksAgo: number) => void; isOwner: boolean }) {
 	const { user, lolVersion } = useStatsResources();
 	const userInfo = user.read();
-	const version = lolVersion.read()?.[0];
+	const version = lolVersion.read()[0];
 	const { recap, error } = useWeeklyRecap(puuid, weeksAgo);
 	const t = useStatText();
-	const [since, setSince] = useState(null);
+	const [since, setSince] = useState<SinceLastVisit>(null);
 
 	useEffect(() => {
 		if (!recap) return;
@@ -130,7 +133,7 @@ function WeeklyContent({ puuid, weeksAgo, setWeek, isOwner }) {
 	return (
 		<>
 			<header className="wk-header">
-				<img className="wk-avatar" src={userInfo.icon} alt="" />
+				<img className="wk-avatar" src={userInfo.icon ?? undefined} alt="" />
 				<div className="wk-header__text">
 					<h1 className="wk-name">{userInfo.displayName}<span className="wk-tag">#{userInfo.tag}</span></h1>
 					<p className="wk-subtitle">{t.weeklyRecap}</p>
@@ -146,14 +149,21 @@ function WeeklyContent({ puuid, weeksAgo, setWeek, isOwner }) {
 				<button className="btn btn--secondary btn--icon" onClick={() => setWeek(weeksAgo - 1)} disabled={weeksAgo === 0} aria-label={t.nextWeek}>›</button>
 			</nav>
 
-			{error && <p className="wk-error">{t.weekLoadError}</p>}
+			{Boolean(error) && <p className="wk-error">{t.weekLoadError}</p>}
 			{!recap && !error && <div className="wk-loading">{t.loadingWeek}</div>}
 			{recap && <WeekBody recap={recap} since={since} version={version} puuid={puuid} isOwner={isOwner} matchCap={userInfo.matchCap} />}
 		</>
 	);
 }
 
-function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
+function WeekBody({ recap, since, version, puuid, isOwner, matchCap }: {
+	recap: Recap;
+	since: SinceLastVisit;
+	version: string | undefined;
+	puuid: string;
+	isOwner: boolean;
+	matchCap: number | undefined;
+}) {
 	const w = recap.thisWeek;
 	const last = recap.lastWeek;
 	const awards = weeklyAwards(recap);
@@ -201,10 +211,11 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 							<ul className="wk-awards">
 								{awards.map((a) => {
 									const [title, detail] = t.awards[a.id];
+									const args = a.id === 'one-trick' ? [a.args[0], a.args[1], t.champ(a.args[2])] : a.args;
 									return (
 										<li key={a.id} className="wk-award">
 											<span className="wk-award__title">{title}</span>
-											<span className="wk-award__detail">{detail(...(a.id === 'one-trick' ? [a.args[0], a.args[1], t.champ(a.args[2])] : a.args))}</span>
+											<span className="wk-award__detail">{/* WeeklyAward pairs each ID with its text's arguments. */}{(detail as (...args: (number | string)[]) => string)(...args)}</span>
 										</li>
 									);
 								})}
@@ -226,7 +237,7 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }) {
 }
 
 /** Shares /s/week/<puuid>/<Monday>, which Amplify proxies to the API's share page. */
-function ShareWeekButton({ puuid, recap }) {
+function ShareWeekButton({ puuid, recap }: { puuid: string; recap: Recap }) {
 	const [copied, setCopied] = useState(false);
 	const t = useStatText();
 	// Already the viewer's local Monday: just keep its date.
@@ -235,7 +246,7 @@ function ShareWeekButton({ puuid, recap }) {
 	const text = t.weekShareText(t.games(w.games), winRate(w));
 
 	const share = async () => {
-		if (navigator.share) {
+		if (typeof navigator.share === 'function') {
 			try {
 				await navigator.share({ title: t.myWeek, text, url });
 				trackEvent('share', { method: 'native', from: 'weekly' });
@@ -259,10 +270,10 @@ function ShareWeekButton({ puuid, recap }) {
 }
 
 /** `unit` writes the change with its unit ("3 pts"). */
-function Tile({ label, value, delta, unit }) {
+function Tile({ label, value, delta, unit }: { label: string; value: number | string; delta: number | null; unit?: (value: string) => string }) {
 	const t = useStatText();
 	let chip = null;
-	if (delta !== null && delta !== undefined) {
+	if (delta !== null) {
 		const dir = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
 		const size = Math.abs(delta).toLocaleString();
 		const text = delta === 0 ? t.sameAsLastWeek : t.vsLastWeek(`${delta > 0 ? '+' : '−'}${unit ? unit(size) : size}`);
@@ -277,7 +288,7 @@ function Tile({ label, value, delta, unit }) {
 	);
 }
 
-function DayStrip({ days, isCurrentWeek }) {
+function DayStrip({ days, isCurrentWeek }: { days: number[]; isCurrentWeek: boolean }) {
 	const max = Math.max(1, ...days);
 	const t = useStatText();
 	const DAY_LABELS = weekdayNames(t);
@@ -298,11 +309,11 @@ function DayStrip({ days, isCurrentWeek }) {
 	);
 }
 
-function champIcon(version, champion) {
+function champIcon(version: string | undefined, champion: string) {
 	return version ? `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${championId(champion)}.png` : '';
 }
 
-function TopChamps({ champs, games, version }) {
+function TopChamps({ champs, games, version }: { champs: WeekDetails['topChamps']; games: number; version: string | undefined }) {
 	const [top, ...rest] = champs;
 	const t = useStatText();
 	if (!top) return null;
@@ -329,7 +340,7 @@ function TopChamps({ champs, games, version }) {
 	);
 }
 
-function GameOfTheWeek({ game, version }) {
+function GameOfTheWeek({ game, version }: { game: WeekGame; version: string | undefined }) {
 	const t = useStatText();
 	const day = new Date(game.date).toLocaleDateString(t.locale, { weekday: 'long' });
 	return (
@@ -348,7 +359,7 @@ function GameOfTheWeek({ game, version }) {
 	);
 }
 
-function EmptyWeek({ recap }) {
+function EmptyWeek({ recap }: { recap: Recap }) {
 	const keepStreak = recap.isCurrentWeek && recap.weeklyStreak > 0;
 	const t = useStatText();
 	return (
@@ -363,7 +374,7 @@ function EmptyWeek({ recap }) {
 	);
 }
 
-function YearProgress({ recap, matchCap }) {
+function YearProgress({ recap, matchCap }: { recap: Recap; matchCap: number | undefined }) {
 	const ytd = recap.yearToDate;
 	const t = useStatText();
 	if (!ytd.games) return null;
@@ -377,7 +388,7 @@ function YearProgress({ recap, matchCap }) {
 				<div><span className="wk-year__value">{recap.activeWeeks}</span><span className="wk-muted">{t.activeWeeks(recap.activeWeeks)}</span></div>
 			</div>
 			{/* Too low when only part of the year's games are loaded. */}
-			{!matchCap && recap.paceHours !== null && recap.paceHours !== undefined && (
+			{!matchCap && recap.paceHours !== null && (
 				<p className="wk-pace">{t.pace(t.hrs(recap.paceHours), recap.year)}</p>
 			)}
 			<CoverageNote matchCap={matchCap} year={recap.year} />

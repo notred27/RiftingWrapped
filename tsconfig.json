@@ -11,10 +11,6 @@
     "noEmit": true,
     "skipLibCheck": true,
 
-    // Remove once src/ is all TS.
-    "allowJs": true,
-    "checkJs": false,
-
     "strict": true,
     "noUncheckedIndexedAccess": true
   },

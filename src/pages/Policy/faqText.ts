@@ -1,6 +1,18 @@
+import type { Lang } from '../../resources/locales.tsx';
+
+export interface FaqText {
+    title: string;
+    description: string;
+    heading: string;
+    subtitle: string;
+    /** Link back to the home page. English has none. */
+    back?: string;
+    items: { q: string; a: string }[];
+}
+
 // FAQ page in the translated languages of src/resources/locales.tsx. The
-// English FAQ lives in FAQ.jsx. Each language answers the same questions.
-export const FAQ_TEXT = {
+// English FAQ lives in FAQ.tsx. Each language answers the same questions.
+export const FAQ_TEXT: Record<Exclude<Lang, 'en'>, Required<FaqText>> = {
     es: {
         title: 'Preguntas frecuentes: cómo funciona tu resumen de League of Legends | Rifting Wrapped',
         description: 'Cómo arma Rifting Wrapped tu resumen del año en League of Legends: de dónde salen las estadísticas, cuánto tarda, privacidad y cómo compartirlo.',

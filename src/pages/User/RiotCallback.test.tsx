@@ -3,8 +3,8 @@ import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-import RiotCallback from './RiotCallback.jsx';
-import { HOME_TEXT } from '../Home/homeText.js';
+import RiotCallback from './RiotCallback.tsx';
+import { HOME_TEXT } from '../Home/homeText.ts';
 
 beforeEach(() => sessionStorage.setItem('rw-riot-sign-in', JSON.stringify({ state: 's', lang: 'es' })));
 afterEach(() => vi.restoreAllMocks());

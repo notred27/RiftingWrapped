@@ -1,20 +1,21 @@
 import './Leaderboards.css';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import RiotSignInButton from '../../components/common/RiotSignInButton.tsx';
 import { trackEvent } from '../../resources/analytics.ts';
 import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
-import { authFetch } from '../../resources/session.ts';
+import { authFetch, type Session } from '../../resources/session.ts';
 import { useSession } from '../../resources/useSession.ts';
-import { BOARD_NAME_MAX, BoardGrid, PeriodToggle, periodQuery, usePeriod } from './Leaderboards.jsx';
+import { BOARD_NAME_MAX, BoardGrid, PeriodToggle, periodQuery, usePeriod } from './Leaderboards.tsx';
+import type { ApiErrorBody, FriendBoard as FriendBoardData, Period } from '../../types/api.ts';
 
 const API = import.meta.env.REACT_APP_API_ENDPOINT;
 
-function useBoard(id, period, version) {
-    const [state, setState] = useState({ key: null, board: null, status: null });
+function useBoard(id: string, period: Period, version: number) {
+    const [state, setState] = useState<{ key: string | null; board: FriendBoardData | null; status: number | null }>({ key: null, board: null, status: null });
     const key = `${id}|${period}|${version}`;
 
     useEffect(() => {
@@ -32,7 +33,7 @@ function useBoard(id, period, version) {
     return state.key === key ? state : { board: null, status: null };
 }
 
-function InviteLink({ id }) {
+function InviteLink({ id }: { id: string }) {
     const url = `${window.location.origin}/b/${id}`;     // link-preview page, then redirects with ?ref=invite
     const [copied, setCopied] = useState(false);
 
@@ -58,8 +59,8 @@ function InviteLink({ id }) {
 }
 
 /** Join as the signed-in player, or sign in with Riot first (and come back here). */
-function JoinBoard({ id, session, fromInvite, onChange }) {
-    const [message, setMessage] = useState(null);
+function JoinBoard({ id, session, fromInvite, onChange }: { id: string; session: Session | null; fromInvite: boolean; onChange: () => void }) {
+    const [message, setMessage] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
     async function join() {
@@ -67,12 +68,12 @@ function JoinBoard({ id, session, fromInvite, onChange }) {
         setMessage(null);
         try {
             const res = await authFetch(`/boards/${encodeURIComponent(id)}/join`, { method: 'POST' });
-            const body = await res.json().catch(() => null);
+            const body: Partial<ApiErrorBody> | null = await res.json().catch(() => null);
             if (!res.ok) throw new Error(body?.message || "Couldn't join this board. Please try again.");
             trackEvent('board_join', { from_invite: fromInvite });
             onChange();
         } catch (err) {
-            setMessage(err.message || 'Unexpected error. Please try again later.');
+            setMessage((err as Error).message || 'Unexpected error. Please try again later.');
         } finally {
             setBusy(false);
         }
@@ -103,13 +104,13 @@ function JoinBoard({ id, session, fromInvite, onChange }) {
 }
 
 /** The board's name, with an inline rename form for its owner. Names are checked by the API. */
-function BoardName({ board, isOwner, onChange }) {
+function BoardName({ board, isOwner, onChange }: { board: FriendBoardData; isOwner: boolean; onChange: () => void }) {
     const [editing, setEditing] = useState(false);
     const [value, setValue] = useState('');
-    const [message, setMessage] = useState(null);
+    const [message, setMessage] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
-    async function save(e) {
+    async function save(e: FormEvent) {
         e.preventDefault();
         setBusy(true);
         setMessage(null);
@@ -119,13 +120,13 @@ function BoardName({ board, isOwner, onChange }) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: value }),
             });
-            const body = await res.json().catch(() => null);
+            const body: Partial<Pick<FriendBoardData, 'name'> & ApiErrorBody> | null = await res.json().catch(() => null);
             if (!res.ok) throw new Error(body?.message || "Couldn't rename this board. Please try again.");
             trackEvent('board_rename', { named: Boolean(body?.name) });
             setEditing(false);
             onChange();
         } catch (err) {
-            setMessage(err.message);
+            setMessage((err as Error).message);
         } finally {
             setBusy(false);
         }
@@ -163,7 +164,7 @@ function BoardName({ board, isOwner, onChange }) {
     );
 }
 
-function LeaveBoard({ id, onChange }) {
+function LeaveBoard({ id, onChange }: { id: string; onChange: () => void }) {
     const [busy, setBusy] = useState(false);
     async function leave() {
         if (!window.confirm('Leave this board? You can rejoin with the invite link.')) return;
@@ -179,7 +180,7 @@ function LeaveBoard({ id, onChange }) {
 }
 
 export default function FriendBoard() {
-    const { boardId } = useParams();
+    const { boardId = '' } = useParams();
     const [period, setPeriod] = usePeriod();
     const [version, setVersion] = useState(0);
     const { board, status } = useBoard(boardId, period, version);
@@ -192,7 +193,7 @@ export default function FriendBoard() {
 
     // Non-member board_view vs board_join = how many visitors join. Once per
     // board: period toggles and joins reload it and would double count.
-    const viewed = useRef(null);
+    const viewed = useRef<string | null>(null);
     useEffect(() => {
         if (!board || viewed.current === board.id) return;
         viewed.current = board.id;

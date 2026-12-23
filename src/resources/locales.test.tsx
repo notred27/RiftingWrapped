@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { LANGS, LOCALES, TRANSLATED, alternateLinks, guessLatamRegion, langFromPath, localePath } from './locales.tsx';
 import { CHROME_TEXT } from '../components/layout/chromeText.ts';
-import { HOME_TEXT } from '../pages/Home/homeText.js';
-import { FAQ_TEXT } from '../pages/Policy/faqText.js';
+import { HOME_TEXT } from '../pages/Home/homeText.ts';
+import { FAQ_TEXT } from '../pages/Policy/faqText.ts';
 
 describe('translated landing pages', () => {
     it('have every home page string in every language', () => {

@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 
-import { fetchCached } from '../../resources/fetchCached';
-import { trackEvent } from '../../resources/analytics';
-import { isWrapReady } from '../../resources/playerStatus';
+import { fetchCached } from '../../resources/fetchCached.ts';
+import { trackEvent } from '../../resources/analytics.ts';
+import { isWrapReady } from '../../resources/playerStatus.ts';
 import { rememberMyPlayer } from '../../resources/myPlayers.ts';
-import { findOrRegisterPlayer, parseRiotId } from '../../resources/findOrRegisterPlayer.ts';
+import { SignUpError, findOrRegisterPlayer, parseRiotId } from '../../resources/findOrRegisterPlayer.ts';
 import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
 import RiotSignInButton from '../../components/common/RiotSignInButton.tsx';
 
@@ -17,11 +17,12 @@ import GenericSearch from '../../components/common/GenericSearch.tsx';
 import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
 import JsonLd, { ORGANIZATION } from '../../components/common/JsonLd.tsx';
 import AdSlot from '../../components/common/AdSlot.tsx';
-import WeeklyTopPlayers from './WeeklyTopPlayers.jsx';
-import KofiBadge from './KofiBadge.jsx';
+import WeeklyTopPlayers from './WeeklyTopPlayers.tsx';
+import KofiBadge from './KofiBadge.tsx';
 import { KOFI_URL } from '../../resources/kofi.ts';
-import { HOME_TEXT } from './homeText.js';
-import { LOCALES, alternateLinks, localePath, rememberLang } from '../../resources/locales.tsx';
+import { HOME_TEXT, type HomeText } from './homeText.ts';
+import { LOCALES, alternateLinks, localePath, rememberLang, type Lang } from '../../resources/locales.tsx';
+import type { Period, UserCount } from '../../types/api.ts';
 
 
 import bg_image from '../../images/Jax_0.webp';
@@ -64,10 +65,14 @@ const HOME_JSON_LD = {
 
 
 
-/** The home page, in English or one of the translated landing pages (`lang`, see resources/locales.tsx). */
+/** The current value of a search box field (GenericSearch, UserSearchBar). */
+function fieldValue(id: 'nameInput' | 'regionSelect') {
+    return (document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value;
+}
+
 /** The message for a failed sign-up (a SignUpError's code) in the page's language. */
-function signUpErrorText(err, t, riotId) {
-    switch (err?.code) {
+function signUpErrorText(err: unknown, t: HomeText, riotId: string) {
+    switch (err instanceof SignUpError ? err.code : undefined) {
         case 'no_riot_id': return t.errNoRiotId(riotId);
         case 'wrong_region': return t.errWrongRegion(riotId);
         case 'riot_busy': return t.errBusy;
@@ -77,7 +82,8 @@ function signUpErrorText(err, t, riotId) {
     }
 }
 
-export default function Home({ lang = 'en' }) {
+/** The home page, in English or one of the translated landing pages (`lang`, see resources/locales.tsx). */
+export default function Home({ lang = 'en' }: { lang?: Lang }) {
     const t = HOME_TEXT[lang];
 
     // Opening a landing page is a language choice: the stat pages it leads to follow it.
@@ -88,13 +94,13 @@ export default function Home({ lang = 'en' }) {
     const [progress, setProgress] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     // Which recap the search opens: the year's Wrapped or this week's recap.
-    const [mode, setMode] = useState('year');
+    const [mode, setMode] = useState<Period>('year');
     const navigate = useNavigate();
 
 
 
     useEffect(() => {
-        fetchCached(`${import.meta.env.REACT_APP_API_ENDPOINT}/users/count`, `user-count`)
+        fetchCached<UserCount>(`${import.meta.env.REACT_APP_API_ENDPOINT}/users/count`, `user-count`)
             .then((res) => setNumUsers(res.count))
             .catch((err) => console.warn('Failed to fetch user count:', err));
     }, [])
@@ -102,14 +108,14 @@ export default function Home({ lang = 'en' }) {
 
 
 
-    const fetchPlayer = async (e) => {
+    const fetchPlayer = async (e: FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         setSelectedPlayer("");
 
         try {
-            const region = document.getElementById("regionSelect").value;
-            const riotId = parseRiotId(document.getElementById("nameInput").value);
+            const region = fieldValue('regionSelect') ?? '';
+            const riotId = parseRiotId(fieldValue('nameInput'));
 
             if (!riotId) {
                 setSelectedPlayer(t.idHelp);
@@ -132,7 +138,7 @@ export default function Home({ lang = 'en' }) {
             else navigate(mode === 'week' ? `/player/${puuid}/week` : `/player/${puuid}?year=${WRAP_YEAR}`);
         } catch (err) {
             console.error(err);
-            setSelectedPlayer(signUpErrorText(err, t, document.getElementById("nameInput").value.trim()));
+            setSelectedPlayer(signUpErrorText(err, t, (fieldValue('nameInput') ?? '').trim()));
         } finally {
             setIsLoading(false);
         }
@@ -157,7 +163,7 @@ export default function Home({ lang = 'en' }) {
                     as="image"
                     href={bg_image}
                     type="image/webp"
-                    fetchpriority="high"
+                    fetchPriority="high"
                 />
             </Helmet>
             {lang === 'en' && <JsonLd data={HOME_JSON_LD} />}
@@ -200,7 +206,7 @@ export default function Home({ lang = 'en' }) {
                                     <span className="hero-search-corner hero-search-corner--tr" />
                                     <span className="hero-search-corner hero-search-corner--bl" />
                                     <span className="hero-search-corner hero-search-corner--br" /> */}
-                                    <ErrorBoundary fallback={(err) => <GenericSearch error={err} />}>
+                                    <ErrorBoundary fallback={() => <GenericSearch />}>
                                         <UserSearchBar placeholder={t.placeholder} defaultRegion={LOCALES[lang].region()} />
                                     </ErrorBoundary>
                                 </span>
@@ -221,7 +227,7 @@ export default function Home({ lang = 'en' }) {
                                         <RiotSignInButton
                                             label={t.riotSignIn}
                                             placement="home"
-                                            options={() => ({ mode, lang, region: document.getElementById('regionSelect')?.value })}
+                                            options={() => ({ mode, lang, region: fieldValue('regionSelect') })}
                                         />
                                     </>
                                 )}

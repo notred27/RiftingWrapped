@@ -3,8 +3,8 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 
 import JsonLd, { Breadcrumbs } from '../../components/common/JsonLd.tsx';
-import { LOCALES, alternateLinks, localePath } from '../../resources/locales.tsx';
-import { FAQ_TEXT } from './faqText.js';
+import { LOCALES, alternateLinks, localePath, type Lang } from '../../resources/locales.tsx';
+import { FAQ_TEXT, type FaqText } from './faqText.ts';
 
 import "./Policy.css"
 
@@ -56,18 +56,18 @@ const DEFAULT_FAQ = [
 ];
 
 
-const EN = {
+const EN: FaqText = {
     title: 'FAQ: How League of Legends Wrapped Works | Rifting Wrapped',
     description: 'How Rifting Wrapped builds your League of Legends Wrapped: where the stats come from, how long it takes, privacy, and sharing your LoL year in review.',
     heading: 'Frequently asked questions',
     subtitle: 'How Rifting Wrapped works, where the stats come from, and what we store.',
+    items: DEFAULT_FAQ,
 };
 
 
 /** The FAQ, in English or one of the translated languages (`lang`, see resources/locales.tsx). */
-export default function FAQ({ lang = 'en', items }) {
+export default function FAQ({ lang = 'en' }: { lang?: Lang }) {
     const t = lang === 'en' ? EN : FAQ_TEXT[lang];
-    items = items ?? (lang === 'en' ? DEFAULT_FAQ : t.items);
     return (
         <>
             <Helmet defer={false}>
@@ -80,7 +80,7 @@ export default function FAQ({ lang = 'en', items }) {
             <JsonLd data={{
                 '@context': 'https://schema.org',
                 '@type': 'FAQPage',
-                mainEntity: items.map((it) => ({
+                mainEntity: t.items.map((it) => ({
                     '@type': 'Question',
                     name: it.q,
                     acceptedAnswer: { '@type': 'Answer', text: it.a },
@@ -94,7 +94,7 @@ export default function FAQ({ lang = 'en', items }) {
                 </header>
 
                 <section className="policyBody">
-                    {items.map((it, i) => (
+                    {t.items.map((it, i) => (
                         <article key={i} className="policySection">
                             <h2>{it.q}</h2>
                             <p>{it.a}</p>
@@ -103,7 +103,7 @@ export default function FAQ({ lang = 'en', items }) {
                 </section>
 
                 <footer className="policyBody">
-                    {lang !== 'en' && <p><Link to={localePath(lang)}>{t.back}</Link></p>}
+                    {t.back && <p><Link to={localePath(lang)}>{t.back}</Link></p>}
                 </footer>
             </main>
         </>

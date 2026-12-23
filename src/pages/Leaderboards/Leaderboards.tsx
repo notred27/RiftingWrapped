@@ -1,6 +1,6 @@
 import './Leaderboards.css';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -9,20 +9,29 @@ import { trackEvent } from '../../resources/analytics.ts';
 import { fetchCached } from '../../resources/fetchCached.ts';
 import { isMyPlayer } from '../../resources/myPlayers.ts';
 import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
-import { authFetch, clearSession } from '../../resources/session.ts';
+import { authFetch, clearSession, type Session } from '../../resources/session.ts';
 import { useSession } from '../../resources/useSession.ts';
 import RiotSignInButton from '../../components/common/RiotSignInButton.tsx';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
+import type { ApiErrorBody, BoardStat, FriendBoard, LeaderboardRow, Leaderboards as LeaderboardData, Me, Period } from '../../types/api.ts';
 
 const CACHE_MS = 10 * 60 * 1000;
 export const BOARD_NAME_MAX = 40;     // as the API's BOARD_NAME_MAX
 
-const PERIODS = [
+const PERIODS: { id: Period; label: string }[] = [
     { id: 'week', label: 'This week' },
     { id: 'year', label: `${WRAP_YEAR}` },
 ];
 
-const BOARDS = [
+interface BoardConfig {
+    id: BoardStat;
+    title: string;
+    value: (p: LeaderboardRow) => string;
+    /** Ranked by a rate, so it needs a minimum number of games. */
+    rate?: boolean;
+}
+
+const BOARDS: BoardConfig[] = [
     { id: 'games', title: 'Most games', value: (p) => p.games.toLocaleString() },
     { id: 'hours', title: 'Most hours played', value: (p) => `${p.hours.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} hrs` },
     { id: 'kills', title: 'Most kills', value: (p) => p.kills.toLocaleString() },
@@ -31,23 +40,23 @@ const BOARDS = [
 ];
 
 /** The week/year choice, kept in the URL. */
-export function usePeriod() {
+export function usePeriod(): [Period, (p: Period) => void] {
     const [params, setParams] = useSearchParams();
     const period = params.get('period') === 'week' ? 'week' : 'year';
-    const setPeriod = (p) => setParams(p === 'year' ? {} : { period: p }, { replace: true });
+    const setPeriod = (p: Period) => setParams(p === 'year' ? {} : { period: p }, { replace: true });
     return [period, setPeriod];
 }
 
-export function periodQuery(period) {
+export function periodQuery(period: Period) {
     return period === 'year' ? `period=year&year=${WRAP_YEAR}` : 'period=week';
 }
 
-function useLeaderboards(period) {
-    const [state, setState] = useState({ period: null, data: null, error: null });
+function useLeaderboards(period: Period) {
+    const [state, setState] = useState<{ period: Period | null; data: LeaderboardData | null; error: unknown }>({ period: null, data: null, error: null });
 
     useEffect(() => {
         let cancelled = false;
-        fetchCached(
+        fetchCached<LeaderboardData>(
             `${import.meta.env.REACT_APP_API_ENDPOINT}/leaderboards?${periodQuery(period)}`,
             `leaderboards-${period}-${WRAP_YEAR}`,
             CACHE_MS
@@ -61,7 +70,7 @@ function useLeaderboards(period) {
     return state.period === period ? state : { data: null, error: null };
 }
 
-export function PeriodToggle({ period, onChange }) {
+export function PeriodToggle({ period, onChange }: { period: Period; onChange: (period: Period) => void }) {
     return (
         <div className="lb-toggle" role="group" aria-label="Time period">
             {PERIODS.map((p) => (
@@ -76,7 +85,7 @@ export function PeriodToggle({ period, onChange }) {
     );
 }
 
-function Board({ board, players, period, minGames }) {
+function Board({ board, players, period, minGames }: { board: BoardConfig; players: LeaderboardRow[]; period: Period; minGames: number }) {
     return (
         <section className="lb-board">
             <h2>{board.title}</h2>
@@ -109,7 +118,7 @@ function Board({ board, players, period, minGames }) {
     );
 }
 
-export function BoardGrid({ data, period }) {
+export function BoardGrid({ data, period }: { data: LeaderboardData; period: Period }) {
     return (
         <div className="lb-grid">
             {BOARDS.map((b) => (
@@ -120,8 +129,8 @@ export function BoardGrid({ data, period }) {
 }
 
 /** The signed-in player's friends boards. null while loading. */
-function useMyBoards(session) {
-    const [state, setState] = useState({ token: null, boards: null, error: null });
+function useMyBoards(session: Session | null) {
+    const [state, setState] = useState<{ token: string | null; boards: Me['boards'] | null; error: string | null }>({ token: null, boards: null, error: null });
     const token = session?.token ?? null;
 
     useEffect(() => {
@@ -129,9 +138,9 @@ function useMyBoards(session) {
         let cancelled = false;
         authFetch('/me')
             .then(async (res) => {
-                const body = await res.json().catch(() => null);
+                const body: Partial<Me & ApiErrorBody> | null = await res.json().catch(() => null);
                 if (cancelled) return;
-                if (res.ok) setState({ token, boards: body.boards, error: null });
+                if (res.ok && body?.boards) setState({ token, boards: body.boards, error: null });
                 else setState({ token, boards: null, error: body?.message || "Couldn't load your boards." });
             })
             .catch(() => { if (!cancelled) setState({ token, boards: null, error: "Couldn't load your boards." }); });
@@ -146,10 +155,10 @@ function FriendsBoards() {
     const session = useSession();
     const { boards, error: loadError } = useMyBoards(session);
     const [creating, setCreating] = useState(false);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
     const [name, setName] = useState('');
 
-    async function createBoard(e) {
+    async function createBoard(e: FormEvent) {
         e.preventDefault();
         setCreating(true);
         setError(null);
@@ -159,12 +168,12 @@ function FriendsBoards() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(name.trim() ? { name: name.trim() } : {}),
             });
-            const body = await res.json().catch(() => null);
-            if (!res.ok) throw new Error(body?.message || "Couldn't create a board. Please try again.");
+            const body: Partial<Pick<FriendBoard, 'id'> & ApiErrorBody> | null = await res.json().catch(() => null);
+            if (!res.ok || !body?.id) throw new Error(body?.message || "Couldn't create a board. Please try again.");
             trackEvent('board_create', { with_player: true, named: Boolean(name.trim()) });
             navigate(`/leaderboards/${body.id}`);
         } catch (err) {
-            setError(err.message);
+            setError((err as Error).message);
             setCreating(false);
         }
     }
@@ -200,7 +209,7 @@ function FriendsBoards() {
             {(error || loadError) && <p className="lb-friends__error" role="alert">{error || loadError}</p>}
             {session && boards === null && !loadError && <p className="lb-friends__note">Loading your boards…</p>}
             {session && boards?.length === 0 && <p className="lb-friends__note">You're not on any boards yet. Create one, or open a friend's invite link.</p>}
-            {boards?.length > 0 && (
+            {boards && boards.length > 0 && (
                 <ul className="lb-friends__list">
                     {boards.map((b) => (
                         <li key={b.id}>
@@ -239,7 +248,7 @@ export default function Leaderboards() {
 
                 <PeriodToggle period={period} onChange={setPeriod} />
 
-                {error && <p className="lb-status">Couldn't load the leaderboards. Please try again in a moment.</p>}
+                {Boolean(error) && <p className="lb-status">Couldn't load the leaderboards. Please try again in a moment.</p>}
                 {!data && !error && <p className="lb-status">Loading leaderboards…</p>}
                 {data && <BoardGrid data={data} period={period} />}
             </div>
