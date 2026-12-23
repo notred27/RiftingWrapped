@@ -5,7 +5,7 @@ function gtag(){dataLayer.push(arguments);}
 // advertising signals, so they stay denied everywhere; the AdSense ads on the
 // home and waiting pages get their consent from Google's own message, not from here. Analytics cookies are off by default in the
 // EEA, UK and Switzerland until the visitor accepts in the consent banner
-// (src/components/common/ConsentBanner.jsx), and on by default elsewhere.
+// (src/components/common/ConsentBanner.tsx), and on by default elsewhere.
 var NO_ADS = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
 gtag('consent', 'default', Object.assign({ analytics_storage: 'denied', region: [
     'AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU',

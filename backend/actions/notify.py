@@ -55,7 +55,7 @@ class QuotaExceeded(Exception):
     """Resend won't take any more emails until its quota resets."""
 
 
-# The email in each site language (src/resources/locales.jsx), chosen by the
+# The email in each site language (src/resources/locales.tsx), chosen by the
 # language of the page the visitor signed up on. {name} and {year} are filled in.
 EMAIL_TEXT = {
     "en": {

@@ -14,7 +14,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const OUT = new URL('../src/resources/championNames.json', import.meta.url);
 // The API deploys separately and doesn't run this: commit this copy when it changes.
 const BACKEND_OUT = new URL('../backend/flask/championNames.json', import.meta.url);
-// Site language -> Data Dragon locale (resources/locales.jsx has the site languages).
+// Site language -> Data Dragon locale (resources/locales.tsx has the site languages).
 const LOCALES = { en: 'en_US', es: 'es_MX', pt: 'pt_BR', vi: 'vi_VN', ko: 'ko_KR' };
 const DDRAGON = 'https://ddragon.leagueoflegends.com';
 

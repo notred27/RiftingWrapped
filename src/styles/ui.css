@@ -1,4 +1,4 @@
-/* Shared UI primitives. Loaded once from src/index.js so every route gets the
+/* Shared UI primitives. Loaded once from src/index.tsx so every route gets the
    same buttons; tokens come from the :root block in index.html. */
 
 .btn {
@@ -119,7 +119,7 @@
     gap: var(--space-2);
 }
 
-/* Links to a page in each language (resources/locales.jsx), along the bottom of the footer. */
+/* Links to a page in each language (resources/locales.tsx), along the bottom of the footer. */
 .lang-links {
     display: flex;
     flex-wrap: wrap;
@@ -133,7 +133,7 @@
     font-weight: 600;
 }
 
-/* "Sign in with Riot" (components/common/RiotSignInButton.jsx): Riot red (#D1363A, from riotgames.com) with the white fist mark. */
+/* "Sign in with Riot" (components/common/RiotSignInButton.tsx): Riot red (#D1363A, from riotgames.com) with the white fist mark. */
 .riot-signin-btn {
     display: inline-flex;
     align-items: center;

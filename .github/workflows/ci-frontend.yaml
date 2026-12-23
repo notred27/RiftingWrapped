@@ -3,9 +3,9 @@ name: CI Frontend
 on:
   push:
     branches: [master]
-    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', 'index.html', 'vite.config.mjs', '.github/workflows/ci-frontend.yaml']
+    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', 'index.html', 'tsconfig.json', 'vite.config.mjs', '.github/workflows/ci-frontend.yaml']
   pull_request:
-    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', 'index.html', 'vite.config.mjs', '.github/workflows/ci-frontend.yaml']
+    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', 'index.html', 'tsconfig.json', 'vite.config.mjs', '.github/workflows/ci-frontend.yaml']
 
 concurrency:
   group: ci-frontend-${{ github.ref }}
@@ -29,6 +29,9 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
 
       - name: Run tests
         run: npm test

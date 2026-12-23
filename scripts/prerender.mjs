@@ -22,7 +22,7 @@ const PAGES = {
     about: '/about',
     privacy: '/privacy',
     terms: '/terms',
-    // Translated landing pages (src/resources/locales.jsx).
+    // Translated landing pages (src/resources/locales.tsx).
     ...Object.fromEntries(['es', 'pt', 'vi', 'ko'].flatMap((l) => [[l, `/${l}`], [`${l}-faq`, `/${l}/faq`]])),
 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',

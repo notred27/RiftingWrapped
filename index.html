@@ -42,7 +42,7 @@
         /* ---------------------------------------------------------------
            Design tokens. Everything visual should come from here: pages and
            components consume these rather than hard-coding values, and the
-           chart palette is read from here by src/resources/theme.js.
+           chart palette is read from here by src/resources/theme.ts.
            --------------------------------------------------------------- */
         :root {
             color-scheme: dark;
@@ -95,7 +95,7 @@
             /* Elevation: one shadow for anything that floats over the page. */
             --shadow-raised: 0 12px 32px rgba(0, 0, 0, 0.35);
 
-            /* Weights actually loaded (src/index.jsx: Lato 400/700/900,
+            /* Weights actually loaded (src/index.tsx: Lato 400/700/900,
                Bricolage 600-800); anything else is synthesised or rounded. */
             --weight-regular: 400;
             --weight-semibold: 600;
@@ -267,7 +267,7 @@
 <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
-    <script type="module" src="/src/index.jsx"></script>
+    <script type="module" src="/src/index.tsx"></script>
 
 </body>
 

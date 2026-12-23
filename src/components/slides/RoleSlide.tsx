@@ -1,0 +1,63 @@
+import { useStatsResources } from '../../resources/UserResourceContext.tsx';
+import { ROLE_COLORS, filterByRole } from '../../resources/roles.ts';
+
+import RoleGraph from './../graphs/RoleGraph.tsx';
+import StatCard from '../layout/StatCard.tsx';
+import EmptySlide from '../layout/EmptySlide.tsx';
+
+import './LaneSection.css';
+import { useStatText } from '../../resources/statText.tsx';
+
+
+export default function RoleSlide() {
+    const { role } = useStatsResources();
+    const roleArr = filterByRole(role.read());
+    const t = useStatText();
+    const playedRoles = roleArr.filter(r => r.games > 0).sort((a, b) => b.games - a.games);
+    const unplayedRoles = roleArr.filter(r => r.games === 0);
+    const topRole = playedRoles[0];
+
+    if (!topRole) {
+        return <EmptySlide eyebrow={t.roleEyebrow} title={t.roleEmptyTitle} message={t.roleEmptyMessage} />;
+    }
+
+    return (
+        <StatCard
+            eyebrow={t.roleEyebrow}
+            title={<span style={{ color: ROLE_COLORS[topRole.label] }}>{t.roles[topRole.label]}</span>}
+            subtitle={t.roleSubtitle}
+        >
+
+            <div className="position-breakdown-body">
+                <RoleGraph roles={roleArr} maxSize={200} />
+
+                <div className="position-breakdown-legend">
+                    {playedRoles.map(role => (
+                        <div className="position-breakdown-row" key={role.label}>
+                            <span className="position-breakdown-role">
+                                <span
+                                    className="position-breakdown-swatch"
+                                    style={{ background: ROLE_COLORS[role.label] }}
+                                />
+                                {t.roles[role.label]}
+                            </span>
+                            <span className="position-breakdown-stats">
+                                {t.games(role.games)} · <span className="position-breakdown-wr">{t.wr(role.winRate)}</span>
+                            </span>
+                        </div>
+                    ))}
+
+                    {unplayedRoles.length > 0 && (
+                        <div className="position-breakdown-row position-breakdown-row-muted">
+                            <span className="position-breakdown-role">
+                                <span className="position-breakdown-swatch position-breakdown-swatch-muted" />
+                                {unplayedRoles.map(r => t.roles[r.label]).join(' / ')}
+                            </span>
+                            <span className="position-breakdown-stats">{t.games(0)}</span>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </StatCard>
+    );
+}
