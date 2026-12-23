@@ -6,9 +6,9 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
 import { trackEvent } from '../../resources/analytics.ts';
-import { riotSignInEnabled } from '../../resources/riotSignIn.js';
-import { authFetch } from '../../resources/session.js';
-import { useSession } from '../../resources/useSession.js';
+import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
+import { authFetch } from '../../resources/session.ts';
+import { useSession } from '../../resources/useSession.ts';
 import { BOARD_NAME_MAX, BoardGrid, PeriodToggle, periodQuery, usePeriod } from './Leaderboards.jsx';
 
 const API = import.meta.env.REACT_APP_API_ENDPOINT;

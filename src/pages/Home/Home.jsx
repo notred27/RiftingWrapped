@@ -7,8 +7,8 @@ import { fetchCached } from '../../resources/fetchCached';
 import { trackEvent } from '../../resources/analytics';
 import { isWrapReady } from '../../resources/playerStatus';
 import { rememberMyPlayer } from '../../resources/myPlayers.ts';
-import { findOrRegisterPlayer, parseRiotId } from '../../resources/findOrRegisterPlayer.js';
-import { riotSignInEnabled } from '../../resources/riotSignIn.js';
+import { findOrRegisterPlayer, parseRiotId } from '../../resources/findOrRegisterPlayer.ts';
+import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
 import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
 
 import UserSearchBar from '../../components/common/UserSearchBar';

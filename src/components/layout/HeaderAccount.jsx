@@ -3,9 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 
 import RiotSignInButton from '../common/RiotSignInButton.jsx';
 import { trackEvent } from '../../resources/analytics';
-import { riotSignInEnabled } from '../../resources/riotSignIn.js';
-import { clearSession } from '../../resources/session.js';
-import { useSession } from '../../resources/useSession.js';
+import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
+import { clearSession } from '../../resources/session.ts';
+import { useSession } from '../../resources/useSession.ts';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
 /**

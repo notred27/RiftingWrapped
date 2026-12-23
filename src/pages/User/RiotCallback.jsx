@@ -6,7 +6,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { trackEvent } from '../../resources/analytics';
 import { isWrapReady } from '../../resources/playerStatus';
 import { rememberMyPlayer } from '../../resources/myPlayers.ts';
-import { finishRiotSignIn, takePendingSignIn } from '../../resources/riotSignIn.js';
+import { finishRiotSignIn, RiotSignInError, takePendingSignIn } from '../../resources/riotSignIn.ts';
 import { HOME_TEXT } from '../Home/homeText.js';
 import { LOCALES, localePath } from '../../resources/locales.tsx';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
@@ -55,7 +55,7 @@ export default function RiotCallback() {
             })
             .catch((err) => {
                 trackEvent('riot_signin_fail', { reason: err.reason || 'network' });
-                setError(err.message || t.riotSignInFailed);
+                setError((err instanceof RiotSignInError && err.message) || t.riotSignInFailed);
             });
     }, [params, navigate]);
 

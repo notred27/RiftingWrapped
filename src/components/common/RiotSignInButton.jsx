@@ -1,5 +1,5 @@
 import { trackEvent } from '../../resources/analytics';
-import { startRiotSignIn } from '../../resources/riotSignIn.js';
+import { startRiotSignIn } from '../../resources/riotSignIn.ts';
 
 /**
  * The red "Sign in with Riot" button. `options` go to startRiotSignIn and come

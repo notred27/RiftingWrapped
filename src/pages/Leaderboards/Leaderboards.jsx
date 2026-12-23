@@ -8,9 +8,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { trackEvent } from '../../resources/analytics.ts';
 import { fetchCached } from '../../resources/fetchCached.ts';
 import { isMyPlayer } from '../../resources/myPlayers.ts';
-import { riotSignInEnabled } from '../../resources/riotSignIn.js';
-import { authFetch, clearSession } from '../../resources/session.js';
-import { useSession } from '../../resources/useSession.js';
+import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
+import { authFetch, clearSession } from '../../resources/session.ts';
+import { useSession } from '../../resources/useSession.ts';
 import RiotSignInButton from '../../components/common/RiotSignInButton.jsx';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 
