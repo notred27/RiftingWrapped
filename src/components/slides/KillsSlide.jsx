@@ -5,7 +5,7 @@ import StatCard from '../layout/StatCard.jsx';
 import StatGrid from '../layout/StatGrid.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
 
-import { useStatsResources } from '../../resources/UserResourceContext.jsx';
+import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
 import './KDAsection.css';
 import { formatOne } from '../../resources/format.js';

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import h337 from 'heatmap.js';
-import { useStatsResources } from "./../../resources/UserResourceContext.jsx";
+import { useStatsResources } from "./../../resources/UserResourceContext.tsx";
 import { useStatText } from '../../resources/statText.jsx';
 
 const GAME_MAP_SIZE = 15000;

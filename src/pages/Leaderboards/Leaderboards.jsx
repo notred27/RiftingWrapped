@@ -6,7 +6,7 @@ import { Breadcrumbs } from '../../components/common/JsonLd.jsx';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { trackEvent } from '../../resources/analytics.js';
-import { fetchCached } from '../../resources/fetchCached.js';
+import { fetchCached } from '../../resources/fetchCached.ts';
 import { isMyPlayer } from '../../resources/myPlayers.js';
 import { riotSignInEnabled } from '../../resources/riotSignIn.js';
 import { authFetch, clearSession } from '../../resources/session.js';

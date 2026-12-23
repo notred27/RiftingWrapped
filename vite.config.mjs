@@ -22,5 +22,5 @@ export default defineConfig({
     // Fonts stay as files: Vite would inline the smallest as data: URIs, which
     // the Content-Security-Policy in customHttp.yml (font-src 'self') blocks.
     build: { outDir: 'build', assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
-    test: { include: ['src/**/*.test.{js,jsx}'], environment: 'jsdom', globals: true, setupFiles: 'src/setupTests.js' },
+    test: { include: ['src/**/*.test.{js,jsx,ts,tsx}'], environment: 'jsdom', globals: true, setupFiles: 'src/setupTests.js' },
 });

@@ -1,4 +1,4 @@
-import { useStatsResources } from '../../resources/UserResourceContext.jsx';
+import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 import { ROLE_COLORS, ROLE_COLOR_UNPLAYED, filterByRole } from '../../resources/roles.js';
 
 import RoleGraph from './../graphs/RoleGraph.jsx';

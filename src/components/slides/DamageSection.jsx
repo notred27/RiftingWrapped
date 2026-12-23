@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { useStatsResources } from "./../../resources/UserResourceContext.jsx";
+import { useStatsResources } from "./../../resources/UserResourceContext.tsx";
 
 import StatCard from '../layout/StatCard.jsx';
 import StatGrid from '../layout/StatGrid.jsx';

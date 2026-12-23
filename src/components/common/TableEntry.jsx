@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 
-import { useStatsResources } from "../../resources/UserResourceContext.jsx";
+import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import "./TableEntry.css";
 import { formatOne } from '../../resources/format.js';
 import { championId, useStatText } from '../../resources/statText.jsx';

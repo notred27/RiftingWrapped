@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo } from "react";
 
 import { useParams, useSearchParams } from 'react-router-dom';
 
-import { UserResourceProvider, useStatsResources } from "../../resources/UserResourceContext.jsx";
+import { UserResourceProvider, useStatsResources } from "../../resources/UserResourceContext.tsx";
 import CoverageNote from '../../components/common/CoverageNote.jsx';
 import { isMyPlayer, rememberMyPlayer } from '../../resources/myPlayers.js';
 import { trackEvent } from '../../resources/analytics.js';

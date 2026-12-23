@@ -8,10 +8,10 @@ import UserIntroFallback from '../../components/slides/UserIntroFallback.jsx';
 import ErrorBoundary from '../../components/error/ErrorBoundary.jsx';
 import AdSlot from '../../components/common/AdSlot.jsx';
 
-import { UserResourceProvider } from "../../resources/UserResourceContext.jsx";
+import { UserResourceProvider } from "../../resources/UserResourceContext.tsx";
 import { trackEvent } from '../../resources/analytics.js';
 import { isWrapReady } from '../../resources/playerStatus.js';
-import { clearCached } from '../../resources/fetchCached.js';
+import { clearCached } from '../../resources/fetchCached.ts';
 import './PlayerStats.css';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
 import { KOFI_URL } from '../../resources/kofi.js';

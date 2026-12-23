@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 let mockMode = 'success';
 
-vi.mock('../../resources/UserResourceContext.jsx', () => ({
+vi.mock('../../resources/UserResourceContext.tsx', () => ({
   __esModule: true,
   useStatsResources: () => {
     if (mockMode === 'error') {

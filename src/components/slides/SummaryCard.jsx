@@ -3,7 +3,7 @@ import "./SummaryCard.css";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 
-import { useStatsResources } from "../../resources/UserResourceContext.jsx";
+import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import { calcTopChamps } from "./ChampSection.jsx"
 import { filterByRole } from "../../resources/roles.js"
 import RoleGraph from "../graphs/RoleGraph.jsx"

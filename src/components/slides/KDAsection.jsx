@@ -3,7 +3,7 @@ import KDAgraph from '../graphs/KDAgraph.jsx'
 import StatCard from '../layout/StatCard.jsx';
 import EmptySlide from '../layout/EmptySlide.jsx';
 
-import { useStatsResources } from '../../resources/UserResourceContext.jsx';
+import { useStatsResources } from '../../resources/UserResourceContext.tsx';
 
 import './KDAsection.css'
 import { useStatText } from '../../resources/statText.jsx';

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { useStatsResources } from "../../resources/UserResourceContext.jsx";
+import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 
 import ChampGrid from '../graphs/ChampGrid.jsx';
 import StatCard from '../layout/StatCard.jsx';

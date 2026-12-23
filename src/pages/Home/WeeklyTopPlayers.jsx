@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { trackEvent } from '../../resources/analytics.js';
-import { fetchCached } from '../../resources/fetchCached.js';
+import { fetchCached } from '../../resources/fetchCached.ts';
 import { WRAP_YEAR } from '../../resources/wrapYear.js';
 
 const SHOWN = 5;

@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
 
-import { useStatsResources } from "./../../resources/UserResourceContext.jsx";
+import { useStatsResources } from "./../../resources/UserResourceContext.tsx";
 import { trackEvent } from "../../resources/analytics.js";
 import './styles.css'
 import StatCard from "../layout/StatCard.jsx";

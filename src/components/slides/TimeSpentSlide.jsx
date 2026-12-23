@@ -1,4 +1,4 @@
-import { useStatsResources } from "../../resources/UserResourceContext.jsx";
+import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 
 import TotalTimeGraph from "../graphs/TotalTimeGraph.jsx"
 import StatCard from "../layout/StatCard.jsx";
