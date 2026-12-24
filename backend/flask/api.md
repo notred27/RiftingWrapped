@@ -100,4 +100,3 @@ These return HTML or images, not JSON. Amplify proxies the site's own short link
 | `/share/week/{puuid}/{monday}/image.jpg` | | That week's preview image (UTC week). Limit 60/minute |
 | `/get_card_preview/{puuid}?year=` | | `{"champName", "username", "hoursPlayed"}` for the in-app share card |
 | `/board-invite/{id}` | `/b/{id}` | An invite page with "Join X's board" preview tags that sends visitors to the board |
-| `/sitemap-players.xml` | | Every finished player's Wrapped page, for search engines |

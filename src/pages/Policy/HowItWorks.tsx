@@ -21,7 +21,7 @@ const STEPS = [
     {
         title: "3. Each match is processed",
         body: <>
-            <p>Every 10 minutes a background job works through the queue, with new players first. For each match it pulls the full match data from Riot and saves only the stats your Wrapped needs:</p>
+            <p>A background job works through the queue, with new players first. For each match it pulls the full match data from Riot and saves only the stats your Wrapped needs:</p>
             <ul>
                 <li>Champion, role, game mode and game length</li>
                 <li>Kills, deaths, assists, CS, damage and objectives</li>
@@ -33,7 +33,7 @@ const STEPS = [
     {
         title: "4. Your stats stay up to date",
         body: <>
-            <p>Once you're tracked, a job runs every hour to pick up the matches you've played since the last check. Your Wrapped and your weekly recap keep growing through the year with no action from you.</p>
+            <p>Once you're tracked, we pick up the matches you've played since the last check in batches, so your most recent games can take a while to appear. Your Wrapped and your weekly recap keep growing through the year with no action from you.</p>
         </>
     },
     {
@@ -56,7 +56,7 @@ const DETAILS = [
                 <li><strong>Frontend:</strong> React, hosted on AWS Amplify</li>
                 <li><strong>API:</strong> Flask (Python), hosted on Render</li>
                 <li><strong>Database:</strong> MongoDB Atlas</li>
-                <li><strong>Background jobs:</strong> scheduled GitHub Actions for sign-ups, match processing and hourly updates</li>
+                <li><strong>Background jobs:</strong> scheduled GitHub Actions for sign-ups, match processing and updates</li>
             </ul>
             <p>Since it runs on free tiers, the first visit after a quiet spell can take up to a minute while the API wakes up.</p>
         </>

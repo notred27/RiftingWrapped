@@ -119,8 +119,7 @@
 
 /* 32px rows: tighter list, still above the 24px WCAG 2.2 AA tap-target minimum */
 .site-footer__col a,
-.site-footer__link-btn,
-.site-footer__soon {
+.site-footer__link-btn {
     display: flex;
     align-items: center;
     min-height: var(--space-6);
@@ -145,12 +144,6 @@
     cursor: pointer;
 }
 
-/* Pages that aren't live yet: listed, but plainly not clickable. */
-.site-footer__soon {
-    opacity: 0.5;
-    cursor: default;
-}
-
 /* Four link columns beside the brand need ~830px. Below that everything
    stacks and the links fold into a 2x2 grid. */
 @media (max-width: 860px) {
@@ -173,8 +166,7 @@
     }
 
     .site-footer__col a,
-    .site-footer__link-btn,
-    .site-footer__soon {
+    .site-footer__link-btn {
         overflow-wrap: anywhere;
     }
 }

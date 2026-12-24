@@ -18,6 +18,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.riftingwrapped.com/stats</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.riftingwrapped.com/faq</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.riftingwrapped.com/faq"/>
     <xhtml:link rel="alternate" hreflang="es-419" href="https://www.riftingwrapped.com/es/faq"/>

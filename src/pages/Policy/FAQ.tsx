@@ -31,7 +31,7 @@ const DEFAULT_FAQ = [
     },
     {
         q: "When is Rifting Wrapped updated?",
-        a: "Rifting Wrapped will be refreshed at the end of each year to give you a full picture of your season. Additionally, new matches are added on the hour to keep your current stats up to date."
+        a: "New matches are added in batches, so your most recent games can take a while to show up. The full recap of the year is finished at the end of the season."
     },
     {
         q: "Is Rifting Wrapped free?",

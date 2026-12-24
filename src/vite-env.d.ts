@@ -18,5 +18,4 @@ interface ImportMetaEnv {
     readonly REACT_APP_USER_COUNT?: string;
     readonly REACT_APP_RSO_CLIENT_ID?: string;
     readonly REACT_APP_ADSENSE_SLOT_HOME?: string;
-    readonly REACT_APP_ADSENSE_SLOT_WAITING?: string;
 }

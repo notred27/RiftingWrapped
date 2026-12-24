@@ -35,9 +35,7 @@ export default function SiteFooter() {
                 <div className="site-footer__col">
                     <span className="site-footer__col-title">{t.explore}</span>
                     <Link to="/leaderboards">{t.leaderboards}</Link>
-                    {/* Pages coming soon: swap these back to <Link>s when they exist. */}
-                    <span className="site-footer__soon" aria-disabled="true" title={t.comingSoon}>{t.champStats}</span>
-                    <span className="site-footer__soon" aria-disabled="true" title={t.comingSoon}>{t.playerStats}</span>
+                    <Link to="/stats">{t.leagueStats}</Link>
                 </div>
                 <div className="site-footer__col">
                     <span className="site-footer__col-title">{t.legal}</span>

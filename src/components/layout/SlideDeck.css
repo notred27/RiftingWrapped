@@ -82,19 +82,6 @@
 }
 
 /* Visually hidden, but still in the tab order and readable by assistive tech. */
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-}
-
 /* Keyboard navigation controls. Hidden until focused so they don't take layout
    space or sit on top of in-slide controls, then shown as a normal button. */
 .slide-nav {

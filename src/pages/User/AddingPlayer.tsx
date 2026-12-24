@@ -6,7 +6,6 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import UserIntro from '../../components/slides/UserIntro.tsx';
 import UserIntroFallback from '../../components/slides/UserIntroFallback.tsx';
 import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
-import AdSlot from '../../components/common/AdSlot.tsx';
 
 import { UserResourceProvider } from "../../resources/UserResourceContext.tsx";
 import { trackEvent } from '../../resources/analytics.ts';
@@ -275,8 +274,6 @@ export default function AddingPlayer() {
                     </a>
                 </div>
             }
-
-            {status && !isFinished && <AdSlot slot={import.meta.env.REACT_APP_ADSENSE_SLOT_WAITING} />}
         </div>
     );
 }

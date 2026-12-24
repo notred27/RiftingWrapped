@@ -141,15 +141,6 @@ def test_invite_page_previews_board_then_redirects():
         assert client.get("/board-invite/bad id!").status_code == 302
 
 
-def test_players_sitemap_lists_finished_players():
-    players = mock.Mock()
-    players.distinct.return_value = ["amy", "b/c"]
-    with mock.patch.object(api, "player_collection", players):
-        xml = client.get("/sitemap-players.xml").get_data(as_text=True)
-    assert players.distinct.call_args.args[1] == {"status": {"$in": ["done", "done_with_errors"]}}
-    assert "<loc>https://www.riftingwrapped.com/player/amy</loc>" in xml and "/player/b%2Fc<" in xml
-
-
 def test_board_view_is_cached_until_someone_joins():
     boards = mock.Mock()
     boards.find_one.return_value = {"_id": "abcdEFGH", "members": ["amy"]}

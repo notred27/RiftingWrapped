@@ -241,7 +241,7 @@ export default function Leaderboards() {
             <div className="lb-page">
                 <header className="lb-header">
                     <h1>Leaderboards</h1>
-                    <p>The top Rifting Wrapped players, updated every 10 minutes.</p>
+                    <p>The top Rifting Wrapped players, this week and this year.</p>
                 </header>
 
                 <FriendsBoards />

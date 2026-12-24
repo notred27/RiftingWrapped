@@ -21,6 +21,7 @@ const PlayerStats = lazy(() => import('./pages/User/PlayerStats.tsx'));
 const WeeklyRecap = lazy(() => import('./pages/Weekly/WeeklyRecap.tsx'));
 const Leaderboards = lazy(() => import('./pages/Leaderboards/Leaderboards.tsx'));
 const FriendBoard = lazy(() => import('./pages/Leaderboards/FriendBoard.tsx'));
+const LeagueStats = lazy(() => import('./pages/Stats/LeagueStats.tsx'));
 const NotFound = lazy(() => import('./pages/NotFound.tsx'));
 
 
@@ -88,6 +89,7 @@ export default function App() {
                         <Route path="/b/:boardId" element={<InviteRedirect />} />
                         <Route path="/leaderboards" element={<Leaderboards />} />
                         <Route path="/leaderboards/:boardId" element={<FriendBoard />} />
+                        <Route path="/stats" element={<LeagueStats />} />
                         <Route path="/faq" element={<FAQ />} />
                         {/* Translated landing pages; `key` remounts the page when switching language. */}
                         {TRANSLATED.flatMap((lang) => [

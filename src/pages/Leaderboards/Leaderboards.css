@@ -19,37 +19,6 @@
 }
 
 /* Week / year switch */
-.lb-toggle {
-    display: flex;
-    width: fit-content;
-    margin: var(--space-5) auto;
-    padding: var(--space-1);
-    gap: var(--space-1);
-    background: var(--second-bg-color);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-pill);
-}
-.lb-toggle button {
-    border: 0;
-    background: transparent;
-    color: var(--text-muted-color);
-    font: inherit;
-    font-size: var(--fs-sm);
-    font-weight: var(--weight-bold);
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
-}
-.lb-toggle button[aria-pressed="true"] {
-    background: var(--accent-color);
-    color: var(--bg-color);
-}
-.lb-toggle button:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 2px;
-}
-
 .lb-status {
     padding: var(--space-6) 0;
     text-align: center;

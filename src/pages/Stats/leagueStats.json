@@ -1,0 +1,574 @@
+{
+  "playerGames": 506244,
+  "matches": 474085,
+  "players": 3175,
+  "champions": {
+    "All": [
+      {
+        "id": "Seraphine",
+        "name": "Seraphine",
+        "share": 2.0
+      },
+      {
+        "id": "Yone",
+        "name": "Yone",
+        "share": 2.0
+      },
+      {
+        "id": "Yasuo",
+        "name": "Yasuo",
+        "share": 1.7
+      },
+      {
+        "id": "Caitlyn",
+        "name": "Caitlyn",
+        "share": 1.7
+      },
+      {
+        "id": "Lux",
+        "name": "Lux",
+        "share": 1.6
+      },
+      {
+        "id": "Akali",
+        "name": "Akali",
+        "share": 1.5
+      },
+      {
+        "id": "Viego",
+        "name": "Viego",
+        "share": 1.5
+      },
+      {
+        "id": "Sylas",
+        "name": "Sylas",
+        "share": 1.4
+      }
+    ],
+    "Top": [
+      {
+        "id": "Sett",
+        "name": "Sett",
+        "share": 5.7
+      },
+      {
+        "id": "Mordekaiser",
+        "name": "Mordekaiser",
+        "share": 4.8
+      },
+      {
+        "id": "Yone",
+        "name": "Yone",
+        "share": 4.1
+      },
+      {
+        "id": "Gwen",
+        "name": "Gwen",
+        "share": 3.4
+      },
+      {
+        "id": "Darius",
+        "name": "Darius",
+        "share": 3.4
+      },
+      {
+        "id": "Garen",
+        "name": "Garen",
+        "share": 3.0
+      },
+      {
+        "id": "DrMundo",
+        "name": "Dr. Mundo",
+        "share": 2.6
+      },
+      {
+        "id": "Malphite",
+        "name": "Malphite",
+        "share": 2.4
+      }
+    ],
+    "Jungle": [
+      {
+        "id": "Viego",
+        "name": "Viego",
+        "share": 7.4
+      },
+      {
+        "id": "Kayn",
+        "name": "Kayn",
+        "share": 5.0
+      },
+      {
+        "id": "Briar",
+        "name": "Briar",
+        "share": 4.9
+      },
+      {
+        "id": "Lillia",
+        "name": "Lillia",
+        "share": 3.7
+      },
+      {
+        "id": "LeeSin",
+        "name": "Lee Sin",
+        "share": 3.2
+      },
+      {
+        "id": "MasterYi",
+        "name": "Master Yi",
+        "share": 3.0
+      },
+      {
+        "id": "Shyvana",
+        "name": "Shyvana",
+        "share": 2.9
+      },
+      {
+        "id": "Sylas",
+        "name": "Sylas",
+        "share": 2.9
+      }
+    ],
+    "Mid": [
+      {
+        "id": "Ahri",
+        "name": "Ahri",
+        "share": 5.4
+      },
+      {
+        "id": "Akali",
+        "name": "Akali",
+        "share": 5.4
+      },
+      {
+        "id": "Yone",
+        "name": "Yone",
+        "share": 5.0
+      },
+      {
+        "id": "Yasuo",
+        "name": "Yasuo",
+        "share": 4.5
+      },
+      {
+        "id": "Aurora",
+        "name": "Aurora",
+        "share": 4.2
+      },
+      {
+        "id": "Katarina",
+        "name": "Katarina",
+        "share": 3.4
+      },
+      {
+        "id": "Syndra",
+        "name": "Syndra",
+        "share": 3.3
+      },
+      {
+        "id": "Sylas",
+        "name": "Sylas",
+        "share": 3.2
+      }
+    ],
+    "ADC": [
+      {
+        "id": "Caitlyn",
+        "name": "Caitlyn",
+        "share": 7.6
+      },
+      {
+        "id": "Kaisa",
+        "name": "Kai'Sa",
+        "share": 5.8
+      },
+      {
+        "id": "MissFortune",
+        "name": "Miss Fortune",
+        "share": 5.8
+      },
+      {
+        "id": "Ezreal",
+        "name": "Ezreal",
+        "share": 5.6
+      },
+      {
+        "id": "Jhin",
+        "name": "Jhin",
+        "share": 5.3
+      },
+      {
+        "id": "Yunara",
+        "name": "Yunara",
+        "share": 5.1
+      },
+      {
+        "id": "Jinx",
+        "name": "Jinx",
+        "share": 4.7
+      },
+      {
+        "id": "Aphelios",
+        "name": "Aphelios",
+        "share": 4.6
+      }
+    ],
+    "Support": [
+      {
+        "id": "Seraphine",
+        "name": "Seraphine",
+        "share": 8.3
+      },
+      {
+        "id": "Nami",
+        "name": "Nami",
+        "share": 5.3
+      },
+      {
+        "id": "Soraka",
+        "name": "Soraka",
+        "share": 4.9
+      },
+      {
+        "id": "Lux",
+        "name": "Lux",
+        "share": 4.8
+      },
+      {
+        "id": "Pyke",
+        "name": "Pyke",
+        "share": 4.5
+      },
+      {
+        "id": "Thresh",
+        "name": "Thresh",
+        "share": 4.2
+      },
+      {
+        "id": "Nautilus",
+        "name": "Nautilus",
+        "share": 3.4
+      },
+      {
+        "id": "Leona",
+        "name": "Leona",
+        "share": 3.1
+      }
+    ]
+  },
+  "pings": {
+    "All": [
+      {
+        "name": "On My Way",
+        "perGame": 6.1
+      },
+      {
+        "name": "Enemy Missing",
+        "perGame": 4.0
+      },
+      {
+        "name": "Enemy Vision",
+        "perGame": 2.2
+      },
+      {
+        "name": "Assist Me",
+        "perGame": 1.9
+      },
+      {
+        "name": "Get Back",
+        "perGame": 1.6
+      },
+      {
+        "name": "All In",
+        "perGame": 0.5
+      },
+      {
+        "name": "Need Vision",
+        "perGame": 0.3
+      },
+      {
+        "name": "Push",
+        "perGame": 0.3
+      }
+    ],
+    "Top": [
+      {
+        "name": "On My Way",
+        "perGame": 4.1
+      },
+      {
+        "name": "Enemy Missing",
+        "perGame": 3.6
+      },
+      {
+        "name": "Assist Me",
+        "perGame": 1.7
+      },
+      {
+        "name": "Enemy Vision",
+        "perGame": 1.5
+      },
+      {
+        "name": "Get Back",
+        "perGame": 1.1
+      },
+      {
+        "name": "All In",
+        "perGame": 0.4
+      },
+      {
+        "name": "Push",
+        "perGame": 0.3
+      },
+      {
+        "name": "Need Vision",
+        "perGame": 0.2
+      }
+    ],
+    "Jungle": [
+      {
+        "name": "On My Way",
+        "perGame": 10.4
+      },
+      {
+        "name": "Enemy Missing",
+        "perGame": 3.4
+      },
+      {
+        "name": "Assist Me",
+        "perGame": 3.2
+      },
+      {
+        "name": "Enemy Vision",
+        "perGame": 2.3
+      },
+      {
+        "name": "Get Back",
+        "perGame": 2.2
+      },
+      {
+        "name": "All In",
+        "perGame": 0.7
+      },
+      {
+        "name": "Need Vision",
+        "perGame": 0.7
+      },
+      {
+        "name": "Push",
+        "perGame": 0.3
+      }
+    ],
+    "Mid": [
+      {
+        "name": "On My Way",
+        "perGame": 6.2
+      },
+      {
+        "name": "Enemy Missing",
+        "perGame": 5.9
+      },
+      {
+        "name": "Enemy Vision",
+        "perGame": 2.0
+      },
+      {
+        "name": "Assist Me",
+        "perGame": 1.9
+      },
+      {
+        "name": "Get Back",
+        "perGame": 1.8
+      },
+      {
+        "name": "All In",
+        "perGame": 0.6
+      },
+      {
+        "name": "Push",
+        "perGame": 0.3
+      },
+      {
+        "name": "Need Vision",
+        "perGame": 0.2
+      }
+    ],
+    "ADC": [
+      {
+        "name": "On My Way",
+        "perGame": 4.8
+      },
+      {
+        "name": "Enemy Missing",
+        "perGame": 3.3
+      },
+      {
+        "name": "Enemy Vision",
+        "perGame": 2.0
+      },
+      {
+        "name": "Assist Me",
+        "perGame": 1.5
+      },
+      {
+        "name": "Get Back",
+        "perGame": 1.2
+      },
+      {
+        "name": "All In",
+        "perGame": 0.3
+      },
+      {
+        "name": "Push",
+        "perGame": 0.3
+      },
+      {
+        "name": "Need Vision",
+        "perGame": 0.2
+      }
+    ],
+    "Support": [
+      {
+        "name": "On My Way",
+        "perGame": 5.3
+      },
+      {
+        "name": "Enemy Missing",
+        "perGame": 3.5
+      },
+      {
+        "name": "Enemy Vision",
+        "perGame": 3.0
+      },
+      {
+        "name": "Get Back",
+        "perGame": 1.6
+      },
+      {
+        "name": "Assist Me",
+        "perGame": 1.5
+      },
+      {
+        "name": "All In",
+        "perGame": 0.4
+      },
+      {
+        "name": "Push",
+        "perGame": 0.3
+      },
+      {
+        "name": "Need Vision",
+        "perGame": 0.2
+      }
+    ]
+  },
+  "lengths": [
+    {
+      "minutes": "Under 15",
+      "share": 1.5,
+      "surrendered": 97
+    },
+    {
+      "minutes": "15–20",
+      "share": 9.8,
+      "surrendered": 96
+    },
+    {
+      "minutes": "20–25",
+      "share": 12.9,
+      "surrendered": 53
+    },
+    {
+      "minutes": "25–30",
+      "share": 25.6,
+      "surrendered": 23
+    },
+    {
+      "minutes": "30–35",
+      "share": 26.1,
+      "surrendered": 14
+    },
+    {
+      "minutes": "35–40",
+      "share": 15.4,
+      "surrendered": 11
+    },
+    {
+      "minutes": "40–45",
+      "share": 6.2,
+      "surrendered": 10
+    },
+    {
+      "minutes": "45+",
+      "share": 2.4,
+      "surrendered": 8
+    }
+  ],
+  "medianMinutes": 30,
+  "surrendered": 30,
+  "surrenderByMode": [
+    {
+      "name": "Normal draft",
+      "rate": 44
+    },
+    {
+      "name": "Ranked Flex",
+      "rate": 28
+    },
+    {
+      "name": "Ranked Solo/Duo",
+      "rate": 22
+    }
+  ],
+  "timeDead": [
+    {
+      "role": "Top",
+      "share": 12.4
+    },
+    {
+      "role": "Mid",
+      "share": 12.0
+    },
+    {
+      "role": "Jungle",
+      "share": 11.3
+    },
+    {
+      "role": "ADC",
+      "share": 11.3
+    },
+    {
+      "role": "Support",
+      "share": 10.2
+    }
+  ],
+  "deadWin": 9.6,
+  "deadLoss": 13.3,
+  "deadPerGameSeconds": 200,
+  "afterResults": [
+    {
+      "label": "2+ losses",
+      "diff": -1.0,
+      "low": -1.6,
+      "high": -0.5
+    },
+    {
+      "label": "1 loss",
+      "diff": -0.2,
+      "low": -0.6,
+      "high": 0.1
+    },
+    {
+      "label": "1 win",
+      "diff": 0.3,
+      "low": -0.1,
+      "high": 0.6
+    },
+    {
+      "label": "2+ wins",
+      "diff": 1.6,
+      "low": 1.0,
+      "high": 2.2
+    }
+  ]
+}

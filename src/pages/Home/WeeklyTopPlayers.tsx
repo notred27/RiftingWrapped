@@ -32,7 +32,7 @@ export default function WeeklyTopPlayers() {
         <aside className="hero-lb" aria-labelledby="hero-lb-title">
             <div className="hero-lb__head">
                 <h2 id="hero-lb-title">Most games this week</h2>
-                <p className="hero-lb__desc">Who's played the most games since Monday, updated every 10 minutes.</p>
+                <p className="hero-lb__desc">Who's played the most games since Monday.</p>
             </div>
 
             <div className="hero-lb__board">
