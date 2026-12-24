@@ -10,13 +10,14 @@ Key facts:
 - Regions: BR, EUNE, EUW, JP, KR, LAN, LAS, ME, NA, OCE, RU, SEA, TR, TW and VN.
 - Languages: English, Spanish, Portuguese, Vietnamese and Korean.
 - Data: only public match data from Riot's API. Private custom games and account details are not used.
-- Updates: new matches are added hourly. The yearly recap covers the current season.
+- Updates: new matches are added in batches, so the most recent games can take a while to appear. The yearly recap covers the current season.
 - First visit: a new player is added to a queue, and the recap can take from minutes to several hours to be ready during busy periods. The waiting page shows the player's place in line and can email them when it's done.
 - Sharing: every recap has a share link with a preview image, and players can compare recaps with friends.
 
 ## Main pages
 
 - [Home](https://www.riftingwrapped.com/): search a Riot ID to get a yearly or weekly recap
+- [League in 2026](https://www.riftingwrapped.com/stats): charts from 474,000 games: most played champions by role, game length, surrenders, tilt, pings and time spent dead
 - [How it works](https://www.riftingwrapped.com/how-it-works): where the stats come from and how a recap is built
 - [FAQ](https://www.riftingwrapped.com/faq): common questions about loading times, data and sharing
 - [Leaderboards](https://www.riftingwrapped.com/leaderboards): public and friend leaderboards for hours played, games, kills, KDA and win rate

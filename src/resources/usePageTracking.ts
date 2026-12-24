@@ -16,6 +16,7 @@ const DYNAMIC_ROUTES = [
 const STATIC_GROUPS: Record<string, string> = {
 	'/': 'Home',
 	'/leaderboards': 'Leaderboards',
+	'/stats': 'League Stats',
 	'/faq': 'FAQ',
 	'/how-it-works': 'How It Works',
 	'/about': 'About',

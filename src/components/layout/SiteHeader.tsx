@@ -40,6 +40,7 @@ export default function SiteHeader() {
 
             <div className="site-header__right">
                 <nav className="site-header__nav">
+                    <Link to="/stats">{t.leagueStats}</Link>
                     <Link to="/leaderboards">{t.leaderboards}</Link>
                     <Link to={localePath(lang, '/faq')}>{t.faqShort}</Link>
                 </nav>

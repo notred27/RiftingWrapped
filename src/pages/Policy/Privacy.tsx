@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import "./Policy.css";
 
-const LAST_UPDATED = "December 19, 2026";
+const LAST_UPDATED = "December 23, 2026";
 const CONTACT_EMAIL = "support@riftingwrapped.com";
 
 export default function PrivacyPolicy() {
@@ -65,13 +65,12 @@ export default function PrivacyPolicy() {
                             player's page or a friends board, that address contains the player's identifier or the
                             board's invite code.
                         </p>
-                        <p><strong>Advertising.</strong> The home page and the page you wait on while your
-                            Wrapped is built show ads served by Google AdSense. To choose and measure ads, Google
+                        <p><strong>Advertising.</strong> The home page shows ads served by Google AdSense. To choose and measure ads, Google
                             may use cookies and similar technologies and receive your IP address and information
                             about your browser and device. In the EEA, the UK and Switzerland, Google asks for
                             your consent in its own message before ads use cookies. We don't pass Google your Riot ID
                             or your searches, and we give it the page's address without the player's identifier.
-                            Google's ad code still runs in your browser on those pages, so we can't see or control
+                            Google's ad code still runs in your browser on that page, so we can't see or control
                             everything it collects.</p>
                         <p><strong>Email address (optional).</strong> If you ask to be told when a Wrapped is
                             ready, we use your address only to send that one notification. We don't add you to a
@@ -128,7 +127,7 @@ export default function PrivacyPolicy() {
                                 Its name, tag, icon and summary stats can appear on the leaderboards, in the player
                                 cards on the home page and on friends boards
                             </li>
-                            <li>Its finished Wrapped page is listed in a sitemap, so search engines can index it</li>
+                            <li>We ask search engines not to list Wrapped and weekly recap pages, but some may still show them</li>
                             <li>
                                 Anyone with a friends board's invite link can view that board and add tracked
                                 players to it
@@ -151,7 +150,7 @@ export default function PrivacyPolicy() {
                             <li><strong>MongoDB Atlas, on Amazon Web Services:</strong> stores our database</li>
                             <li><strong>GitHub:</strong> runs the jobs that fetch and process match data</li>
                             <li><strong>Google Analytics:</strong> usage statistics</li>
-                            <li><strong>Google AdSense:</strong> shows the ads on the home and waiting pages</li>
+                            <li><strong>Google AdSense:</strong> shows the ads on the home page</li>
                             <li><strong>Resend:</strong> sends the "your Wrapped is ready" email</li>
                             <li><strong>ImprovMX and our email provider:</strong> deliver messages you send us</li>
                         </ul>
@@ -198,8 +197,8 @@ export default function PrivacyPolicy() {
                         </p>
                         <p>
                             <strong>Advertising cookies.</strong> Google AdSense, which serves the ads on our home
-                            and waiting pages, may set its own cookies. If you're in the EEA, the UK or Switzerland,
-                            Google's consent message appears on those pages and ads don't use cookies unless you
+                            page, may set its own cookies. If you're in the EEA, the UK or Switzerland,
+                            Google's consent message appears there and ads don't use cookies unless you
                             agree. You can block cookies in your browser at any time, and manage ad personalization at
                             {" "}<a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google's ad settings</a>.
                         </p>

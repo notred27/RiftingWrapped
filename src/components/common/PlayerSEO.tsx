@@ -31,6 +31,7 @@ export default function PlayerSEO({ puuid, year }: { puuid: string | undefined; 
 
             <Helmet defer={false}>
                 <html lang={t.locale} />
+                <meta name="robots" content="noindex" />
                 <link rel="canonical" href={`https://www.riftingwrapped.com/player/${puuid}`} />
                 <link rel="preload" as="fetch" href={`${import.meta.env.REACT_APP_API_ENDPOINT}/users/${puuid}`} crossOrigin="anonymous" />
 

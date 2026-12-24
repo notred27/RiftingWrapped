@@ -3,4 +3,3 @@ User-agent: *
 Disallow:
 
 Sitemap: https://www.riftingwrapped.com/sitemap.xml
-Sitemap: https://www.riftingwrapped.com/sitemap-players.xml

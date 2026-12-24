@@ -1623,22 +1623,6 @@ def share_week_page(puuid, start, lang="en"):
     )
 
 
-@app.route('/sitemap-players.xml')
-def players_sitemap():
-    """
-    Every finished player's Wrapped page, for search engines. robots.txt on the
-    site lists this alongside the static sitemap.xml (cross-host sitemaps are
-    allowed when the site's robots.txt names them).
-    """
-    puuids = player_collection.distinct("puuid", {"status": {"$in": ["done", "done_with_errors"]}})
-    urls = "".join(f"<url><loc>{SITE_URL}/player/{quote(p, safe='')}</loc></url>" for p in puuids)
-    xml = ('<?xml version="1.0" encoding="UTF-8"?>'
-           f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
-    resp = Response(xml, mimetype="application/xml")
-    resp.headers["Cache-Control"] = "public, max-age=86400"
-    return resp
-
-
 @app.route("/get_card_preview/<puuid>", methods=['GET'])
 def get_card_preview(puuid):
     year_param = require_year_param()

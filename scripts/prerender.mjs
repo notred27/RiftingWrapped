@@ -17,6 +17,7 @@ const BUILD = fileURLToPath(new URL('../build/', import.meta.url));
 const PAGES = {
     home: '/',
     leaderboards: '/leaderboards',
+    stats: '/stats',
     faq: '/faq',
     'how-it-works': '/how-it-works',
     about: '/about',
@@ -58,6 +59,11 @@ async function main() {
             console.log(`prerendered ${route} -> build/prerender/${name}.html`);
             await page.close();
         }
+        // The shell is now only served for player pages, waiting pages and unknown addresses.
+        // Search engines see it empty, so keep it out of their index.
+        const noindex = shell.toString().replace('name="robots" content="index, follow"', 'name="robots" content="noindex"');
+        if (!noindex.includes('content="noindex"')) throw new Error('no robots tag in the app shell');
+        await writeFile(join(BUILD, 'index.html'), noindex);
     } finally {
         await browser?.close();
         server.close();
