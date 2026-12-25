@@ -41,8 +41,6 @@
     border-radius: var(--radius-xs);
     color: var(--text-muted-color);
     font-size: var(--fs-2xs);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
 }
 
 .player-suggest__item {

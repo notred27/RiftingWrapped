@@ -186,10 +186,7 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }: {
 				? <EmptyWeek recap={recap} />
 				: <>
 					<section className="wk-hero">
-						<h2 className="wk-hero__title">{t.games(w.games)}</h2>
-						<p className="wk-hero__sub">
-							{t.winLoss(w.wins, w.games - w.wins)}
-						</p>
+						<h2 className="wk-hero__title">{t.winLoss(w.wins, w.games - w.wins)}</h2>
 					</section>
 
 					<section className="wk-tiles">
@@ -203,26 +200,27 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }: {
 
 					<div className="wk-grid">
 						<TopChamps champs={w.topChamps} games={w.games} version={version} />
-						{w.bestGame && <GameOfTheWeek game={w.bestGame} version={version} />}
+						<div className="wk-side">
+							{w.bestGame && <GameOfTheWeek game={w.bestGame} version={version} />}
+							{awards.length > 0 && (
+								<section className="wk-card">
+									<h3 className="wk-card__title">{t.awardsTitle}</h3>
+									<ul className="wk-awards">
+										{awards.map((a) => {
+											const [title, detail] = t.awards[a.id];
+											const args = a.id === 'one-trick' ? [a.args[0], a.args[1], t.champ(a.args[2])] : a.args;
+											return (
+												<li key={a.id} className="wk-award">
+													<span className="wk-award__title">{title}</span>
+													<span className="wk-award__detail">{/* WeeklyAward pairs each ID with its text's arguments. */}{(detail as (...args: (number | string)[]) => string)(...args)}</span>
+												</li>
+											);
+										})}
+									</ul>
+								</section>
+							)}
+						</div>
 					</div>
-
-					{awards.length > 0 && (
-						<section className="wk-card">
-							<h3 className="wk-card__title">{t.awardsTitle}</h3>
-							<ul className="wk-awards">
-								{awards.map((a) => {
-									const [title, detail] = t.awards[a.id];
-									const args = a.id === 'one-trick' ? [a.args[0], a.args[1], t.champ(a.args[2])] : a.args;
-									return (
-										<li key={a.id} className="wk-award">
-											<span className="wk-award__title">{title}</span>
-											<span className="wk-award__detail">{/* WeeklyAward pairs each ID with its text's arguments. */}{(detail as (...args: (number | string)[]) => string)(...args)}</span>
-										</li>
-									);
-								})}
-							</ul>
-						</section>
-					)}
 				</>}
 
 			<YearProgress recap={recap} matchCap={matchCap} />
