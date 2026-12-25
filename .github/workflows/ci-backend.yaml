@@ -4,8 +4,7 @@ on:
   push:
     branches: [master]
     paths: ['backend/**', '.github/workflows/ci-backend.yaml']
-  pull_request:
-    paths: ['backend/**', '.github/workflows/ci-backend.yaml']
+  pull_request: # no path filter: a required check that never runs blocks the merge
 
 concurrency:
   group: ci-backend-${{ github.ref }}

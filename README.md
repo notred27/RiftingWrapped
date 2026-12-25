@@ -77,7 +77,7 @@ The full API reference is in [`backend/flask/api.md`](backend/flask/api.md).
 | Workers | Python scripts on GitHub Actions (producer, consumer, scraper, precompute) |
 | Hosting | AWS Amplify (frontend), Render (API) |
 | Email | Resend |
-| Tests | Vitest + Testing Library (frontend), plain-assert test files (backend), run in CI on every PR |
+| Tests | Vitest + Testing Library and a Puppeteer smoke test (frontend), plain-assert test files (backend), run in CI on every PR |
 
 ## Running it locally
 
@@ -91,6 +91,8 @@ npm start          # Vite dev server on http://localhost:3000
 npm test           # Vitest
 npm run typecheck  # TypeScript
 npm run lint       # Oxlint (code) and Stylelint (CSS must use the tokens in index.html)
+npm run smoke      # opens every page in Chrome with made-up API replies
+npm run check      # all four checks above, as GitHub runs them
 npm run build      # bakes in the player count, builds to build/, then pre-renders the public pages
 ```
 
@@ -125,7 +127,7 @@ Put `MONGO_URI` and `RIOT_API_KEY` in `backend/actions/.env`.
 **Tests**
 
 ```bash
-npm test
+npm run check
 python backend/actions/test_consumer.py      # each backend test file runs on its own, or use pytest
 python backend/flask/test_leaderboards.py
 ```
