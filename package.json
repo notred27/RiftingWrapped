@@ -23,7 +23,9 @@
     "postbuild": "node scripts/prerender.mjs",
     "test": "vitest run",
     "typecheck": "tsc",
-    "lint": "oxlint && stylelint \"src/**/*.css\""
+    "lint": "oxlint && stylelint \"src/**/*.css\"",
+    "smoke": "node scripts/smoke.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run smoke"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",

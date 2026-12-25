@@ -663,7 +663,7 @@ iframe {
     gap: var(--space-2);
 }
 .hero-lb__head { grid-area: head; }
-.hero-lb__board { grid-area: board; }
+.hero-lb__board { grid-area: board; min-width: 0; }   /* lets long names shorten */
 .hero-lb__foot { grid-area: foot; align-self: end; gap: var(--space-3); }
 .hero-lb__head h2 {
     margin: 0;
