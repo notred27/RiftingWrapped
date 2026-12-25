@@ -30,6 +30,14 @@
     transition: transform var(--duration-fast) ease-out;
 }
 
+.text-link {
+    color: var(--accent-text);
+    font-weight: var(--weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.text-link:hover { color: var(--text-color); }
+
 /* Inline links can't be transformed, so they dim instead. */
 .site-header a:active,
 #homePageLink:active,
@@ -166,8 +174,8 @@
 .toggle {
     display: flex;
     width: fit-content;
-    padding: var(--space-1);
-    gap: var(--space-1);
+    padding: var(--space-hair);
+    gap: var(--space-hair);
     background: var(--second-bg-color);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-pill);
@@ -177,36 +185,22 @@
     background: transparent;
     color: var(--text-muted-color);
     font: inherit;
-    font-size: var(--fs-sm);
-    font-weight: var(--weight-bold);
-    padding: var(--space-2) var(--space-4);
+    font-size: var(--fs-xs);
+    font-weight: var(--weight-semibold);
+    min-height: 32px;
+    padding: 0 var(--space-4);
     border-radius: var(--radius-pill);
     cursor: pointer;
     transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
 }
 .toggle button[aria-pressed="true"] {
-    background: var(--accent-color);
-    color: var(--bg-color);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+    color: var(--text-color);
 }
 .toggle button:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
-}
-
-.toggle--quiet {
-    padding: var(--space-hair);
-    gap: var(--space-hair);
-}
-.toggle--quiet button {
-    min-height: 32px;
-    padding: 0 var(--space-4);
-    font-size: var(--fs-xs);
-    font-weight: var(--weight-semibold);
-}
-.toggle--quiet button[aria-pressed="true"] {
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
-    color: var(--text-color);
 }
 
 .sr-only {

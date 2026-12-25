@@ -94,7 +94,7 @@
 .slide-body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-4);
 }
 
 /* Small caption above a chart or list, e.g. "Your games with the most kills" */
@@ -114,6 +114,10 @@
 
 .slide-body p {
     margin: 0;
+}
+
+.slide-body .slide-label {
+    margin-bottom: var(--space-2);
 }
 
 /* The intro slide has no header - its content lives in the body, centred. */
@@ -180,9 +184,7 @@
     }
 }
 
-/* StatGrid tiles. --cols is set by the component; on narrow screens we ignore
-   it and auto-fit instead, so a 3-up grid becomes 2+1 rather than three
-   cramped columns whose labels wrap to three lines each. */
+/* StatGrid tiles. --cols is set by the component. */
 .subsection-row {
     display: grid;
     grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
@@ -193,7 +195,7 @@
 .subsection {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: space-between;   /* values line up when one label wraps */
     gap: var(--space-1);
     background: var(--second-bg-color);
     border: 1px solid var(--border-subtle);
@@ -532,12 +534,6 @@
         font-size: var(--fs-xs);
     }
 
-    /* Ignore the requested desktop column count and fit what actually
-       fits - 3-up grids become 2+1 instead of three columns of wrapped text. */
-    .subsection-row {
-        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    }
-
     .subsection {
         padding: var(--space-3) var(--space-2);
     }
@@ -713,17 +709,6 @@
 .weekly-cta__arrow {
     color: var(--accent-text);
     font-size: var(--fs-md);
-}
-
-.text-link {
-    color: var(--accent-text);
-    font-weight: var(--weight-semibold);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.text-link:hover {
-    color: var(--text-color);
 }
 
 .kda-chart {

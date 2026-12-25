@@ -50,12 +50,9 @@ function InviteLink({ id }: { id: string }) {
     }
 
     return (
-        <div className="bd-invite">
-            <span className="bd-invite__url">{url}</span>
-            <Button variant="secondary" pill onClick={copy}>
-                {copied ? 'Copied!' : 'Copy invite link'}
-            </Button>
-        </div>
+        <Button variant="secondary" pill onClick={copy} aria-live="polite">
+            {copied ? 'Link copied' : 'Copy invite link'}
+        </Button>
     );
 }
 
@@ -81,26 +78,20 @@ function JoinBoard({ id, session, fromInvite, onChange }: { id: string; session:
     }
 
     return (
-        <div className="bd-join">
-            <h2>Join this board</h2>
-            {session ? (
-                <div className="bd-join__row">
+        <>
+            <div className="bd-text">
+                <h2>Join this board</h2>
+                <p>{session ? "You'll be ranked with everyone below." : 'Sign in with Riot to join. The board then shows up on your leaderboards page.'}</p>
+                {message && <p className="lb-friends__error" role="alert">{message}</p>}
+            </div>
+            {session
+                ? (
                     <Button variant="primary" pill onClick={join} disabled={busy}>
                         {busy ? 'Joining…' : `Join as ${session.displayName}#${session.tag}`}
                     </Button>
-                </div>
-            ) : (
-                <>
-                    <p className="bd-join__message">Sign in with Riot to join. The board then shows up on your leaderboards page.</p>
-                    {riotSignInEnabled && (
-                        <div className="bd-join__row">
-                            <RiotSignInButton placement="board" options={{ returnTo: `/leaderboards/${id}${fromInvite ? '?ref=invite' : ''}` }} />
-                        </div>
-                    )}
-                </>
-            )}
-            {message && <p className="bd-join__message" role="status">{message}</p>}
-        </div>
+                )
+                : riotSignInEnabled && <RiotSignInButton placement="board" options={{ returnTo: `/leaderboards/${id}${fromInvite ? '?ref=invite' : ''}` }} />}
+        </>
     );
 }
 
@@ -149,7 +140,7 @@ function BoardName({ board, isOwner, onChange }: { board: FriendBoardData; isOwn
                 />
                 <Button type="submit" variant="primary" pill disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
                 <Button variant="ghost" pill onClick={() => { setEditing(false); setMessage(null); }}>Cancel</Button>
-                {message && <p className="bd-join__message" role="alert">{message}</p>}
+                {message && <p className="bd-rename__message" role="alert">{message}</p>}
             </form>
         );
     }
@@ -227,13 +218,14 @@ export default function FriendBoard() {
 
                 {board && (
                     <>
-                        <InviteLink id={board.id} />
-
-                        {me
-                            ? <p className="bd-you">You're on this board as <strong>{me.displayName}#{me.tag}</strong>. <LeaveBoard id={board.id} onChange={() => setVersion((v) => v + 1)} /></p>
-                            : board.members.length < board.maxMembers
-                                ? <JoinBoard id={board.id} session={session} fromInvite={fromInvite} onChange={() => setVersion((v) => v + 1)} />
-                                : <p className="bd-you">This board is full.</p>}
+                        <section className="lb-friends lb-friends__head">
+                            {me
+                                ? <p className="bd-text">You're on this board as <strong>{me.displayName}#{me.tag}</strong>. <LeaveBoard id={board.id} onChange={() => setVersion((v) => v + 1)} /></p>
+                                : board.members.length < board.maxMembers
+                                    ? <JoinBoard id={board.id} session={session} fromInvite={fromInvite} onChange={() => setVersion((v) => v + 1)} />
+                                    : <p className="bd-text">This board is full.</p>}
+                            <InviteLink id={board.id} />
+                        </section>
 
                         {board.members.length === 0
                             ? <p className="lb-status">No one has joined yet. Share the invite link with your friends.</p>

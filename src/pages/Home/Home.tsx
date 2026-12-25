@@ -199,7 +199,6 @@ export default function Home({ lang = 'en' }: { lang?: Lang }) {
 
                         <form onSubmit={fetchPlayer} className="searchForm">
                             <Toggle
-                                quiet
                                 className="hero-mode"
                                 label={t.modeLabel}
                                 options={[{ id: 'year', label: t.modeYear(WRAP_YEAR) }, { id: 'week', label: t.modeWeek }]}
@@ -258,7 +257,7 @@ export default function Home({ lang = 'en' }: { lang?: Lang }) {
                 <div className="marquee-section">
                     <div className="marquee-frame">
                         <h2 className="hero-join-line">
-                            {t.join(numUsers >= 1000 ? `${(Math.floor(numUsers / 100) / 10).toFixed(1)}k` : numUsers)}
+                            {t.join((Math.floor(numUsers / 100) * 100).toLocaleString(LOCALES[lang].hreflang))}
                         </h2>
                         <div className="marquee-clip">
                             <PlayerMarquee />
