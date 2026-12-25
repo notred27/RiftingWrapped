@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import Button, { ButtonLink } from '../ui/Button.tsx';
+import TapGuard from '../ui/TapGuard.tsx';
 import { useStatsResources } from "../../resources/UserResourceContext.tsx";
 import { trackEvent } from "../../resources/analytics.ts";
 
@@ -75,35 +77,33 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }: { pu
                 />
             }
         >
-            {/* stopPropagation: keeps taps from changing slide */}
-            <div className="share-actions" onClick={(e) => e.stopPropagation()}>
+            <TapGuard className="share-actions">
                 <div className="share-actions__primary">
                     {!isOwner &&
-                        <Link className="btn btn--primary" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'share_slide_visitor' })}>
+                        <ButtonLink variant="primary" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'share_slide_visitor' })}>
                             {t.makeYourOwn}
-                        </Link>
+                        </ButtonLink>
                     }
                     {canNativeShare &&
-                        <button type="button" className={`btn ${isOwner ? 'btn--primary' : 'btn--secondary'}`} onClick={nativeShare}>
+                        <Button variant={isOwner ? 'primary' : 'secondary'} onClick={nativeShare}>
                             {t.share}
-                        </button>
+                        </Button>
                     }
-                    <button type="button" className={`btn ${canNativeShare || !isOwner ? 'btn--secondary' : 'btn--primary'}`} onClick={copyLink} aria-live="polite">
+                    <Button variant={canNativeShare || !isOwner ? 'secondary' : 'primary'} onClick={copyLink} aria-live="polite">
                         {copied ? t.linkCopied : t.copyLink}
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Buttons, not links: Analytics records link addresses, and these carry the player ID. */}
                 {isOwner && <div className="share-actions__networks">
                     {networks.map(n => (
-                        <button
+                        <Button
                             key={n.method}
-                            type="button"
-                            className="btn btn--secondary"
+                            variant="secondary"
                             onClick={() => { trackEvent('share', { method: n.method }); popup(n.url, n.h, n.w); }}
                         >
                             {n.label}
-                        </button>
+                        </Button>
                     ))}
                 </div>}
 
@@ -126,7 +126,7 @@ export default function TotalTimeBreakdown({ puuid, year, isOwner = true }: { pu
                         {t.friendLookup} <Link className="text-link" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'share_slide' })}>{t.lookThemUp}</Link>
                     </p>
                 }
-            </div>
+            </TapGuard>
         </StatCard>
     )
 }

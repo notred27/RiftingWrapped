@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useMemo, type CSSProperties, type MouseEvent } from 'react';
+import Button from '../ui/Button.tsx';
 import './ChampGrid.css';
 import { championId, useStatText } from '../../resources/statText.tsx';
 import type { ChampionCount } from '../../types/api.ts';
@@ -82,15 +83,16 @@ export default function ChampGrid({
 
 
       <div className="champion-grid-container">
-        <button
-          type="button"
-          className="btn btn--ghost btn--icon btn--sm champion-grid-nav"
+        <Button
+          variant="ghost"
+          icon="sm"
+          className="champion-grid-nav"
           onClick={(e) => scrollByPage(e, -1)}
           disabled={!canScrollLeft}
           aria-label={t.prevChamps}
         >
           ‹
-        </button>
+        </Button>
 
         <div className="champion-grid-scroll" ref={scrollRef} style={{ '--rows': ROWS } as CSSProperties}>
           <div className="champion-grid">
@@ -113,18 +115,20 @@ export default function ChampGrid({
           </div>
         </div>
 
-        <button
-          type="button"
-          className="btn btn--ghost btn--icon btn--sm champion-grid-nav"
+        <Button
+          variant="ghost"
+          icon="sm"
+          className="champion-grid-nav"
           onClick={(e) => scrollByPage(e, 1)}
           disabled={!canScrollRight}
           aria-label={t.moreChamps}
         >
           ›
-        </button>
+        </Button>
       </div>
 
 
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- only stops clicks from changing slide */}
 	  <label className="champion-grid-toggle" onClick={(e) => e.stopPropagation()}>
         <input
           type="checkbox"

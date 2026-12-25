@@ -1,3 +1,5 @@
+import Button from '../../components/ui/Button.tsx';
+import Toggle from '../../components/ui/Toggle.tsx';
 import './Leaderboards.css';
 
 import { useEffect, useState, type FormEvent } from 'react';
@@ -72,16 +74,16 @@ function useLeaderboards(period: Period) {
 
 export function PeriodToggle({ period, onChange }: { period: Period; onChange: (period: Period) => void }) {
     return (
-        <div className="lb-toggle" role="group" aria-label="Time period">
-            {PERIODS.map((p) => (
-                <button key={p.id} type="button" aria-pressed={period === p.id} onClick={() => {
-                    if (p.id !== period) trackEvent('period_change', { period: p.id });
-                    onChange(p.id);
-                }}>
-                    {p.label}
-                </button>
-            ))}
-        </div>
+        <Toggle
+            className="lb-period"
+            label="Time period"
+            options={PERIODS}
+            value={period}
+            onChange={(id) => {
+                if (id !== period) trackEvent('period_change', { period: id });
+                onChange(id);
+            }}
+        />
     );
 }
 
@@ -184,7 +186,7 @@ function FriendsBoards() {
                 <div>
                     <h2>Friends boards</h2>
                     {session
-                        ? <p>Signed in as <strong>{session.displayName}#{session.tag}</strong>. Boards you're on show up here. <button type="button" className="text-link lb-signout" onClick={clearSession}>Sign out</button></p>
+                        ? <p>Signed in as <strong>{session.displayName}#{session.tag}</strong>. Boards you're on show up here. <Button variant="bare" className="text-link lb-signout" onClick={clearSession}>Sign out</Button></p>
                         : <p>Rank yourself against your friends. Sign in with Riot to create a board, and the boards you join show up here.</p>}
                 </div>
                 {!session && riotSignInEnabled && <RiotSignInButton placement="leaderboards" options={{ returnTo: '/leaderboards' }} />}
@@ -201,9 +203,9 @@ function FriendsBoards() {
                         placeholder="Board name (optional)"
                         aria-label="Board name (optional)"
                     />
-                    <button type="submit" className="btn btn--primary btn--pill" disabled={creating}>
+                    <Button type="submit" variant="primary" pill disabled={creating}>
                         {creating ? 'Creating…' : 'Create a board'}
-                    </button>
+                    </Button>
                 </form>
             )}
             {(error || loadError) && <p className="lb-friends__error" role="alert">{error || loadError}</p>}

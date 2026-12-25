@@ -3,6 +3,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 
+import Button from '../../components/ui/Button.tsx';
+import Toggle from '../../components/ui/Toggle.tsx';
 import { fetchCached } from '../../resources/fetchCached.ts';
 import { trackEvent } from '../../resources/analytics.ts';
 import { isWrapReady } from '../../resources/playerStatus.ts';
@@ -196,10 +198,14 @@ export default function Home({ lang = 'en' }: { lang?: Lang }) {
                     <div className="hero-form-wrap">
 
                         <form onSubmit={fetchPlayer} className="searchForm">
-                            <div className="hero-mode" role="group" aria-label={t.modeLabel}>
-                                <button type="button" aria-pressed={mode === 'year'} onClick={() => setMode('year')}>{t.modeYear(WRAP_YEAR)}</button>
-                                <button type="button" aria-pressed={mode === 'week'} onClick={() => setMode('week')}>{t.modeWeek}</button>
-                            </div>
+                            <Toggle
+                                quiet
+                                className="hero-mode"
+                                label={t.modeLabel}
+                                options={[{ id: 'year', label: t.modeYear(WRAP_YEAR) }, { id: 'week', label: t.modeWeek }]}
+                                value={mode}
+                                onChange={setMode}
+                            />
                             <div className="hero-search-row">
                                 <span className="hero-search-box">
                                     {/* <span className="hero-search-corner hero-search-corner--tl" />
@@ -214,13 +220,13 @@ export default function Home({ lang = 'en' }: { lang?: Lang }) {
 
                             {/* Search and Riot sign-in side by side, under the Riot ID box. */}
                             <div className="hero-actions">
-                                <button type="submit" id="submitBtn" className="btn btn--primary btn--pill">
+                                <Button type="submit" id="submitBtn" variant="primary" pill>
                                     {/* Both labels are laid out so the button keeps the wider one's size; only the current one shows. */}
                                     <span className="submit-labels">
                                         <span className={mode === 'year' ? '' : 'is-hidden'}>{t.submitYear}</span>
                                         <span className={mode === 'week' ? '' : 'is-hidden'}>{t.submitWeek}</span>
                                     </span>
-                                </button>
+                                </Button>
                                 {riotSignInEnabled && (
                                     <>
                                         <span className="riot-signin-or">{t.riotOr}</span>

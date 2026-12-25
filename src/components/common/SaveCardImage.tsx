@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 
 import { toBlob } from "html-to-image";
 
+import Button from '../ui/Button.tsx';
+import TapGuard from '../ui/TapGuard.tsx';
+import { theme } from '../../resources/theme.ts';
 import { trackEvent } from "../../resources/analytics.ts";
 import { useStatText } from '../../resources/statText.tsx';
 
@@ -16,10 +19,9 @@ const TRANSPARENT_PIXEL =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 function renderCard(node: HTMLElement) {
-    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg-color").trim() || "#0a0e14";
     return toBlob(node, {
         pixelRatio: Math.max(2, window.devicePixelRatio || 1),
-        backgroundColor: bg,
+        backgroundColor: theme.bg,
         cacheBust: true,
         imagePlaceholder: TRANSPARENT_PIXEL,
     });
@@ -122,18 +124,16 @@ export default function SaveCardImage({ targetRef, username, year }: {
     };
 
     return (
-        // stopPropagation: taps here must not also trigger the slide deck's
-        // edge-tap navigation.
-        <div className="save-card-actions" onClick={(e) => e.stopPropagation()}>
+        <TapGuard className="save-card-actions">
             {canShareFiles &&
-                <button type="button" className="btn btn--primary" onClick={onShare} disabled={busy}>
+                <Button variant="primary" onClick={onShare} disabled={busy}>
                     {busy ? t.preparing : t.shareImage}
-                </button>
+                </Button>
             }
-            <button type="button" className={`btn ${canShareFiles ? "btn--secondary" : "btn--primary"}`} onClick={onDownload} disabled={busy}>
+            <Button variant={canShareFiles ? "secondary" : "primary"} onClick={onDownload} disabled={busy}>
                 {busy && !canShareFiles ? t.preparing : t.saveImage}
-            </button>
+            </Button>
             {error && <p className="save-card-error" role="alert">{error}</p>}
-        </div>
+        </TapGuard>
     );
 }

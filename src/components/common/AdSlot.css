@@ -16,7 +16,7 @@
     font-size: var(--fs-2xs);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    font-weight: 700;
+    font-weight: var(--weight-bold);
     color: var(--text-muted-color);
 }
 

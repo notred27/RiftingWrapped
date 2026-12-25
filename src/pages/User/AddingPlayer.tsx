@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
+import Button, { ButtonLink } from '../../components/ui/Button.tsx';
 import UserIntro from '../../components/slides/UserIntro.tsx';
 import UserIntroFallback from '../../components/slides/UserIntroFallback.tsx';
 import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
@@ -214,7 +215,7 @@ export default function AddingPlayer() {
                 {status === "failed" && <>
                     <p className="adding-player__title">{t.failedTitle}</p>
                     <p className="adding-player__note">{t.failedNote}</p>
-                    <Link className="btn btn--secondary" to="/">{t.backToSearch}</Link>
+                    <ButtonLink variant="secondary" to="/">{t.backToSearch}</ButtonLink>
                 </>}
             </div>
 
@@ -240,9 +241,9 @@ export default function AddingPlayer() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                             />
-                            <button type="submit" className="btn btn--primary" disabled={notify.state === "sending"}>
+                            <Button type="submit" variant="primary" disabled={notify.state === "sending"}>
                                 {notify.state === "sending" ? t.saving : t.emailMe}
-                            </button>
+                            </Button>
                         </form>
                     }
                     {notify.state === "error" && <p className="notify-form__error" role="alert">{notify.message}</p>}
@@ -252,9 +253,9 @@ export default function AddingPlayer() {
                         </p>
                     }
 
-                    <button type="button" className="btn btn--secondary" onClick={copyReturnLink}>
+                    <Button variant="secondary" onClick={copyReturnLink}>
                         {copied ? t.linkCopied : t.copyPageLink}
-                    </button>
+                    </Button>
                 </div>
             }
 
@@ -263,15 +264,15 @@ export default function AddingPlayer() {
                     <p className="adding-player__note">
                         {t.kofiNote}
                     </p>
-                    <a
-                        className="btn btn--secondary"
-                        href={KOFI_URL}
+                    <ButtonLink
+                        variant="secondary"
+                        to={KOFI_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackEvent('kofi_click', { placement: 'waiting' })}
                     >
                         {t.kofiButton}
-                    </a>
+                    </ButtonLink>
                 </div>
             }
         </div>

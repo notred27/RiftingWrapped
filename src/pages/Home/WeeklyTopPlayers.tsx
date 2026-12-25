@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { ButtonLink } from '../../components/ui/Button.tsx';
 import { trackEvent } from '../../resources/analytics.ts';
 import { fetchCached } from '../../resources/fetchCached.ts';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
@@ -60,9 +61,9 @@ export default function WeeklyTopPlayers() {
                 <p className="hero-lb__desc">
                     Want to rank against your friends? Sign in with Riot to create a friends board, then share the invite link.
                 </p>
-                <Link className="btn btn--secondary hero-lb__all" to="/leaderboards?period=week" onClick={() => trackEvent('top_players_see_all')}>
+                <ButtonLink variant="secondary" className="hero-lb__all" to="/leaderboards?period=week" onClick={() => trackEvent('top_players_see_all')}>
                     See all leaderboards
-                </Link>
+                </ButtonLink>
             </div>
         </aside>
     );

@@ -21,7 +21,7 @@ function createUserResource(puuid: string, year: Year, {
 	maxAttempts = 15,
 	timeoutMs = 70000
 } = {}) {
-	const promise = new Promise<Player>(async (resolve, reject) => {
+	const promise = (async (): Promise<Player> => {
 		const start = Date.now();
 		let attempts = 0;
 
@@ -35,36 +35,32 @@ function createUserResource(puuid: string, year: Year, {
 			return resp.json();
 		}
 
-		try {
-			while (true) {
-				attempts += 1;
+		while (true) {
+			attempts += 1;
 
-				if (Date.now() - start > timeoutMs || attempts > maxAttempts) {
-					return reject(new Error("Timeout waiting for user info to be populated."));
-				}
-
-				let user;
-				try {
-					user = await fetchUser();
-				} catch (err) {
-					if (err instanceof HttpError && err.status === 404) {
-						return reject(err);
-					}
-					await new Promise(res => setTimeout(res, intervalMs));
-					continue;
-				}
-
-				// Past "starting", a missing icon must not block the page.
-				if (user && (user.icon || user.status !== "starting")) {
-					return resolve(user);
-				}
-
-				await new Promise(res => setTimeout(res, intervalMs));
+			if (Date.now() - start > timeoutMs || attempts > maxAttempts) {
+				throw new Error("Timeout waiting for user info to be populated.");
 			}
-		} catch (err) {
-			return reject(err);
+
+			let user;
+			try {
+				user = await fetchUser();
+			} catch (err) {
+				if (err instanceof HttpError && err.status === 404) {
+					throw err;
+				}
+				await new Promise(res => setTimeout(res, intervalMs));
+				continue;
+			}
+
+			// Past "starting", a missing icon must not block the page.
+			if (user && (user.icon || user.status !== "starting")) {
+				return user;
+			}
+
+			await new Promise(res => setTimeout(res, intervalMs));
 		}
-	});
+	})();
 
 	return wrapPromise(promise);
 }

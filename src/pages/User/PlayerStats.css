@@ -6,16 +6,6 @@ main > .intro-fallback {
     justify-content: center;
 }
 
-#PositionBreakdownContainer {
-    width: 90vw;
-    height: 300px;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: 50px;
-}
-
 #homePageLink {
     background-color: var(--second-bg-color);
     cursor: pointer;
@@ -26,70 +16,6 @@ main > .intro-fallback {
     -webkit-transition: filter var(--duration-fast) linear;
     -ms-transition: filter var(--duration-fast) linear;
     transition: filter var(--duration-fast) linear;
-}
-
-@media (max-width: 768px) {
-    #PositionBreakdownContainer {
-        flex-direction: column;
-        gap: var(--space-4);
-        width: 95vw;
-        height: auto;
-    }
-}
-
-
-
-#DamageSectionContainer {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    min-width: 60vw;
-    gap: 50px;
-}
-
-@media (max-width: 768px) {
-    #DamageSectionContainer {
-        grid-template-columns: 1fr;
-        gap: var(--space-4);
-        min-width: auto;
-        width: 95vw;
-    }
-}
-
-
-#ChampHistogram {
-    width: 400px;
-    margin-left: 50px;
-    margin-top: var(--space-6);
-}
-
-@media (max-width: 768px) {
-    #ChampHistogram {
-        width: 90vw;
-        margin-left: 0;
-        margin-top: var(--space-5);
-    }
-}
-
-
-#SurrenderGrid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    column-gap: var(--space-5);
-    width: 80vw;
-    height: 60px;
-    justify-content: center;
-    align-items: center;
-}
-
-#SurrenderGrid h2 {
-    grid-row: 1;
-    font-weight: var(--weight-regular);
-    text-align: center;
-    height: 100px;
-    margin: 0px;
 }
 
 #ChampName {
@@ -151,55 +77,6 @@ main > .intro-fallback {
     text-align: center;
 }
 
-.chartContainer {
-    height: 300px;
-    width: 600px;
-    margin-right: 50px;
-}
-
-@media (max-width: 768px) {
-    .chartContainer {
-        width: 90vw;
-        height: auto;
-        margin-right: 0;
-    }
-}
-
-
-
-.tableEntry {
-    padding: var(--space-1) 0px var(--space-1) 0px;
-    display: grid;
-    grid-template-columns: 20% 20% 20% 20% 20%;
-    min-width: 600px;
-    justify-content: center;
-    align-items: center;
-}
-
-
-.tableEntry p {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    margin: var(--space-1) 0px var(--space-1) 0px;
-}
-
-.tableEntry span {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-}
-
-@media (max-width: 768px) {
-    .tableEntry {
-        grid-template-columns: 1fr 1fr;
-        min-width: auto;
-        gap: var(--space-1);
-    }
-}
-
 
 
 
@@ -214,49 +91,12 @@ main > .intro-fallback {
     }
 }
 
-
-
-
-
-
-@media (max-width: 600px) {
-    #SurrenderGrid h2 {
-        font-size: var(--fs-xs);
-        line-height: 1.3;
-    }
-
-
-
-    #SurrenderGrid+h2 {
-        font-size: var(--fs-xs);
-        line-height: 1.3;
-    }
-
-
-}
-
-
-
-.champSectionWrapper {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 50px;
-    flex-wrap: wrap;
-}
-
 .champText h1,
 .champText h2 {
     text-align: left;
 }
 
 @media (max-width: 800px) {
-    .champSectionWrapper {
-        flex-direction: column;
-        align-items: center;
-        gap: var(--space-5);
-    }
 
     .champText {
         text-align: center;
@@ -267,11 +107,6 @@ main > .intro-fallback {
 
     .champText h2 {
         font-size: var(--fs-sm);
-    }
-
-    #ChampHistogram {
-        width: 90vw;
-        margin-left: 0;
     }
 }
 
@@ -294,25 +129,6 @@ main > .intro-fallback {
     .sectionImageContainer {
         height: 150px;
     }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-.chartContainer,
-#ChampHistogram {
-    width: 90vw;
-    max-width: 500px;
-    height: auto;
 }
 
 
@@ -359,37 +175,15 @@ main > .intro-fallback {
     .verticalSpacing {
         text-align: left;
     }
-
-    .chartContainer {
-        width: 95vw;
-        margin: var(--space-5) auto;
-    }
-}
-
-
-.champTableGrid {
-    position: relative;
-    width: 50px;
-    margin-left: var(--space-5);
 }
 
 
 @media (max-width: 768px) {
-    .tableEntry {
-        flex-direction: column;
-        align-items: center;
-    }
 
     .table-entry-container {
         width: 300px;
         margin: 0 auto;
         ;
-    }
-
-    .champTableGrid {
-        order: 0;
-        margin-left: 50px;
-
     }
 
     .objectivesGrid {

@@ -69,7 +69,7 @@ export default function ObjectiveBubbleChart({ objectives, fill = false }: {
     // Same "highlight the top one" treatment as the bar charts.
     const topValue = d3.max(entries, d => d.value);
     const bubbleFill = (d: BubbleNode) => (d.data.value === topValue ? theme.accent : theme.surface2);
-    const stroke = (d: BubbleNode) => (d.data.value === topValue ? theme.accent : 'rgba(255, 255, 255, 0.16)');
+    const stroke = (d: BubbleNode) => (d.data.value === topValue ? theme.accent : theme.borderStrong);
 
     // Only the leaves are drawn, so the root needs none of a Bubble's fields.
     const tree = { children: entries } as Bubble & { children: Bubble[] };
@@ -112,7 +112,7 @@ export default function ObjectiveBubbleChart({ objectives, fill = false }: {
       .append('text')
       .attr('text-anchor', 'middle')
       .attr('dy', '-0.3em')
-      .attr('fill', d => (d.data.value === topValue ? 'rgba(255, 255, 255, 0.85)' : theme.textMuted))
+      .attr('fill', d => (d.data.value === topValue ? theme.text : theme.textMuted))
       .style('font-family', theme.fontBody)
       .style('font-size', d => `${Math.max(d.r >= NAME_FULL_R ? 10 : 9, Math.min(14, d.r / 3.2))}px`)
       .style('font-weight', 500)

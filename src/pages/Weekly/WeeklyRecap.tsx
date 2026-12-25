@@ -1,8 +1,9 @@
+import Button, { ButtonLink } from '../../components/ui/Button.tsx';
 import './WeeklyRecap.css';
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 import CoverageNote from '../../components/common/CoverageNote.tsx';
 import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
@@ -141,12 +142,12 @@ function WeeklyContent({ puuid, weeksAgo, setWeek, isOwner }: { puuid: string; w
 			</header>
 
 			<nav className="wk-nav" aria-label={t.chooseWeek}>
-				<button className="btn btn--secondary btn--icon" onClick={() => setWeek(weeksAgo + 1)} disabled={weeksAgo >= MAX_WEEKS_AGO} aria-label={t.prevWeek}>‹</button>
+				<Button variant="secondary" icon onClick={() => setWeek(weeksAgo + 1)} disabled={weeksAgo >= MAX_WEEKS_AGO} aria-label={t.prevWeek}>‹</Button>
 				<div className="wk-nav__label">
 					<span className="wk-nav__range">{recap ? weekLabel(recap.weekStart, recap.weekEnd, t) : '…'}</span>
 					<span className="wk-nav__sub">{weeksAgo === 0 ? t.thisWeekSoFar : weeksAgo === 1 ? t.lastWeek : t.weeksAgo(weeksAgo)}</span>
 				</div>
-				<button className="btn btn--secondary btn--icon" onClick={() => setWeek(weeksAgo - 1)} disabled={weeksAgo === 0} aria-label={t.nextWeek}>›</button>
+				<Button variant="secondary" icon onClick={() => setWeek(weeksAgo - 1)} disabled={weeksAgo === 0} aria-label={t.nextWeek}>›</Button>
 			</nav>
 
 			{Boolean(error) && <p className="wk-error">{t.weekLoadError}</p>}
@@ -228,8 +229,8 @@ function WeekBody({ recap, since, version, puuid, isOwner, matchCap }: {
 
 			<div className="btn-row wk-cta">
 				{isOwner && w.games > 0 && <ShareWeekButton puuid={puuid} recap={recap} />}
-				<Link className={`btn ${isOwner && w.games > 0 ? 'btn--secondary' : 'btn--primary'}`} to={`/player/${puuid}?year=${recap.year}`}>{t.seeFullWrapped(recap.year)}</Link>
-				{!isOwner && <Link className="btn btn--secondary" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'weekly' })}>{t.makeYourOwn}</Link>}
+				<ButtonLink variant={isOwner && w.games > 0 ? 'secondary' : 'primary'} to={`/player/${puuid}?year=${recap.year}`}>{t.seeFullWrapped(recap.year)}</ButtonLink>
+				{!isOwner && <ButtonLink variant="secondary" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'weekly' })}>{t.makeYourOwn}</ButtonLink>}
 			</div>
 			{recap.isCurrentWeek && <p className="wk-footnote">{t.weekFootnote}</p>}
 		</>
@@ -263,9 +264,9 @@ function ShareWeekButton({ puuid, recap }: { puuid: string; recap: Recap }) {
 	};
 
 	return (
-		<button type="button" className="btn btn--primary" onClick={share} aria-live="polite">
+		<Button variant="primary" onClick={share} aria-live="polite">
 			{copied ? t.linkCopied : t.shareWeek}
-		</button>
+		</Button>
 	);
 }
 

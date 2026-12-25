@@ -700,7 +700,7 @@
 .weekly-cta__text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-hair);
     font-size: var(--fs-xs);
     line-height: 1.3;
 }

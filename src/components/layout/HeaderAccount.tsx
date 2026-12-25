@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
+import Button from '../ui/Button.tsx';
 import RiotSignInButton from '../common/RiotSignInButton.tsx';
 import { trackEvent } from '../../resources/analytics.ts';
 import { riotSignInEnabled } from '../../resources/riotSignIn.ts';
@@ -49,8 +50,8 @@ export default function HeaderAccount({ t, lang }: { t: ChromeText; lang: Lang }
     const puuid = encodeURIComponent(session.puuid);
     return (
         <div className="header-account" ref={ref}>
-            <button
-                type="button"
+            <Button
+                variant="bare"
                 className="header-account__button"
                 aria-haspopup="menu"
                 aria-expanded={open}
@@ -61,15 +62,15 @@ export default function HeaderAccount({ t, lang }: { t: ChromeText; lang: Lang }
                     ? <img className="header-account__icon" src={session.icon} alt="" />
                     : <span className="header-account__icon header-account__icon--letter" aria-hidden="true">{session.displayName?.[0] ?? '?'}</span>}
                 <span className="header-account__name">{session.displayName}</span>
-            </button>
+            </Button>
             {open && (
                 <div className="header-account__menu" role="menu">
                     <p className="header-account__who">{session.displayName}<span>#{session.tag}</span></p>
                     <Link role="menuitem" to={`/player/${puuid}?year=${WRAP_YEAR}`}>{t.myWrapped}</Link>
                     <Link role="menuitem" to={`/player/${puuid}/week`}>{t.thisWeek}</Link>
                     <Link role="menuitem" to="/leaderboards">{t.myBoards}</Link>
-                    <button
-                        type="button"
+                    <Button
+                        variant="bare"
                         role="menuitem"
                         onClick={() => {
                             trackEvent('sign_out', { placement: 'header' });
@@ -78,7 +79,7 @@ export default function HeaderAccount({ t, lang }: { t: ChromeText; lang: Lang }
                         }}
                     >
                         {t.signOut}
-                    </button>
+                    </Button>
                 </div>
             )}
         </div>

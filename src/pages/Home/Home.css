@@ -47,13 +47,17 @@ body,
     font-weight: var(--weight-black);
 }
 
+.heroContainer,
+.home-lb-section {
+    --hero-pad-y: clamp(var(--space-7), 8vh, 120px);
+    --hero-pad-x: clamp(var(--space-4), 5vw, 80px);
+}
+
 .heroContainer {
     position: relative;
     width: 100%;
-    background: linear-gradient(120deg, var(--bg-color) 0%, #000 100%);
+    background: var(--bg-color);
     color: var(--text-color);
-    --hero-pad-y: clamp(var(--space-7), 8vh, 120px);
-    --hero-pad-x: clamp(var(--space-4), 5vw, 80px);
     padding: var(--hero-pad-y) var(--hero-pad-x);
     display: flex;
     justify-content: center;
@@ -69,8 +73,8 @@ body,
     inset: 0;
     background: linear-gradient(
         105deg,
-        rgba(13, 19, 23, 0.75) 0%,
-        rgba(13, 19, 23, 0.2) 100%
+        color-mix(in srgb, var(--bg-color) 75%, transparent) 0%,
+        color-mix(in srgb, var(--bg-color) 20%, transparent) 100%
     );
     pointer-events: none;
     z-index: 0;
@@ -318,7 +322,7 @@ body,
     z-index: var(--z-raised);
     width: 100%;
     /* A clear break from the hero, so the join line heads the cards, not the search. */
-    margin-top: clamp(var(--space-7), 10vh, 5rem);
+    margin-top: clamp(var(--space-7), 10vh, var(--space-8));
 }
 
 .marquee-frame {
@@ -368,7 +372,7 @@ body,
 }
 
 .hero-actions #submitBtn,
-.hero-actions .riot-signin-btn {
+.hero-actions .btn--riot {
     align-self: stretch;
 }
 
@@ -455,7 +459,6 @@ iframe {
 }
 
 .full-viewport,
-.some-100vw-element,
 .heroContainer,
 .heroText,
 .scrollContainer {
@@ -463,10 +466,8 @@ iframe {
     max-width: 100%;
 }
 
-#nameInput,
-.share-card,
-.sharePreviewCard {
-    min-width: 0 !important;
+#nameInput {
+    min-width: 0;
     width: 100%;
 }
 
@@ -572,7 +573,7 @@ iframe {
 
     /* Two equal buttons sharing the row; the submit button alone still fills it. */
     .hero-actions #submitBtn,
-    .hero-actions .riot-signin-btn {
+    .hero-actions .btn--riot {
         flex: 1 1 0;
         min-width: 0;
         min-height: 48px;
@@ -634,44 +635,10 @@ iframe {
 
 .heroText { flex: 999 1 480px; min-width: 0; }
 
-/* Year / week switch above the search; the submit button's label follows it. */
-.hero-mode {
-    display: flex;
-    width: fit-content;
-    padding: 3px;
-    gap: 2px;
-    background: var(--second-bg-color);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-pill);
-}
-/* Compact on purpose: it's a setting for the search, not a second call to action. */
-.hero-mode button {
-    min-height: 32px;
-    padding: 0 var(--space-4);
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: transparent;
-    color: var(--text-muted-color);
-    font: inherit;
-    font-size: var(--fs-xs);
-    font-weight: var(--weight-semibold);
-    cursor: pointer;
-    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
-}
 /* Submit button labels stacked in one cell: the button sizes to the wider one. */
 .submit-labels { display: grid; }
 .submit-labels > span { grid-area: 1 / 1; }
 .submit-labels > .is-hidden { visibility: hidden; }   /* also hides it from screen readers */
-
-.hero-mode button[aria-pressed="true"] {
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
-    color: var(--text-color);
-}
-.hero-mode button:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 2px;
-}
 
 /* Two columns: intro on top left, friends line and button bottom left, the list
    spanning the right. Phones stack it as intro, list, footer (see the 768px query). */
@@ -752,7 +719,7 @@ iframe {
     font-size: var(--fs-sm);
     font-weight: var(--weight-semibold);
 }
-.hero-lb__tag { margin-left: 2px; color: var(--text-muted-color); font-weight: var(--weight-regular); }
+.hero-lb__tag { margin-left: var(--space-hair); color: var(--text-muted-color); font-weight: var(--weight-regular); }
 .hero-lb__value { font-weight: var(--weight-semibold); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .hero-lb__all { width: 100%; }
 
@@ -760,15 +727,15 @@ iframe {
 .home-lb-section {
     display: flex;
     justify-content: center;
-    padding: 0 clamp(var(--space-4), 5vw, 80px) clamp(var(--space-7), 8vh, 120px);
+    padding: 0 var(--hero-pad-x) var(--hero-pad-y);
 }
 .home-lb-section:empty { display: none; }   /* the panel hides itself when the request fails */
 
 @media (max-width: 768px) {
     .hero-main { justify-content: center; }
-    .hero-mode { margin: 0 auto; }
+    .hero-mode.toggle { margin: 0 auto; }
     /* Still a comfortable thumb target on touch screens. */
-    .hero-mode button { min-height: 40px; padding: 0 var(--space-4); white-space: nowrap; }
+    .hero-mode.toggle button { min-height: 40px; white-space: nowrap; }
     .marquee-section { margin-top: var(--space-7); }
     .hero-lb {
         max-width: 480px;
@@ -792,7 +759,7 @@ iframe {
     .heroText p { font-size: var(--fs-sm); }
     .hero-search-box { height: 48px; }
     .hero-lb { padding: var(--space-4); gap: var(--space-2); }
-    .hero-lb__row { padding: 6px var(--space-2); }
+    .hero-lb__row { padding: var(--space-1) var(--space-2); }
     .marquee-section { margin-top: var(--space-7); }
     .home-lb-section { padding-top: var(--space-5); }   /* adds to the hero's shrunk bottom padding for ~48px above the board */
     .marqueeContainer {

@@ -89,7 +89,8 @@ You need Node 24, Python 3.12, a MongoDB database and a [Riot API key](https://d
 npm install
 npm start          # Vite dev server on http://localhost:3000
 npm test           # Vitest
-npm run typecheck  # TypeScript (src/ is moving from JS to TS; only .ts and .tsx files are checked)
+npm run typecheck  # TypeScript
+npm run lint       # Oxlint (code) and Stylelint (CSS must use the tokens in index.html)
 npm run build      # bakes in the player count, builds to build/, then pre-renders the public pages
 ```
 

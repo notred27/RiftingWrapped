@@ -62,7 +62,7 @@ export default function RiotCallback() {
 
     const t = HOME_TEXT[lang];
     return (
-        <div className="policyContainer" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
+        <div className="policyContainer" style={{ textAlign: 'center', padding: 'var(--space-8) var(--space-4)' }}>
             <Helmet>
                 <html lang={LOCALES[lang].hreflang} />
                 <title>{t.riotSignIn} | Rifting Wrapped</title>

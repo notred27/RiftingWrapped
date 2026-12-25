@@ -1,3 +1,4 @@
+import Button from '../components/ui/Button.tsx';
 import { useEffect, useReducer } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -143,7 +144,7 @@ export function LanguageLinks({ current, page = '', label = 'Language', inPlace 
                 const { name, hreflang } = LOCALES[l];
                 if (l === current) return <span key={l} aria-current="page">{name}</span>;
                 if (inPlace) {
-                    return <button key={l} type="button" className="lang-links__pick" lang={hreflang} onClick={() => rememberLang(l)}>{name}</button>;
+                    return <Button variant="bare" key={l} className="lang-links__pick" lang={hreflang} onClick={() => rememberLang(l)}>{name}</Button>;
                 }
                 return <Link key={l} to={localePath(l, page)} hrefLang={hreflang} lang={hreflang}>{name}</Link>;
             })}

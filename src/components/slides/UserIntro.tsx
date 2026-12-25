@@ -1,6 +1,8 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
 
+import Button from '../ui/Button.tsx';
+import TapGuard from '../ui/TapGuard.tsx';
 import { useStatsResources } from "./../../resources/UserResourceContext.tsx";
 import { trackEvent } from "../../resources/analytics.ts";
 import './styles.css'
@@ -39,24 +41,23 @@ export default function UserIntro({ year, waiting = false, visitor = false }: { 
                 </p>
 
                 {/* A mouse can't swipe, so it gets a button. */}
-                <button type="button" className="intro-swipe-cue" onClick={(e) => { e.stopPropagation(); next?.(); }}>
+                <Button variant="bare" className="intro-swipe-cue" onClick={(e) => { e.stopPropagation(); next?.(); }}>
                     <span className="intro-swipe-cue__touch">{t.swipe}</span>
                     <span className="intro-swipe-cue__mouse">{t.clickNext}</span>
                     <span className="intro-swipe-cue__chevron" aria-hidden="true">›</span>
-                </button>
+                </Button>
 
-                {/* stopPropagation: keeps taps from changing slide */}
                 {visitor
-                    ? <div className="intro-visitor-cta" onClick={(e) => e.stopPropagation()}>
+                    ? <TapGuard className="intro-visitor-cta">
                         <Link className="intro-link" to="/" onClick={() => trackEvent('viral_cta_click', { from: 'intro_slide' })}>
                             {t.makeYourOwnLink}
                         </Link>
-                    </div>
-                    : <div className="intro-visitor-cta" onClick={(e) => e.stopPropagation()}>
+                    </TapGuard>
+                    : <TapGuard className="intro-visitor-cta">
                         <Link className="intro-link" to={`/player/${userInfo.puuid}/week`} onClick={() => trackEvent('weekly_cta_click', { from: 'intro_slide' })}>
                             {t.seeYourWeekLink}
                         </Link>
-                    </div>
+                    </TapGuard>
                 }
             </>}
         </StatCard>

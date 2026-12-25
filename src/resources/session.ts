@@ -50,7 +50,7 @@ export async function authFetch(path: string, options: RequestInit & { headers?:
     const res = await fetch(`${import.meta.env.REACT_APP_API_ENDPOINT}${path}`, {
         ...options,
         headers: {
-            ...(options.headers || {}),
+            ...options.headers,
             ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
         },
     });

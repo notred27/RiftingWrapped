@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
 
+import { ButtonLink } from '../../components/ui/Button.tsx';
+import Toggle from '../../components/ui/Toggle.tsx';
 import { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import { ROLE_ORDER, type RoleLabel } from '../../resources/roles.ts';
 import stats from './leagueStats.json';
@@ -57,11 +58,7 @@ function ByRole({ label, children }: { label: string; children: (role: Role) => 
     const [role, setRole] = useState<Role>('All');
     return (
         <>
-            <div className="lb-toggle ls-roles" role="group" aria-label={label}>
-                {ROLES.map((r) => (
-                    <button key={r} type="button" aria-pressed={r === role} onClick={() => setRole(r)}>{r}</button>
-                ))}
-            </div>
+            <Toggle className="ls-roles" label={label} options={ROLES.map((r) => ({ id: r, label: r }))} value={role} onChange={setRole} />
             {ROLES.map((r) => <div key={r} hidden={r !== role}>{children(r)}</div>)}
         </>
     );
@@ -195,7 +192,7 @@ export default function LeagueStats() {
                         everyone who plays League. Game length and surrenders cover normal draft and ranked, since Swiftplay games are shorter. The
                         tilt chart uses 1,011 players with at least 50 ranked games; a session ends after an hour's break.
                     </p>
-                    <p className="ls-cta"><Link className="btn btn--primary" to="/">See your own year</Link></p>
+                    <p className="ls-cta"><ButtonLink variant="primary" to="/">See your own year</ButtonLink></p>
                 </section>
             </div>
         </>

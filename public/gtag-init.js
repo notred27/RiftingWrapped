@@ -17,7 +17,7 @@ gtag('consent', 'default', Object.assign({ analytics_storage: 'granted' }, NO_AD
 try {
     var choice = localStorage.getItem('rw-consent');
     if (choice === 'granted' || choice === 'denied') gtag('consent', 'update', { analytics_storage: choice });
-} catch (e) { /* storage blocked: keep the regional default */ }
+} catch { /* storage blocked: keep the regional default */ }
 
 // Player IDs and friends-board codes never go to Analytics. Left alone, gtag
 // reads the address, tab title (which names the player) and referrer for every

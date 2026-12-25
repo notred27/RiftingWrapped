@@ -9,7 +9,7 @@
 /* In the slide deck it sits just under the progress bar, and slides leave room
    for it (two lines on a phone) so tall ones don't scroll under it. */
 .slide-deck__note ~ .slide-track .slide {
-    padding-top: 68px;
+    padding-top: calc(var(--space-8) + var(--space-1));
 }
 
 .slide-deck__note {

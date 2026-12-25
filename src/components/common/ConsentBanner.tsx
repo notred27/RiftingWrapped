@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import Button from '../ui/Button.tsx';
 import { likelyEU, onOpenConsentSettings, setConsent, storedConsent, type Consent } from '../../resources/consent.ts';
 import './ConsentBanner.css';
 
@@ -20,14 +21,14 @@ export default function ConsentBanner() {
 	};
 
 	return (
-		<section className="consent" role="region" aria-label="Cookie consent">
+		<section className="consent" aria-label="Cookie consent">
 			<p className="consent__text">
 				We use Google Analytics cookies to see how people use Rifting Wrapped. They stay off
 				unless you accept. <Link to="/privacy">Privacy policy</Link>
 			</p>
 			<div className="consent__actions">
-				<button type="button" className="btn btn--secondary" onClick={() => choose('denied')}>Reject</button>
-				<button type="button" className="btn btn--secondary" onClick={() => choose('granted')}>Accept</button>
+				<Button variant="secondary" onClick={() => choose('denied')}>Reject</Button>
+				<Button variant="secondary" onClick={() => choose('granted')}>Accept</Button>
 			</div>
 		</section>
 	);

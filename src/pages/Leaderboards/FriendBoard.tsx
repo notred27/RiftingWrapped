@@ -1,3 +1,4 @@
+import Button from '../../components/ui/Button.tsx';
 import './Leaderboards.css';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -51,9 +52,9 @@ function InviteLink({ id }: { id: string }) {
     return (
         <div className="bd-invite">
             <span className="bd-invite__url">{url}</span>
-            <button type="button" className="btn btn--secondary btn--pill" onClick={copy}>
+            <Button variant="secondary" pill onClick={copy}>
                 {copied ? 'Copied!' : 'Copy invite link'}
-            </button>
+            </Button>
         </div>
     );
 }
@@ -84,9 +85,9 @@ function JoinBoard({ id, session, fromInvite, onChange }: { id: string; session:
             <h2>Join this board</h2>
             {session ? (
                 <div className="bd-join__row">
-                    <button type="button" className="btn btn--primary btn--pill" onClick={join} disabled={busy}>
+                    <Button variant="primary" pill onClick={join} disabled={busy}>
                         {busy ? 'Joining…' : `Join as ${session.displayName}#${session.tag}`}
-                    </button>
+                    </Button>
                 </div>
             ) : (
                 <>
@@ -143,10 +144,11 @@ function BoardName({ board, isOwner, onChange }: { board: FriendBoardData; isOwn
                     maxLength={BOARD_NAME_MAX}
                     placeholder="Board name (leave blank for none)"
                     aria-label="Board name"
+                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- it opens from the Rename button, so focus belongs here
                     autoFocus
                 />
-                <button type="submit" className="btn btn--primary btn--pill" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
-                <button type="button" className="btn btn--ghost btn--pill" onClick={() => { setEditing(false); setMessage(null); }}>Cancel</button>
+                <Button type="submit" variant="primary" pill disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
+                <Button variant="ghost" pill onClick={() => { setEditing(false); setMessage(null); }}>Cancel</Button>
                 {message && <p className="bd-join__message" role="alert">{message}</p>}
             </form>
         );
@@ -156,9 +158,9 @@ function BoardName({ board, isOwner, onChange }: { board: FriendBoardData; isOwn
         <h1>
             {board.name || 'Friends board'}
             {isOwner && (
-                <button type="button" className="text-link lb-signout bd-rename__open" onClick={() => { setValue(board.name || ''); setEditing(true); }}>
+                <Button variant="bare" className="text-link lb-signout bd-rename__open" onClick={() => { setValue(board.name || ''); setEditing(true); }}>
                     {board.name ? 'Rename' : 'Name this board'}
-                </button>
+                </Button>
             )}
         </h1>
     );
@@ -176,7 +178,7 @@ function LeaveBoard({ id, onChange }: { id: string; onChange: () => void }) {
             onChange();
         }
     }
-    return <button type="button" className="text-link lb-signout" onClick={leave} disabled={busy}>Leave board</button>;
+    return <Button variant="bare" className="text-link lb-signout" onClick={leave} disabled={busy}>Leave board</Button>;
 }
 
 export default function FriendBoard() {

@@ -1,25 +1,29 @@
 /* Pinned bottom right; the cookie banner (z-index 1000) sits over it where they overlap. */
 .kofi-badge {
+    /* Ko-fi's own colors. */
+    --kofi-ink: #323842;
+    --kofi-hover: #eef0f3;
+    --kofi-heart: #ff5e5b;
     position: fixed;
     right: var(--space-4);
     bottom: var(--space-4);
-    z-index: 900;
+    z-index: var(--z-floating);
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     min-height: 44px;
     padding: 0 var(--space-4);
-    border-radius: 999px;
-    background: #fff;
-    color: #323842;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--kofi-ink);
+    box-shadow: var(--shadow-raised);
     font-size: var(--fs-sm);
-    font-weight: 700;
+    font-weight: var(--weight-bold);
     line-height: 1;
     text-decoration: none;
 }
 
-.kofi-badge:hover { background: #eef0f3; color: #323842; }
+.kofi-badge:hover { background: var(--kofi-hover); color: var(--kofi-ink); }
 .kofi-badge:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; }
 
 .kofi-badge__cup {
@@ -32,7 +36,7 @@
 }
 
 .kofi-badge__heart {
-    fill: #ff5e5b;
+    fill: var(--kofi-heart);
     stroke: none;
 }
 
@@ -58,4 +62,4 @@
 }
 
 /* Room under the footer so the badge never covers its last lines. */
-body:has(.kofi-badge) .site-footer { padding-bottom: calc(44px + 2 * var(--space-4)); }
+body:has(.kofi-badge) .site-footer { padding-bottom: calc(var(--space-7) + 2 * var(--space-4)); }

@@ -1,7 +1,7 @@
 .ls-page {
     max-width: calc(840px + 2 * var(--space-4));
     margin: 0 auto;
-    padding: clamp(var(--space-6), 6vh, 64px) var(--space-4) clamp(var(--space-7), 10vh, 96px);
+    padding: clamp(var(--space-6), 6vh, var(--space-8)) var(--space-4) clamp(var(--space-7), 10vh, var(--space-9));
     color: var(--text-color);
     text-align: left;
 }
@@ -38,9 +38,9 @@
 .ls-note { max-width: 75ch; margin: var(--space-3) 0 0; color: var(--text-muted-color); font-size: var(--fs-xs); line-height: 1.6; }
 .ls-cta { margin: var(--space-5) 0 0; }
 
-.lb-toggle.ls-roles { flex-wrap: wrap; margin: 0 0 var(--space-4); border-radius: var(--radius-xl); }
+.toggle.ls-roles { flex-wrap: wrap; margin: 0 0 var(--space-4); border-radius: var(--radius-xl); }
 @media (max-width: 480px) {
-    .lb-toggle.ls-roles button { padding-inline: var(--space-2); font-size: var(--fs-xs); }
+    .toggle.ls-roles button { padding-inline: var(--space-2); font-size: var(--fs-xs); }
 }
 
 .ls-pair {

@@ -60,7 +60,7 @@
   opacity: 0.2;
 }
 
-/* Looks come from .btn .btn--ghost .btn--icon .btn--sm (a 28px circle with a
+/* Looks come from <Button variant="ghost" icon="sm"> (a 28px circle with a
    44px hit area: no room for a bigger button beside the grid on phones). */
 .champion-grid-nav {
   flex-shrink: 0;

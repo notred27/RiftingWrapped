@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, type KeyboardEvent } from "react";
 
 import type { PlayerSearchResult } from "../../types/api.ts";
+import RegionSelect from "./RegionSelect.tsx";
+import "./UserSearchBar.css";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_LIMIT = 5;
@@ -82,19 +84,10 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
 
     function renderRow(user: PlayerSearchResult) {
         return (
-            <div style={{ color: "var(--text-color)", display: "flex", flexDirection: "row", justifyContent: "flex-start", alignItems: "center" }}>
-                <img alt="user-icon" src={user.icon ?? undefined} style={{ width: "25px", height: "25px", borderRadius: "4px", marginRight: "var(--space-1)" }} />
+            <div className="player-suggest__row">
+                <img alt="" src={user.icon ?? undefined} />
                 <span>{user.displayName}#{user.tag ?? ""}</span>
-                <span style={{
-                    border: "1px solid rgba(255, 255, 255, 0.15)",
-                    color: "var(--text-muted-color)",
-                    marginLeft: "var(--space-2)",
-                    padding: "var(--space-1) var(--space-1)",
-                    borderRadius: "3px",
-                    fontSize: "var(--fs-2xs)",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.05em",
-                }}>{user.region ?? ""}</span>
+                <span className="player-suggest__region">{user.region ?? ""}</span>
             </div>
         );
     }
@@ -106,7 +99,7 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
     return (
         <>
 
-          <div ref={containerRef} style={{ width:"100%", padding:"0px" }}>
+          <div ref={containerRef} className="player-suggest">
                 <input
                     ref={inputRef}
                     id="nameInput"
@@ -134,36 +127,19 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
                         <ul
                             id="player-listbox"
                             role="listbox"
-                            style={{
-                                position: "absolute",
-                                top: "calc(100% + 6px)",
-                                left: 0,
-                                right:0,
-                                maxHeight: 260,
-                                overflowY: "auto",
-                                border: "1px solid var(--border-subtle)",
-                                borderRadius: "var(--radius-lg)",
-                                background: "var(--second-bg-color)",
-                                margin: 0,
-                                padding: 0,
-                                listStyle: "none",
-                                zIndex: 1000,
-                            }}
+                            className="player-suggest__list"
                         >
                             {results.map((user, i) => (
+                                // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- arrow keys and Enter are handled on the input
                                 <li
                                     key={`${user.displayName}#${user.tag}-${user.region}`}
                                     id={`player-option-${i}`}
-                                    className="dropdownItem"
+                                    className="player-suggest__item"
                                     role="option"
                                     aria-selected={highlightIndex === i}
                                     onMouseDown={(e) => e.preventDefault()}
                                     onClick={() => selectUser(user)}
                                     onMouseEnter={() => setHighlightIndex(i)}
-                                    style={{
-                                        padding: "var(--space-2) var(--space-3)",
-                                        cursor: "pointer",
-                                    }}
                                 >
                                     {renderRow(user)}
                                 </li>
@@ -172,26 +148,7 @@ export default function UserSearchBar({ placeholder = "Game Name#Tag", defaultRe
                 )}
             </div>
 
-            <span className="region-picker">
-                <svg className="region-picker__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                <select defaultValue={defaultRegion} aria-label="Region" id="regionSelect">
-                    <option value="BR1">BR</option>
-                    <option value="EUN1">EUNE</option>
-                    <option value="EUW1">EUW</option>
-                    <option value="JP1">JP</option>
-                    <option value="KR">KR</option>
-                    <option value="LA1">LAN</option>
-                    <option value="LA2">LAS</option>
-                    <option value="ME1">ME</option>
-                    <option value="NA1">NA</option>
-                    <option value="OC1">OCE</option>
-                    <option value="RU">RU</option>
-                    <option value="SG2">SEA</option>
-                    <option value="TR1">TR</option>
-                    <option value="TW2">TW</option>
-                    <option value="VN2">VN</option>
-                </select>
-            </span>
+            <RegionSelect defaultRegion={defaultRegion} />
 
           
         </>

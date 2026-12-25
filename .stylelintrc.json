@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "block-no-empty": true,
+    "color-no-invalid-hex": true,
+    "declaration-block-no-duplicate-properties": [true, { "ignore": ["consecutive-duplicates-with-different-values"] }],
+    "declaration-no-important": true,
+    "property-no-unknown": true,
+    "unit-no-unknown": true,
+    "declaration-property-value-disallowed-list": [
+      {
+        "/^(?!--|(-webkit-)?mask)/": ["/#[0-9a-f]{3,8}\\b/i", "/\\b(rgb|hsl)a?\\(/i", "/(?<!-)\\b(white|black|gr[ae]y|red|green|blue)\\b/i"],
+        "/^(margin|padding|gap|row-gap|column-gap)/": ["/(^|[\\s(])-?[\\d.]*[1-9][\\d.]*(px|rem|em)\\b/"],
+        "/^(font|font-size)$/": ["/^[\\d.]+(px|rem|em|pt)/"],
+        "font-weight": ["/^\\d+$/"],
+        "/radius$/": ["/[1-9]\\d*(px|rem)/", "50%"],
+        "z-index": ["/^\\d{2,}$/"]
+      },
+      { "message": "Use a token from :root in index.html, such as var(--space-4)." }
+    ]
+  },
+  "reportNeedlessDisables": true,
+  "reportDescriptionlessDisables": true
+}

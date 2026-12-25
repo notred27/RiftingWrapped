@@ -48,8 +48,8 @@
 
 .wk-header__text { min-width: 0; }
 
-.wk-subtitle {
-    margin-top: var(--space-1) !important;
+.wk-page .wk-subtitle {
+    margin-top: var(--space-1);
     font-size: var(--fs-xs);
     color: var(--text-muted-color);
 }
@@ -127,8 +127,8 @@
 
 .wk-hero--empty .wk-hero__title { color: var(--text-color); font-size: var(--fs-display-sm); }
 
-.wk-hero__sub {
-    margin-top: var(--space-2) !important;
+.wk-page .wk-hero__sub {
+    margin-top: var(--space-2);
     color: var(--text-muted-color);
     font-size: var(--fs-sm);
 }
@@ -199,7 +199,7 @@
     width: 100%;
     max-width: 40px;
     min-height: 3px;
-    border-radius: var(--radius-sm) var(--radius-sm) 2px 2px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
     background: var(--chart-muted);
 }
 

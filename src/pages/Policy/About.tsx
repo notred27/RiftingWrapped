@@ -34,7 +34,7 @@ export default function About() {
                     <article className="policySection">
                         <h2>About me</h2>
                         {/* A copy of the GitHub avatar, so visitors' browsers don't have to contact GitHub. */}
-                        <img className="policyAvatar" src="/about-avatar.jpg" alt="notred27's profile picture" width="96" height="96" />
+                        <img className="policyAvatar" src="/about-avatar.jpg" alt="notred27" width="96" height="96" />
                         <p>
                             Hi, I'm <External href={GITHUB_URL}>notred27</External>. I'm a software engineer with a
                             background in full-stack development and applied machine learning.

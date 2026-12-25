@@ -45,7 +45,7 @@
 
 .btn--primary {
     background: var(--accent-color);
-    color: #fff;
+    color: var(--white);
 }
 
 .btn--primary:hover:not(:disabled) {
@@ -112,6 +112,14 @@
     cursor: default;
 }
 
+/* A button with no look of its own. Zero specificity, so any class can style it. */
+:where(.btn-bare) {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
 .btn-row {
     display: flex;
     flex-wrap: wrap;
@@ -130,22 +138,22 @@
 
 .lang-links [aria-current] {
     color: var(--text-color);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
 }
 
-/* "Sign in with Riot" (components/common/RiotSignInButton.tsx): Riot red (#D1363A, from riotgames.com) with the white fist mark. */
-.riot-signin-btn {
+/* "Sign in with Riot" (components/common/RiotSignInButton.tsx): Riot red with the white fist mark. */
+.btn--riot {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    background: #d1363a;
-    border: 1px solid #d1363a;
-    color: #fff;
+    background: var(--riot-red);
+    border: 1px solid var(--riot-red);
+    color: var(--white);
 }
 
-.riot-signin-btn:hover:not(:disabled) {
-    background: #b52d31;
-    border-color: #b52d31;
+.btn--riot:hover:not(:disabled) {
+    background: var(--riot-red-hover);
+    border-color: var(--riot-red-hover);
 }
 
 .riot-signin-icon {
@@ -154,18 +162,17 @@
     flex-shrink: 0;
 }
 
-/* Pick-one button group: leaderboard period, stats page role. */
-.lb-toggle {
+/* components/ui/Toggle.tsx */
+.toggle {
     display: flex;
     width: fit-content;
-    margin: var(--space-5) auto;
     padding: var(--space-1);
     gap: var(--space-1);
     background: var(--second-bg-color);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-pill);
 }
-.lb-toggle button {
+.toggle button {
     border: 0;
     background: transparent;
     color: var(--text-muted-color);
@@ -177,20 +184,36 @@
     cursor: pointer;
     transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
 }
-.lb-toggle button[aria-pressed="true"] {
+.toggle button[aria-pressed="true"] {
     background: var(--accent-color);
     color: var(--bg-color);
 }
-.lb-toggle button:focus-visible {
+.toggle button:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
+}
+
+.toggle--quiet {
+    padding: var(--space-hair);
+    gap: var(--space-hair);
+}
+.toggle--quiet button {
+    min-height: 32px;
+    padding: 0 var(--space-4);
+    font-size: var(--fs-xs);
+    font-weight: var(--weight-semibold);
+}
+.toggle--quiet button[aria-pressed="true"] {
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+    color: var(--text-color);
 }
 
 .sr-only {
     position: absolute;
     width: 1px;
     height: 1px;
-    margin: -1px;
+    margin: -1px; /* stylelint-disable-line declaration-property-value-disallowed-list -- offsets the 1px box */
     padding: 0;
     overflow: hidden;
     clip: rect(0 0 0 0);

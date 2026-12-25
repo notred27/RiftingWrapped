@@ -2,7 +2,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--space-3) clamp(var(--space-4), 5vw, 64px);
+    padding: var(--space-3) clamp(var(--space-4), 5vw, var(--space-8));
     /* Translucent material: pages scroll underneath it instead of the bar
        taking a fixed opaque strip. */
     background-color: color-mix(in srgb, var(--second-bg-color) 72%, transparent);
@@ -76,7 +76,7 @@
 }
 
 .header-signin.btn {
-    padding: 6px var(--space-4);
+    padding: var(--space-1) var(--space-4);
     font-size: var(--fs-xs);
 }
 
@@ -88,9 +88,9 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding: 4px var(--space-3) 4px 4px;
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
     border: 1px solid var(--border-subtle);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--surface-2, transparent);
     color: var(--text-color);
     font: inherit;
@@ -107,15 +107,15 @@
 .header-account__icon {
     width: 26px;
     height: 26px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     object-fit: cover;
 }
 
 .header-account__icon--letter {
     display: grid;
     place-items: center;
-    background: #d1363a;
-    color: #fff;
+    background: var(--riot-red);
+    color: var(--white);
     font-weight: var(--weight-bold);
 }
 
@@ -135,9 +135,9 @@
     flex-direction: column;
     padding: var(--space-2);
     border: 1px solid var(--border-subtle);
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     background: var(--second-bg-color);
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+    box-shadow: var(--shadow-raised);
 }
 
 .header-account__who {
@@ -159,7 +159,7 @@
 .header-account__menu button {
     padding: var(--space-2) var(--space-3);
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--text-color);
     font: inherit;
@@ -184,7 +184,7 @@
 
     /* Just the icon on phones; the name is in the menu. */
     .header-account__name { display: none; }
-    .header-account__button { padding: 3px; }
+    .header-account__button { padding: var(--space-1); }
 
     .site-header__nav {
         display: none;

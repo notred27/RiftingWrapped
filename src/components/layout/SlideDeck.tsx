@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, createContext, Children, Suspense, type MouseEvent, type ReactNode, type SyntheticEvent, type TouchEvent } from 'react';
+import Button from '../ui/Button.tsx';
 import ProgressBar from './ProgressBar.tsx';
 import ErrorBoundary from '../error/ErrorBoundary.tsx';
 import StatDisplayError from '../error/StatDisplayError.tsx';
@@ -207,6 +208,7 @@ export default function SlideDeck({ children, renderFallback, note }: {
     const stop = (e: SyntheticEvent) => e.stopPropagation();
 
     return (
+        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- arrow keys are handled on the window
         <div
             className="slide-deck"
             onClick={onClick}
@@ -225,24 +227,24 @@ export default function SlideDeck({ children, renderFallback, note }: {
                 hidden until focused so they neither take layout space on mobile nor
                 overlap in-slide controls (the champion grid's arrows sit in the same
                 spot), while still being reachable by Tab. */}
-            <button
-                type="button"
+            <Button
+                variant="bare"
                 className="slide-nav slide-nav--prev"
                 onClick={(e) => { stop(e); prev(); }}
                 disabled={index === 0}
                 aria-label={t.prevSlide}
             >
                 ‹
-            </button>
-            <button
-                type="button"
+            </Button>
+            <Button
+                variant="bare"
                 className="slide-nav slide-nav--next"
                 onClick={(e) => { stop(e); next(); }}
                 disabled={index === lastIndex}
                 aria-label={t.nextSlide}
             >
                 ›
-            </button>
+            </Button>
 
             <div
                 className="slide-track"

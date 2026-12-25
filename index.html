@@ -68,6 +68,10 @@
             /* Status. Errors get their own red so they never read as a
                brand highlight; >= 5.7:1 on every surface. */
             --danger: #f87171;
+            --white: #fff;                /* on accent and brand fills */
+            --scrim: rgba(0, 0, 0, 0.45); /* behind text on splash art */
+            --riot-red: #d1363a;          /* from riotgames.com */
+            --riot-red-hover: #b52d31;
 
             /* Chart palette - validated for colour-blind separation and >= 3:1
                contrast on both background surfaces. Kills/deaths, damage types
@@ -113,9 +117,11 @@
             --z-raised: 1;
             --z-overlay: 20;              /* deck progress bar */
             --z-controls: 30;             /* deck prev/next buttons */
+            --z-floating: 900;            /* pinned badge, under the header */
             --z-header: 1000;
             /* rem so spacing grows with the reader's browser text size
-               (identical to 4/8/12/16/24/32/48px at the default 16px). */
+               (identical to 4/8/12/16/24/32/48/64/96px at the default 16px). */
+            --space-hair: 2px;            /* optical gaps inside a control or beside text */
             --space-1: 0.25rem;
             --space-2: 0.5rem;
             --space-3: 0.75rem;
@@ -123,6 +129,8 @@
             --space-5: 1.5rem;
             --space-6: 2rem;
             --space-7: 3rem;
+            --space-8: 4rem;
+            --space-9: 6rem;
 
             /* The site uses exactly two families: Bricolage Grotesque for
                headings and wordmarks, Lato for everything else. sans-serif is
@@ -242,17 +250,7 @@
             min-height: calc(100vh - var(--site-header-h, 49px));
         }
 
-        .dropdownItem {
-            background-color: var(--second-bg-color);
-            border-left: 3px solid transparent;
-            transition: border-color 120ms ease, background-color 120ms ease;
-        }
 
-        .dropdownItem[aria-selected="true"] {
-            background-color: var(--second-bg-color);
-            border-left-color: var(--accent-color);
-            filter: brightness(1.15);
-        }
     </style>
 
 

@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 
+import Button from '../ui/Button.tsx';
 import { openConsentSettings } from '../../resources/consent.ts';
 import { KOFI_URL } from '../../resources/kofi.ts';
 import { LanguageLinks, isStatPage, localePath, usePageLang } from '../../resources/locales.tsx';
@@ -41,7 +42,7 @@ export default function SiteFooter() {
                     <span className="site-footer__col-title">{t.legal}</span>
                     <Link to="/privacy">{t.privacy}</Link>
                     <Link to="/terms">{t.terms}</Link>
-                    <button type="button" className="site-footer__link-btn" onClick={openConsentSettings}>{t.cookies}</button>
+                    <Button variant="bare" className="site-footer__link-btn" onClick={openConsentSettings}>{t.cookies}</Button>
                 </div>
                 <div className="site-footer__col">
                     <span className="site-footer__col-title">{t.supportUs}</span>

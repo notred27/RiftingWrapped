@@ -94,7 +94,7 @@ li:nth-child(-n+3) .lb-rank { color: var(--accent-text); }
     font-weight: var(--weight-semibold);
 }
 .lb-tag {
-    margin-left: 2px;
+    margin-left: var(--space-hair);
     color: var(--text-muted-color);
     font-weight: var(--weight-regular);
 }
@@ -218,14 +218,7 @@ li:nth-child(-n+3) .lb-rank { color: var(--accent-text); }
 .bd-join__search:focus-within { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 .bd-join__message { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--text-muted-color); }
 
-/* "Sign out" and "Leave board": links in a sentence, but buttons. */
-.lb-signout {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    cursor: pointer;
-}
+.lb-period { margin: var(--space-5) auto; }
 
 .lb-friends__note {
     margin: var(--space-3) 0 0;
@@ -252,7 +245,7 @@ li:nth-child(-n+3) .lb-rank { color: var(--accent-text); }
     min-height: 40px;
     padding: 0 var(--space-4);
     border: 1px solid var(--border-subtle);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--bg-color, transparent);
     color: var(--text-color);
     font: inherit;

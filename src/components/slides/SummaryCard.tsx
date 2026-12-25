@@ -59,7 +59,7 @@ export default function SummaryCard({ year, visitor = false }: { year: string; v
                             {userInfo.displayName}<span className="tag">#{userInfo.tag}</span>
                         </p>
                         <div style={{ marginTop: "var(--space-1)" }}>
-                            <span className="appName" style={{ background: "rgba(255,255,255,0.03)", fontWeight: 600 }}>
+                            <span className="appName">
                                 Rifting Wrapped {year}
                             </span>
                         </div>
