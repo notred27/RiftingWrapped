@@ -1,0 +1,23 @@
+.ls-bars { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); }
+.ls-bars caption { padding-bottom: var(--space-2); color: var(--text-muted-color); text-align: left; }
+.ls-bars tbody tr { height: 36px; }
+.ls-bars tbody th {
+    width: 1%;
+    padding: 0 var(--space-3) 0 0;
+    font-weight: var(--weight-regular);
+    text-align: left;
+    white-space: nowrap;
+}
+/* max-width: a percentage limit on images would let the column shrink under its name. */
+.ls-bars th img { max-width: none; margin-right: var(--space-2); border-radius: var(--radius-xs); vertical-align: middle; }
+.ls-bars td { padding: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.ls-bar {
+    display: inline-block;
+    height: 16px;
+    margin-right: var(--space-2);
+    background: var(--chart-muted);
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+    vertical-align: middle;
+}
+.ls-bar--top { background: var(--accent-color); }

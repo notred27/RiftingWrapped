@@ -6,11 +6,12 @@ import { trackEvent } from '../../resources/analytics.ts';
 import { fetchCached } from '../../resources/fetchCached.ts';
 import { WRAP_YEAR } from '../../resources/wrapYear.ts';
 import type { LeaderboardRow, Leaderboards } from '../../types/api.ts';
+import type { HomeText } from './homeText.ts';
 
 const SHOWN = 5;
 
 // Same cache key as the leaderboards page's week view, so opening one warms the other.
-export default function WeeklyTopPlayers() {
+export default function WeeklyTopPlayers({ t }: { t: HomeText }) {
     const [players, setPlayers] = useState<LeaderboardRow[] | null>(null);
     const [failed, setFailed] = useState(false);
 
@@ -32,13 +33,13 @@ export default function WeeklyTopPlayers() {
     return (
         <aside className="hero-lb" aria-labelledby="hero-lb-title">
             <div className="hero-lb__head">
-                <h2 id="hero-lb-title">Most games this week</h2>
-                <p className="hero-lb__desc">Who's played the most games since Monday.</p>
+                <h2 id="hero-lb-title">{t.topTitle}</h2>
+                <p className="hero-lb__desc">{t.topDesc}</p>
             </div>
 
             <div className="hero-lb__board">
-            {players === null && <p className="hero-lb__status">Loading…</p>}
-            {players?.length === 0 && <p className="hero-lb__status">No games yet this week.</p>}
+            {players === null && <p className="hero-lb__status">{t.topLoading}</p>}
+            {players?.length === 0 && <p className="hero-lb__status">{t.topEmpty}</p>}
             {players && players.length > 0 && (
                 <ol className="hero-lb__list">
                     {players.map((p, i) => (
@@ -59,10 +60,10 @@ export default function WeeklyTopPlayers() {
 
             <div className="hero-lb__foot">
                 <p className="hero-lb__desc">
-                    Want to rank against your friends? Sign in with Riot to create a friends board, then share the invite link.
+                    {t.topFriends}
                 </p>
                 <ButtonLink variant="secondary" className="hero-lb__all" to="/leaderboards?period=week" onClick={() => trackEvent('top_players_see_all')}>
-                    See all leaderboards
+                    {t.topAll}
                 </ButtonLink>
             </div>
         </aside>
