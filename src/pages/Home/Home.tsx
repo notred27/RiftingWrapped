@@ -20,8 +20,8 @@ import ErrorBoundary from '../../components/error/ErrorBoundary.tsx';
 import JsonLd, { ORGANIZATION } from '../../components/common/JsonLd.tsx';
 import AdSlot from '../../components/common/AdSlot.tsx';
 import WeeklyTopPlayers from './WeeklyTopPlayers.tsx';
+import TopChampions from './TopChampions.tsx';
 import KofiBadge from './KofiBadge.tsx';
-import { KOFI_URL } from '../../resources/kofi.ts';
 import { HOME_TEXT, type HomeText } from './homeText.ts';
 import { LOCALES, alternateLinks, localePath, rememberLang, type Lang } from '../../resources/locales.tsx';
 import type { Period, UserCount } from '../../types/api.ts';
@@ -170,19 +170,6 @@ export default function Home({ lang = 'en' }: { lang?: Lang }) {
             </Helmet>
             {lang === 'en' && <JsonLd data={HOME_JSON_LD} />}
 
-            {/* Temporary: remove once new players get their whole year again. */}
-            <p className="home-notice">
-                <strong>{t.noticeLabel}</strong> {t.notice}{' '}
-                <a
-                    href={KOFI_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackEvent('kofi_click', { placement: 'notice' })}
-                >
-                    {t.noticeKofi}
-                </a>
-            </p>
-
             <div className="heroContainer">
                 <img className="heroOverlay" src={bg_image} alt="" aria-hidden="true" />
                 <div className="hero-main">
@@ -268,7 +255,8 @@ export default function Home({ lang = 'en' }: { lang?: Lang }) {
             </div>
 
             <section className="home-lb-section">
-                <WeeklyTopPlayers />
+                <WeeklyTopPlayers t={t} />
+                <TopChampions lang={lang} />
             </section>
 
             {/* Below the search and the leaderboard, so it never competes with signing up. */}

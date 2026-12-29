@@ -12,30 +12,6 @@ body,
     /* overflow-x: hidden; */
 }
 
-/* Service notice: a slim strip between the site header and the hero. */
-.home-notice {
-    width: 100%;
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    background: var(--second-bg-color);
-    border-bottom: 1px solid var(--accent-color);
-    color: var(--text-color);
-    font-size: var(--fs-xs);
-    line-height: 1.5;
-    text-align: center;
-    text-wrap: balance;
-}
-
-.home-notice strong {
-    color: var(--accent-text);
-}
-
-.home-notice a {
-    color: var(--accent-text);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
 /* ---------- Hero / Header / Search ---------- */
 #UserSelectRow {
     width: 80vw;
@@ -67,19 +43,6 @@ body,
     min-height: 90vh;
 }
 
-.heroContainer::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        105deg,
-        color-mix(in srgb, var(--bg-color) 75%, transparent) 0%,
-        color-mix(in srgb, var(--bg-color) 20%, transparent) 100%
-    );
-    pointer-events: none;
-    z-index: 0;
-}
-
 .heroContainer::after {
     content: '';
     position: absolute;
@@ -101,6 +64,15 @@ body,
     opacity: 0.18;
     pointer-events: none;
     box-sizing: border-box;
+}
+
+/* The art shows fully on the right and stays faint behind the text, which is 600px wide at most. */
+@media (min-width: 769px) {
+    .heroOverlay {
+        opacity: 0.6;
+        object-position: center 20%;
+        mask-image: linear-gradient(to right, rgb(0 0 0 / 0.2) 400px, black calc(600px + 5vw + 160px));
+    }
 }
 
 
@@ -644,7 +616,7 @@ iframe {
    spanning the right. Phones stack it as intro, list, footer (see the 768px query). */
 .hero-lb {
     width: 100%;
-    max-width: 880px;
+    max-width: 1280px;
     display: grid;
     grid-template-columns: 1fr 1.25fr;
     grid-template-areas: "head board" "foot board";
@@ -723,13 +695,14 @@ iframe {
 .hero-lb__value { font-weight: var(--weight-semibold); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .hero-lb__all { width: 100%; }
 
-/* Its own section under the player cards, centred. The hero's bottom padding is the gap above it. */
+/* The panels under the player cards, centred. The hero's bottom padding is the gap above it. */
 .home-lb-section {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
     padding: 0 var(--hero-pad-x) var(--hero-pad-y);
 }
-.home-lb-section:empty { display: none; }   /* the panel hides itself when the request fails */
 
 @media (max-width: 768px) {
     .hero-main { justify-content: center; }
@@ -758,7 +731,7 @@ iframe {
     .heroText h1 { margin-bottom: var(--space-3); }
     .heroText p { font-size: var(--fs-sm); }
     .hero-search-box { height: 48px; }
-    .hero-lb { padding: var(--space-4); gap: var(--space-2); }
+    .hero-lb { padding: var(--space-4); gap: var(--space-2) var(--space-6); }
     .hero-lb__row { padding: var(--space-1) var(--space-2); }
     .marquee-section { margin-top: var(--space-7); }
     .home-lb-section { padding-top: var(--space-5); }   /* adds to the hero's shrunk bottom padding for ~48px above the board */
