@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import "./Policy.css";
 
-const LAST_UPDATED = "December 23, 2026";
+const LAST_UPDATED = "December 30, 2026";
 const CONTACT_EMAIL = "support@riftingwrapped.com";
 
 export default function PrivacyPolicy() {
@@ -74,7 +74,8 @@ export default function PrivacyPolicy() {
                             everything it collects.</p>
                         <p><strong>Email address (optional).</strong> If you ask to be told when a Wrapped is
                             ready, we use your address only to send that one notification. We don't add you to a
-                            mailing list.</p>
+                            mailing list. When a link in that email is opened, we record when that player's page
+                            was first visited from it, to count how many people come back.</p>
                         <p><strong>Friends boards.</strong> We store each board's ID, the account that created it,
                             the name its creator gave it (if any), the tracked accounts that are on it, and when
                             it was created and last opened. Anyone with a board's invite link can see its name.
@@ -228,6 +229,7 @@ export default function PrivacyPolicy() {
                                 14 days if it never is. The services that deliver email keep their own records for a
                                 limited time.
                             </li>
+                            <li><strong>Visits from the notification email:</strong> 30 days</li>
                             <li><strong>Friends boards:</strong> deleted after 180 days without anyone opening them</li>
                             <li>
                                 <strong>Analytics data about visitors:</strong> Google Analytics keeps visitor-level
