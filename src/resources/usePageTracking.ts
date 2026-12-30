@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { trackReturnVisit } from './analytics.ts';
+import { recordEmailReturn } from './emailReturn.ts';
 
 // Player IDs and board codes are replaced with a placeholder so GA groups all
 // player pages together instead of creating one row per player (and never
@@ -49,6 +50,7 @@ export function usePageTracking() {
 	const { pathname, search } = useLocation();
 
 	useEffect(() => { trackReturnVisit(); }, []);
+	useEffect(() => { recordEmailReturn(pathname, search); }, [pathname, search]);
 
 	// What every event reports as its page, not just page views. A layout effect,
 	// so it's in place before the new page's own effects send anything.

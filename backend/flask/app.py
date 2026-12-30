@@ -371,6 +371,9 @@ def get_queue_position(puuid):
 # the TTL index clears any that are never sent. Never returned by the API.
 notify_collection = db["ready-notifications"]
 NOTIFY_RETENTION = timedelta(days=14)
+email_stats_collection = db["email-stats"]       # hourly counts, shared with backend/actions/notify.py
+email_returns_collection = db["email-returns"]   # {_id: puuid, at}: the first visit from a player's ready email
+EMAIL_RETURN_RETENTION = timedelta(days=30)
 MAX_NOTIFY_PER_PLAYER = 3
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _notify_indexes_ready = False
@@ -382,7 +385,22 @@ def _ensure_notify_indexes():
         return
     notify_collection.create_index([("puuid", 1), ("email", 1)], unique=True, name="puuid_email")
     notify_collection.create_index("created_at", expireAfterSeconds=int(NOTIFY_RETENTION.total_seconds()), name="expire")
+    email_returns_collection.create_index("at", expireAfterSeconds=int(EMAIL_RETURN_RETENTION.total_seconds()), name="expire")
     _notify_indexes_ready = True
+
+
+def _count_email_signup(region):
+    """Add one to this hour's email sign-up count. Never raises: the sign-up is already saved."""
+    try:
+        hour = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+        routing = match_routing(region)
+        email_stats_collection.update_one(
+            {"_id": f"{hour.strftime('%Y-%m-%dT%H')}|{routing}"},
+            {"$inc": {"signups": 1}, "$setOnInsert": {"hour": hour, "routing": routing}},
+            upsert=True,
+        )
+    except Exception:
+        app.logger.exception("Couldn't count an email sign-up")
 
 
 @app.route('/users/<puuid>/notify', methods=['POST'])
@@ -397,7 +415,7 @@ def request_ready_email(puuid):
     if len(email) > 254 or not EMAIL_RE.match(email):
         return jsonify({"error": "Bad Request", "message": "Please enter a valid email address."}), 400
 
-    player = player_collection.find_one({"puuid": puuid}, {"status": 1})
+    player = player_collection.find_one({"puuid": puuid}, {"status": 1, "region": 1})
     if not player:
         return jsonify({"error": "Not Found", "message": "Player not found."}), 404
     if player.get("status") in ("done", "done_with_errors"):
@@ -407,12 +425,26 @@ def request_ready_email(puuid):
     if notify_collection.count_documents({"puuid": puuid}) >= MAX_NOTIFY_PER_PLAYER:
         return jsonify({"error": "Too Many Requests", "message": "This player already has the maximum number of email sign-ups."}), 429
 
-    notify_collection.update_one(
+    result = notify_collection.update_one(
         {"puuid": puuid, "email": email},
         {"$set": {"lang": lang}, "$setOnInsert": {"year": year_param, "created_at": datetime.now(timezone.utc)}},
         upsert=True,
     )
+    if result.upserted_id is not None:   # not a repeat of the same sign-up
+        _count_email_signup(player.get("region"))
     return jsonify({"subscribed": True}), 200
+
+
+@app.route('/users/<puuid>/email-return', methods=['POST'])
+@limiter.limit("60 per hour")
+def record_email_return(puuid):
+    """Someone opened this player's page from the ready email. Only the first visit is kept."""
+    if not player_collection.find_one({"puuid": puuid}, {"_id": 1}):
+        abort(404, description="Player not found.")
+    _ensure_notify_indexes()
+    email_returns_collection.update_one(
+        {"_id": puuid}, {"$setOnInsert": {"at": datetime.now(timezone.utc)}}, upsert=True)
+    return "", 204
 
 
 @app.route('/users/<puuid>', methods=['GET'])
@@ -939,6 +971,7 @@ def delete_by_puuid(puuid):
         user = player_collection.delete_one({"puuid": puuid})
         user_deleted_count = user.deleted_count
         notify_collection.delete_many({"puuid": puuid})   # pending "ready" email sign-ups
+        email_returns_collection.delete_one({"_id": puuid})
 
     # 200, not 204 -- a 204 response must not carry a body.
     return jsonify({

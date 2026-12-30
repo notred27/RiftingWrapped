@@ -22,6 +22,7 @@ The Flask app in [`app.py`](app.py), served by gunicorn on Render.
 | `GET` | `/users/{puuid}/queue` | Y | Place in the processing queue and an estimated wait, for the waiting page |
 | `POST` | `/users` | | Register a player. See below |
 | `POST` | `/users/{puuid}/notify` | | Email me when this Wrapped is ready. Body `{"email"}`; `year` defaults to the current wrap year. Limit 5/hour, 20/day |
+| `POST` | `/users/{puuid}/email-return` | | The page was opened from the ready email. Keeps the player's first such visit for 30 days, for the live ops count. `204`, or `404` for an unknown player. Limit 60/hour |
 | `DELETE` | `/users/{puuid}?scope=year\|all` | Y | Admin only. See below |
 
 **`POST /users`** takes a form body with `displayName`, `tag` and `region` (a platform code such as `NA1`, `EUW1` or `KR`).
