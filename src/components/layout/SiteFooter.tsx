@@ -37,6 +37,7 @@ export default function SiteFooter() {
                     <span className="site-footer__col-title">{t.explore}</span>
                     <Link to="/leaderboards">{t.leaderboards}</Link>
                     <Link to="/stats">{t.leagueStats}</Link>
+                    <Link to="/champions">{t.championStats}</Link>
                 </div>
                 <div className="site-footer__col">
                     <span className="site-footer__col-title">{t.legal}</span>

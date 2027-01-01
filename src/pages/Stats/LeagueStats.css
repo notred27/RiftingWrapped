@@ -6,6 +6,7 @@
     text-align: left;
 }
 
+.ls-header { margin-bottom: var(--space-6); }
 .ls-header h1 {
     margin: 0;
     font-family: var(--font-display);
@@ -49,16 +50,3 @@
     gap: var(--space-6);
     margin-bottom: var(--space-6);
 }
-
-/* Bars run left or right from a zero line in the middle. */
-.ls-axis {
-    position: relative;
-    display: inline-block;
-    width: calc(100% - 4.5rem);
-    height: 36px;
-    margin-right: var(--space-3);
-    background: linear-gradient(var(--chart-axis), var(--chart-axis)) center / 1px 100% no-repeat;
-    vertical-align: middle;
-}
-.ls-axis .ls-bar { position: absolute; top: 10px; margin: 0; border-radius: var(--radius-xs); }
-.ls-range { position: absolute; top: 17px; height: 2px; background: var(--text-color); }

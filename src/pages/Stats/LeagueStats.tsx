@@ -2,27 +2,17 @@ import { useState, type ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 
 import Bars from '../../components/graphs/Bars.tsx';
+import DivergingBars from '../../components/graphs/DivergingBars.tsx';
 import { ButtonLink } from '../../components/ui/Button.tsx';
 import Toggle from '../../components/ui/Toggle.tsx';
 import { Breadcrumbs } from '../../components/common/JsonLd.tsx';
 import { ROLE_ORDER, type RoleLabel } from '../../resources/roles.ts';
+import Section from './Section.tsx';
 import stats from './leagueStats.json';
 import './LeagueStats.css';
 
 const ROLES = ['All', ...ROLE_ORDER] as const;
 type Role = 'All' | RoleLabel;
-
-const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}`;
-
-function Section({ title, takeaway, children }: { title: string; takeaway: ReactNode; children: ReactNode }) {
-    return (
-        <section className="ls-section">
-            <h2>{title}</h2>
-            <p className="ls-takeaway">{takeaway}</p>
-            {children}
-        </section>
-    );
-}
 
 /** One panel per role. All of them are in the page, so the hidden ones can still be found by search engines. */
 function ByRole({ label, children }: { label: string; children: (role: Role) => ReactNode }) {
@@ -38,9 +28,6 @@ function ByRole({ label, children }: { label: string; children: (role: Role) => 
 const forRole = (role: Role) => (role === 'All' ? 'all roles' : role);
 
 export default function LeagueStats() {
-    const widest = Math.max(...stats.afterResults.flatMap((r) => [Math.abs(r.low), Math.abs(r.high)]));
-    const at = (n: number) => 50 + n / widest * 50;
-
     return (
         <>
             <Helmet defer={false}>
@@ -76,6 +63,7 @@ export default function LeagueStats() {
                             />
                         )}
                     </ByRole>
+                    <p className="ls-cta"><ButtonLink variant="secondary" to="/champions">See all 173 champions</ButtonLink></p>
                 </Section>
 
                 <Section
@@ -105,27 +93,11 @@ export default function LeagueStats() {
                     title="Is tilt real?"
                     takeaway={<>A little. After two or more losses in a row, players win about 1 game fewer per 100 than they usually do. After two or more wins, they win 1 or 2 more. One loss barely matters.</>}
                 >
-                    <table className="ls-bars ls-diverging">
-                        <caption>Win rate in the next ranked game of the same session, in points above or below the player's own usual rate</caption>
-                        <thead className="sr-only"><tr><th scope="col">After</th><th scope="col">Difference, with 95% range</th></tr></thead>
-                        <tbody>
-                            {stats.afterResults.map((r) => (
-                                <tr key={r.label}>
-                                    <th scope="row">{r.label}</th>
-                                    <td>
-                                        <span className="ls-axis">
-                                            <span
-                                                className={`ls-bar${r.low > 0 || r.high < 0 ? ' ls-bar--top' : ''}`}
-                                                style={{ left: `${Math.min(50, at(r.diff))}%`, width: `${Math.abs(at(r.diff) - 50)}%` }}
-                                            />
-                                            <span className="ls-range" style={{ left: `${at(r.low)}%`, width: `${at(r.high) - at(r.low)}%` }} />
-                                        </span>
-                                        <span>{signed(r.diff)}<span className="sr-only"> ({signed(r.low)} to {signed(r.high)})</span></span>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    <DivergingBars
+                        caption="Win rate in the next ranked game of the same session, in points above or below the player's own usual rate"
+                        head="After"
+                        rows={stats.afterResults}
+                    />
                     <p className="ls-note">Thin lines show the 95% range. Gray bars are small enough to be chance. Some of this is form, not mood: a player on a win streak may simply be improving.</p>
                 </Section>
 

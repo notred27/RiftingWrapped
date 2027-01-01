@@ -30,6 +30,11 @@
     "target": "/prerender/stats.html"
   },
   {
+    "source": "/champions",
+    "status": "200",
+    "target": "/prerender/champions.html"
+  },
+  {
     "source": "/faq",
     "status": "200",
     "target": "/prerender/faq.html"
