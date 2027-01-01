@@ -18,6 +18,7 @@ const PAGES = {
     home: '/',
     leaderboards: '/leaderboards',
     stats: '/stats',
+    champions: '/champions',
     faq: '/faq',
     'how-it-works': '/how-it-works',
     about: '/about',

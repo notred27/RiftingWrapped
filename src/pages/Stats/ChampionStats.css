@@ -1,0 +1,42 @@
+.cs-table { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.cs-table caption { padding-bottom: var(--space-2); color: var(--text-muted-color); text-align: left; }
+
+.cs-table thead th {
+    position: sticky;
+    top: var(--site-header-h, 0);
+    z-index: var(--z-raised);
+    padding: 0;
+    background: var(--bg-color);
+    border-bottom: 1px solid var(--border-strong);
+    vertical-align: bottom;
+}
+.cs-table thead button {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-2) 0 var(--space-2) var(--space-2);
+    color: var(--text-muted-color);
+    font-size: var(--fs-xs);
+    text-align: right;
+}
+.cs-table thead th:first-child button { padding-left: 0; text-align: left; }
+.cs-table thead button:hover,
+.cs-table [aria-sort] button { color: var(--text-color); }
+.cs-table [aria-sort] button { font-weight: var(--weight-bold); }
+
+.cs-table tbody tr { height: 44px; border-bottom: 1px solid var(--border-subtle); }
+.cs-table tbody th { padding: 0; font-weight: var(--weight-regular); text-align: left; }
+.cs-table td { padding: 0 0 0 var(--space-2); color: var(--text-muted-color); text-align: right; white-space: nowrap; }
+.cs-table .cs-sorted { color: var(--text-color); font-weight: var(--weight-bold); }
+
+.cs-champ { display: flex; align-items: center; gap: var(--space-2); }
+.cs-champ img { flex: none; border-radius: var(--radius-xs); }
+
+@media (max-width: 480px) {
+    .cs-table thead button { font-size: var(--fs-2xs); }
+}
+/* The narrowest phones have no room for five numbers: KDA already covers deaths. */
+@media (max-width: 360px) {
+    .cs-table :is(th, td):nth-child(5) { display: none; }
+    .cs-table td,
+    .cs-table thead button { padding-left: var(--space-1); }
+}

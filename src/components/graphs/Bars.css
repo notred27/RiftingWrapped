@@ -21,3 +21,16 @@
     vertical-align: middle;
 }
 .ls-bar--top { background: var(--accent-color); }
+
+/* Bars run left or right from a zero line in the middle. */
+.ls-axis {
+    position: relative;
+    display: inline-block;
+    width: calc(100% - 4.5rem);
+    height: 36px;
+    margin-right: var(--space-3);
+    background: linear-gradient(var(--chart-axis), var(--chart-axis)) center / 1px 100% no-repeat;
+    vertical-align: middle;
+}
+.ls-axis .ls-bar { position: absolute; top: 10px; margin: 0; border-radius: var(--radius-xs); }
+.ls-range { position: absolute; top: 17px; height: 2px; background: var(--text-color); }

@@ -43,6 +43,7 @@ const CHECKS = [
     { name: 'missing friends board', url: '/leaderboards/demo-missing', text: "This board doesn't exist", missing: true },
     { name: 'invite link', route: '/b/:boardId', url: '/b/demo-board', text: '4 of 20 players' },
     { name: 'stats', route: '/stats', url: '/stats', text: 'League in 2026' },
+    { name: 'champions', route: '/champions', url: '/champions', text: 'Champion stats 2026' },
     { name: 'faq', route: '/faq', url: '/faq', text: 'Rifting Wrapped' },
     { name: 'how it works', route: '/how-it-works', url: '/how-it-works', text: 'Rifting Wrapped' },
     { name: 'about', route: '/about', url: '/about', text: 'Rifting Wrapped' },

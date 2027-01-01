@@ -1,7 +1,7 @@
 import './Bars.css';
 
 // The patch the icons come from; old patches stay online.
-const DDRAGON = 'https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion';
+export const championIcon = (id: string) => `https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/${id}.png`;
 
 interface Bar { label: string; value: number; text: string; icon?: string }
 
@@ -17,7 +17,7 @@ export default function Bars({ caption, head, rows }: { caption: string; head: [
                 {rows.map((r, i) => (
                     <tr key={r.label}>
                         <th scope="row">
-                            {r.icon && <img src={`${DDRAGON}/${r.icon}.png`} alt="" width="28" height="28" loading="lazy" />}
+                            {r.icon && <img src={championIcon(r.icon)} alt="" width="28" height="28" loading="lazy" />}
                             {r.label}
                         </th>
                         <td>
