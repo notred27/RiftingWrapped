@@ -1,19 +1,20 @@
 name: Catch-up Match Scraper
 
-# Run by hand to fetch games missed while the hourly scraper was off, for some
-# routing regions only. It has no schedule, and it doesn't count as a scraper run,
-# so the hourly scraper still catches up the other regions later.
-# A run stops at GitHub's 6 hour limit. Run it again to carry on: matches already
-# stored are skipped.
+# Fetches the 2026 games missed while the hourly scraper was off. It doesn't count
+# as a scraper run. Each run stops before GitHub's 6 hour limit and the next one
+# carries on, skipping finished players. Once every region is covered to the end of
+# 2026, runs exit at once: delete the schedule then.
 on:
+  schedule:
+    - cron: '20 * * * *'
   workflow_dispatch:
     inputs:
       regions:
         description: "Routing regions to scan (americas, asia, sea, europe)"
         required: true
-        default: "americas,asia,sea"
+        default: "americas,asia,sea,europe"
       lookback_days:
-        description: "Days back to fetch (blank = since the last successful hourly run, at most 14 days)"
+        description: "Go back at least this many days (blank = from where each region's last catch-up got to)"
         required: false
         default: ""
       rate_share:
@@ -57,9 +58,10 @@ jobs:
         env:
             RIOT_API_KEY: ${{ secrets.RIOT_API_KEY || secrets.REACT_APP_API_KEY }}
             MONGO_URI: ${{ secrets.MONGO_URI }}
-            WRAP_YEAR: ${{ vars.WRAP_YEAR }}
-            SCAN_ROUTINGS: ${{ inputs.regions }}
-            SCRAPER_RATE_SHARE: ${{ inputs.rate_share }}
+            WRAP_YEAR: '2026'   # not the variable: moving it to 2027 must not start a scan of the new year
+            MAX_RUN_SECONDS: '19800'
+            SCAN_ROUTINGS: ${{ inputs.regions || 'americas,asia,sea,europe' }}
+            SCRAPER_RATE_SHARE: ${{ inputs.rate_share || '0.5' }}
             SKIP_TIMELINES: ${{ !inputs.timelines }}
             LOOKBACK_DAYS: ${{ inputs.lookback_days }}
         run: |
