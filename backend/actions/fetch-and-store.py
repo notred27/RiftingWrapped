@@ -1,6 +1,7 @@
 import os
 import logging
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -41,17 +42,21 @@ RUN_STARTED_AT = datetime.now(timezone.utc)
 
 # Set by the manual catch-up (.github/workflows/scraper_catchup.yaml); the hourly
 # run leaves all three unset.
-# SCAN_ROUTINGS: only scan these routing regions, e.g. "americas,asia,sea". Such a
-# run isn't recorded, so the next hourly run still covers the regions left out.
+# SCAN_ROUTINGS: only scan these routing regions, e.g. "americas,sea". Each region
+# keeps its own cutoff (catchup-regions); the run isn't recorded in scraper-runs,
+# so the next hourly run still covers the regions left out.
 SCAN_ROUTINGS = {r.strip().lower() for r in os.getenv("SCAN_ROUTINGS", "").split(",") if r.strip()}
 # Share of the Riot rate limit each region's scan may use. The default is small
 # because the hourly run works alongside the consumer and the sign-up API.
 RATE_SHARE = float(os.getenv("SCRAPER_RATE_SHARE") or 0.2)
 # Timelines only feed the kill/death map and cost a second Riot call per match.
 SKIP_TIMELINES = os.getenv("SKIP_TIMELINES", "").lower() == "true"
-# A file listing the players already fully scanned, one puuid per line. A
-# stopped run started again with the same file skips them. Unset: scan everyone.
-PROGRESS_FILE = os.getenv("PROGRESS_FILE", "")
+# A catch-up stops taking players after this long, so it ends before GitHub kills it. 0 = no limit.
+MAX_RUN_SECONDS = int(os.getenv("MAX_RUN_SECONDS") or 0)
+# A catch-up waits while its region has this many matches queued: the consumer and sign-ups need the Riot limit.
+BUSY_QUEUE = 500
+BUSY_WAIT_SECONDS = 60
+_started = time.monotonic()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(threadName)s] %(message)s")
 logger = logging.getLogger("sync")
@@ -78,6 +83,17 @@ player_collection = db["tracked-players"]  # shared across all wrap years
 player_locations_collection = db[player_locations_name(WRAP_YEAR)]   # per-player kill/death grids
 
 scraper_runs = db["scraper-runs"]   # one document per successful run
+# Catch-up state, in the database so any machine can carry on. A pass over a big
+# region takes several runs:
+# catchup-regions: {_id: "2026-sea", covered_to, pass_started_at (while a pass is unfinished)}
+# catchup-players: {_id: puuid, region: "2026-sea"}, the players that pass has finished
+catchup_regions = db["catchup-regions"]
+catchup_players = db["catchup-players"]
+# Caught up by hand to here, before the dates were saved.
+CAUGHT_UP_TO = {
+    "2026-americas": datetime(2026, 12, 12, tzinfo=timezone.utc),
+    "2026-sea": datetime(2026, 12, 13, tzinfo=timezone.utc),
+}
 
 REQUESTS_PER_SECOND = float(os.getenv("REQUESTS_PER_SECOND", "10.0"))
 
@@ -99,23 +115,71 @@ puuid_region = {p["puuid"]: p.get("region", "NA1") for p in tracked_players}
 scan_puuids = [p["puuid"] for p in tracked_players if FULL_SCAN or is_active(p.get("name_seen_at"), RUN_STARTED_AT)]
 
 
+region_cutoffs = {}   # routing -> cutoff, on a catch-up; other runs use cutoffDate
 newest_names = {}   # puuid -> riot_id_update() from the player's newest match this run
 ddragon_version = None   # for profile icon links; set at start of the run
 names_lock = threading.Lock()   # region threads share newest_names
-progress_lock = threading.Lock()
 
 
-def finished_players():
-    if not PROGRESS_FILE or not os.path.exists(PROGRESS_FILE):
-        return set()
-    with open(PROGRESS_FILE, encoding="utf-8") as f:
-        return set(f.read().split())
+def region_key(routing):
+    return f"{WRAP_YEAR}-{routing}"
 
 
-def mark_finished(puuid):
-    if PROGRESS_FILE:
-        with progress_lock, open(PROGRESS_FILE, "a", encoding="utf-8") as f:
-            f.write(puuid + "\n")
+def is_caught_up(routing):
+    """True once a pass has started after the wrap year ended: there are no more games to fetch."""
+    covered_to = (catchup_regions.find_one({"_id": region_key(routing)}) or {}).get("covered_to")
+    return bool(covered_to) and covered_to.replace(tzinfo=timezone.utc).timestamp() >= END_DATE
+
+
+def out_of_time():
+    return bool(SCAN_ROUTINGS and MAX_RUN_SECONDS) and time.monotonic() - _started > MAX_RUN_SECONDS
+
+
+def wait_for_quiet_queue(routing):
+    """Give way to players waiting for their Wrapped."""
+    queued = {"status": {"$in": ["pending", "processing"]}, "region": {"$in": sorted(MATCH_ROUTING[routing])}}
+    while not out_of_time() and matches_collection.count_documents(queued, limit=BUSY_QUEUE) >= BUSY_QUEUE:
+        logger.info("%s: the queue is busy; waiting", routing)
+        time.sleep(BUSY_WAIT_SECONDS)
+
+
+def start_catchup(routing):
+    """Start a pass over a region, or carry on with an unfinished one. Returns the players it has finished."""
+    key = region_key(routing)
+    state = catchup_regions.find_one({"_id": key}) or {}
+    covered_to = state.get("covered_to") or CAUGHT_UP_TO.get(key) or (_last_run["started_at"] if _last_run else None)
+    # No MAX_CATCHUP_SECONDS: a capped pass would move the date past games it never fetched.
+    region_cutoffs[routing] = compute_cutoff(RUN_STARTED_AT, covered_to, WRAP_YEAR, LOOKBACK_SECONDS, 366 * 86400)
+    if not state.get("pass_started_at"):
+        catchup_regions.update_one({"_id": key}, {"$set": {"pass_started_at": RUN_STARTED_AT}}, upsert=True)
+    logger.info("%s: fetching matches since %s", routing,
+                datetime.fromtimestamp(region_cutoffs[routing], timezone.utc).isoformat())
+    return {d["_id"] for d in catchup_players.find({"region": key}, {"_id": 1})}
+
+
+def finish_catchup(routing):
+    """Every player in the region is done: the next pass starts from when this one started."""
+    key = region_key(routing)
+    pass_started_at = catchup_regions.find_one({"_id": key})["pass_started_at"]
+    catchup_players.delete_many({"region": key})   # first: a leftover list would make the next pass skip players
+    catchup_regions.update_one({"_id": key}, {"$set": {"covered_to": pass_started_at}, "$unset": {"pass_started_at": ""}})
+    logger.info("%s: caught up to %s", routing, pass_started_at.isoformat())
+
+
+def mark_finished(puuid, routing):
+    if not SCAN_ROUTINGS:
+        return
+    # Now, not at the end: a stopped run won't scan this player again.
+    with names_lock:
+        name_update = newest_names.pop(puuid, None)
+    if name_update:
+        player_collection.update_one(*name_update)
+    catchup_players.update_one({"_id": puuid}, {"$set": {"region": region_key(routing)}}, upsert=True)
+
+
+def is_gone(error):
+    """A 404 fails every time, so on a catch-up it mustn't hold back the region's date."""
+    return bool(SCAN_ROUTINGS) and getattr(getattr(error, "response", None), "status_code", None) == 404
 
 
 def match_id_exists(match_id, puuid):
@@ -125,7 +189,7 @@ def match_id_exists(match_id, puuid):
 def get_match_ids(rs, puuid, region, start=0, count=20):
     R = get_routing_region(region)
     url = f"https://{R}.api.riotgames.com/lol/match/v5/matches/by-puuid/{puuid}/ids"
-    params = {"start": start, "count": count, "startTime": cutoffDate, "endTime": END_DATE}
+    params = {"start": start, "count": count, "startTime": region_cutoffs.get(R, cutoffDate), "endTime": END_DATE}
     return rs.safe_request("GET", url, params=params)
 
 
@@ -194,6 +258,12 @@ def scan_region(players):
     failed_matches = 0
 
     for user_puuid, region in players:
+        if SCAN_ROUTINGS:
+            wait_for_quiet_queue(get_routing_region(region))
+            if out_of_time():
+                logger.info("Out of time; the next run carries on from here")
+                failed_matches += 1   # keeps this pass unfinished
+                break
         offset = 0
         count = 100
         failed_before = failed_matches
@@ -201,16 +271,19 @@ def scan_region(players):
         while True:
             try:
                 match_ids = get_match_ids(rs, user_puuid, region, start=offset, count=count)
-            except Exception:
+            except Exception as e:
                 # One bad account (moved region, deleted) must not stop the
                 # scan for every player after it.
                 logger.exception("Couldn't list matches for %s; skipping this player", user_puuid)
-                failed_matches += 1
+                if is_gone(e):
+                    mark_finished(user_puuid, get_routing_region(region))
+                else:
+                    failed_matches += 1
                 break
             if not match_ids:
                 logger.info("No more matches found for %s.", user_puuid)
                 if failed_matches == failed_before:
-                    mark_finished(user_puuid)
+                    mark_finished(user_puuid, get_routing_region(region))
                 break
 
             # One query per page instead of one per match: a catch-up window can
@@ -231,7 +304,8 @@ def scan_region(players):
                     num_processed += 1
                 except Exception as e:
                     logger.exception("Error fetching match %s: %s", match_id, e)
-                    failed_matches += 1
+                    if not is_gone(e):
+                        failed_matches += 1
 
             offset += count
 
@@ -254,6 +328,13 @@ def group_by_routing(puuids):
 
 
 if __name__ == "__main__":
+    if SCAN_ROUTINGS:
+        unfinished = {r for r in SCAN_ROUTINGS if not is_caught_up(r)}
+        if not unfinished:
+            logger.info("Every region is caught up to the end of %d. Nothing to do.", WRAP_YEAR)
+            raise SystemExit(0)
+        SCAN_ROUTINGS.intersection_update(unfinished)
+
     try:
         matches_collection.create_index(
             [("puuid", ASCENDING), ("matchId", ASCENDING)],
@@ -268,9 +349,10 @@ if __name__ == "__main__":
     logger.info("Starting Riot match sync -> db '%s', collection 'matches-%02d'...", DB_NAME, yy)
     logger.info("Tracked players found: %d; scanning %d (%s)", len(tracked_puuids), len(scan_puuids),
                 "full scan" if FULL_SCAN else "active this week")
-    logger.info("Fetching matches since %s (last successful run started %s)",
-                datetime.fromtimestamp(cutoffDate, timezone.utc).isoformat(),
-                _last_run["started_at"].isoformat() if _last_run else "never")
+    if not SCAN_ROUTINGS:
+        logger.info("Fetching matches since %s (last successful run started %s)",
+                    datetime.fromtimestamp(cutoffDate, timezone.utc).isoformat(),
+                    _last_run["started_at"].isoformat() if _last_run else "never")
 
     try:
         ddragon_version = requests.get("https://ddragon.leagueoflegends.com/api/versions.json", timeout=10).json()[0]
@@ -279,9 +361,11 @@ if __name__ == "__main__":
 
     # Riot rate-limits each routing region separately, so each region's
     # players are scanned by their own thread with their own request budget.
-    done = finished_players()
+    done = set()
+    for routing in sorted(SCAN_ROUTINGS):
+        done |= start_catchup(routing)
     if done:
-        logger.info("Skipping %d players already finished (%s)", len(done), PROGRESS_FILE)
+        logger.info("Skipping %d players this pass already finished", len(done))
     by_routing = group_by_routing([p for p in scan_puuids if p not in done])
     logger.info("Players per region this run: %s", {r: len(p) for r, p in by_routing.items()})
 
@@ -289,8 +373,12 @@ if __name__ == "__main__":
 
     def scan(routing, players):
         results[routing] = scan_region(players)
+        if SCAN_ROUTINGS and not results[routing][1]:
+            finish_catchup(routing)
 
     threads = [threading.Thread(target=scan, args=item, name=item[0]) for item in by_routing.items()]
+    for routing in SCAN_ROUTINGS - set(by_routing):   # the last run stopped just before finishing the pass
+        finish_catchup(routing)
     for t in threads:
         t.start()
     for t in threads:
@@ -314,7 +402,7 @@ if __name__ == "__main__":
     if failed_matches:
         logger.warning("%d match(es) failed; not recording this run so the next one retries them", failed_matches)
     elif SCAN_ROUTINGS:
-        logger.info("Only scanned %s; not recording this run", sorted(SCAN_ROUTINGS))
+        logger.info("Only scanned %s; not recording this run for the hourly scraper", sorted(SCAN_ROUTINGS))
     else:
         scraper_runs.insert_one({
             "year": WRAP_YEAR,
